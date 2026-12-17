@@ -1,4 +1,4 @@
-# Męczydupek – bot terminów zespołu (Jira Cloud + Discord)
+# Męczydupek (AssPainer) – bot terminów zespołu (Jira Cloud + Discord)
 
 Bot na Discordzie, który pilnuje terminów zadań zespołu prowadzonych w Jirze Cloud: przypomina o zadaniach
 i sprawach do ustalenia, przed cotygodniowym spotkaniem wrzuca brief, w piątek robi podsumowanie, zbiera
@@ -8,7 +8,7 @@ dane projektu nie trafiają do zewnętrznych usług AI.
 Bot działa 24/7 u małego zespołu projektowego na serwerze z GPU (Docker w WSL2). To repozytorium jest jego
 publiczną wersją: imiona, nazwy i plan w `data/plan_seed.json` są fikcyjne, sekrety i identyfikatory usunięte.
 
-> **In English.** Męczydupek is a Discord bot that keeps a small project team on schedule with tasks tracked
+> **In English.** Męczydupek (English name: **AssPainer**) is a Discord bot that keeps a small project team on schedule with tasks tracked
 > in Jira Cloud: deadline reminders with escalation to area leads, a brief before the weekly team meeting,
 > a Friday summary, idea collection and slash commands that write changes straight to Jira (REST API v3,
 > Atlassian service account). Questions about the project are answered by a local LLM (Ollama, Bielik 11B
