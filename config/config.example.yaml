@@ -1,0 +1,90 @@
+# Męczydupek – konfiguracja (wzór). Skopiuj do config/config.yaml i uzupełnij pola „……”.
+# Sekrety NIE tutaj – tylko w .env.
+
+timezone: Europe/Warsaw
+# Tryb: shadow (wszystko tylko do Damiana) | live. Tryb ustawiony komendą /mdk-tryb albo przez live_from
+# jest zapisany w bazie bota i ma pierwszeństwo przed wpisem „mode” poniżej.
+mode: shadow
+live_from: ""                   # np. "03/12/2026 08:30" – zaplanowane przejście na live (raz, jak /mdk-tryb live)
+variant: podstawowy             # podstawowy (do 06/2027) | przedluzenie (do 11/2027)
+
+jira:
+  site: "https://……atlassian.net"
+  cloud_id: "……"                # z https://<strona>.atlassian.net/_edge/tenant_info
+  api_base: "https://api.atlassian.com/ex/jira/{cloud_id}"
+  project_key: PROJ
+  service_account_id: "……"      # accountId konta usługowego „Męczydupek”
+  token_expires: "……"           # DD/MM/RRRR – data wygaśnięcia tokenu konta usługowego
+  poll_minutes: 10
+  # Typy, statusy i pola skrypt wykrywa sam (po ID i kategorii). Nazwy własne:
+  custom_names:
+    decision_type: Decyzja
+    idea_type: Pomysł
+    ideas_status: Pomysły
+    blocked_status: Zablokowane
+    support_field: Wsparcie
+  # Opcjonalnie: ID z Jiry (gdy puste – wykrywane po nazwach własnych i kategoriach statusów).
+  ids:
+    types: {}                     # epic, task, subtask, decision, idea
+    statuses: {}                  # ideas, todo, in_progress, blocked, done
+    fields: {}                    # start, support
+  board_id: "……"                # numer tablicy z adresu /boards/<n> (linki w /plan)
+
+discord:
+  guild_id: "……"
+  channel_id: "……"              # kanał bota, np. #terminy
+  team_role: zespol                 # komendy tylko dla osób z tą rolą (i wpisanych w people)
+
+people:                         # accountId z Jiry, ID z Discorda
+  Damian:   {role: koordynacja, assign_tasks: false, jira_account_id: "……", discord_id: "……"}
+  Bartek:    {jira_account_id: "……", discord_id: "……"}
+  Michał:    {jira_account_id: "……", discord_id: "……"}
+  Tomek:  {jira_account_id: "……", discord_id: "……"}
+  Franek: {jira_account_id: "……", discord_id: "……"}
+
+leaders: {R1: Bartek, R2: Tomek, R3: Bartek, R4: Michał, R5: Michał, R6: Michał, R7: Bartek,
+          ORG: Bartek, P8: Franek, P9: Tomek, PR: koordynacja, DEC: koordynacja}
+
+schedule:
+  working_hours: "08:00-18:00"
+  weekly_overview: ""             # np. "MON 08:30" – przegląd tygodnia na kanale; puste = brak
+  daily_digest: ""                # np. "09:00" – codzienne przypominajki w DM; puste = tylko na komendy (/moje)
+  weekly_summary: "FRI 14:00"
+  plan_changes_report: "08:00"    # tylko do koordynacji i tylko wtedy, gdy plan w Jirze się zmienił
+  team_meeting: "TUE 17:00"       # cotygodniowe spotkanie zespołu; puste = bez briefu
+  meeting_brief_before: 60        # brief na kanale tyle minut przed spotkaniem
+
+reminders:
+  task_before_due_days: [7]             # dni kalendarzowe
+  task_before_due_workdays: [2, 0]
+  task_before_start_workdays: [1]
+  overdue_leader_after_workdays: 3
+  overdue_coordinator_after_workdays: 7
+  decision_before_days: [7]
+  decision_before_workdays: [1]
+  token_expiry_days: [30, 14, 7]
+
+public_overdue_details: false
+
+# Koordynacja: bez zadań i przypomnień; tylko sprawy techniczne i raporty zespołu.
+coordinator_messages: {reminders: false, team_reports: true}
+
+exports:
+  weekly_xlsx: true                     # kopia planu do raportów (Z35)
+  path: data/exports
+
+ai:
+  enabled: false
+  ollama_url: "http://ollama:11434"
+  llm_model: "SpeakLeash/bielik-11b-v3.1-instruct:Q8_0"
+  embed_model: "bge-m3"
+  gpu_device: "……"                      # numer karty z nvidia-smi
+  docs_path: /docs
+  keep_alive: "20m"                     # po 20 min bez pytań model zwalnia pamięć GPU; potem wczytuje się od nowa
+  questions_per_user_per_day: 20
+  keep_questions_days: 30
+  exclude_name_patterns: [budżet, budzet, stawk, wynagrodz, roboczogodzin, umow,
+                          kosztorys, faktur, rachun, wniosek, finans]
+
+backup:
+  keep_days: 14

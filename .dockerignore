@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!requirements-ai.txt
+!app/**
+!tools/**
+!scripts/**
+**/__pycache__
+**/*.pyc

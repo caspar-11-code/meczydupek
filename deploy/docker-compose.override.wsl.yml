@@ -1,0 +1,24 @@
+# Ustawienia tego serwera (Windows + WSL2, dystrybucja "meczydupek"). Docker Compose dolacza ten plik
+# automatycznie do docker-compose.yml – polecenia "docker compose ..." uruchamiaj w C:\meczydupek_EXE
+# (w WSL: /mnt/c/meczydupek_EXE). Paczka z aktualizacja tego pliku nie zawiera, wiec zostaje.
+#
+# - Siec: Docker ma wylaczona wlasna siec (siec WSL jest wspolna z innymi dystrybucjami na serwerze),
+#   wiec kontenery korzystaja z sieci systemu. Bot niczego nie nasluchuje; Ollama tylko na 127.0.0.1:11435.
+# - Dane bota (baza, kopie, eksporty, logi) i modele AI sa na dysku Linuksa: /var/lib/meczydupek
+#   (z Windows: \\wsl.localhost\meczydupek\var\lib\meczydupek).
+services:
+  bot:
+    build:
+      network: host
+    network_mode: host
+    volumes:
+      - /var/lib/meczydupek/data:/app/data
+      - ./data/plan_seed.json:/app/data/plan_seed.json:ro
+
+  ollama:
+    network_mode: host
+    environment:
+      OLLAMA_HOST: "127.0.0.1:11435"
+      CUDA_VISIBLE_DEVICES: "0"
+    volumes:
+      - /var/lib/meczydupek/models:/root/.ollama

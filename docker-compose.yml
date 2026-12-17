@@ -1,0 +1,56 @@
+# Męczydupek. Start: docker compose up -d   ·   etap AI: docker compose --profile ai up -d
+# W .env (obok tego pliku): JIRA_TOKEN, DISCORD_TOKEN; opcjonalnie MDK_UID, MDK_GID, OLLAMA_GPU, MDK_DOCS.
+# Żadnych portów na zewnątrz – bot sam łączy się z Jirą i Discordem.
+name: meczydupek
+
+services:
+  bot:
+    build: .
+    image: meczydupek-bot:0.2.3
+    container_name: meczydupek
+    restart: unless-stopped
+    user: "${MDK_UID:-10001}:${MDK_GID:-10001}"
+    env_file: .env
+    environment:
+      TZ: Europe/Warsaw
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+      - ${MDK_DOCS:-./dokumenty}:/docs:ro
+    stop_signal: SIGINT
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  ollama:
+    image: ollama/ollama:0.40.19
+    container_name: meczydupek-ollama
+    profiles: [ai]
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 20m
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+    volumes:
+      - ./models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${OLLAMA_GPU:-0}"]
+              capabilities: [gpu]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Port 11434 celowo nieopublikowany: dostęp tylko z sieci wewnętrznej Compose.
