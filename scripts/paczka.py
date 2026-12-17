@@ -79,7 +79,7 @@ def main() -> int:
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
     commit = git("rev-parse", "--short", "HEAD").decode().strip()
     print(f"Paczka: {target}")
-    print(f"Commit {commit}, plików: {len(entries)}, SHA-256: {digest}")
+    print(f"Commit {commit}, plików: {len(entries)}, SHA-256: {digest}", flush=True)
     return 0
 
 

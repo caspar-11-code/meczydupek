@@ -8,6 +8,16 @@ dane projektu nie trafiają do zewnętrznych usług AI.
 Bot działa 24/7 u małego zespołu projektowego na serwerze z GPU (Docker w WSL2). To repozytorium jest jego
 publiczną wersją: imiona, nazwy i plan w `data/plan_seed.json` są fikcyjne, sekrety i identyfikatory usunięte.
 
+> **In English.** Męczydupek is a Discord bot that keeps a small project team on schedule with tasks tracked
+> in Jira Cloud: deadline reminders with escalation to area leads, a brief before the weekly team meeting,
+> a Friday summary, idea collection and slash commands that write changes straight to Jira (REST API v3,
+> Atlassian service account). Questions about the project are answered by a local LLM (Ollama, Bielik 11B
+> with bge-m3 retrieval over Jira and team documents, streamed to Discord while it is written) – no project
+> data leaves the server. A plan-to-Jira import tool supports dry runs and drift checks. Built with
+> Python 3.12, discord.py, httpx, pydantic, APScheduler, SQLite and Docker Compose; the pytest suite runs
+> without Jira or Discord. The bot, its messages and docs are in Polish. Names and the plan in
+> `data/plan_seed.json` are fictional. License: MIT.
+
 ## Co umie
 
 - **Terminy i przypomnienia** – przypomnienia przed startem i terminem zadania (dni robocze z polskim
@@ -64,3 +74,7 @@ python scripts/preview.py --od 01/12/2026 --dni 14
 ```
 
 Testy i podgląd działają na przykładowym planie z `data/plan_seed.json` – bez Jiry i bez Discorda.
+
+## Licencja
+
+MIT – zob. [LICENSE](LICENSE).
