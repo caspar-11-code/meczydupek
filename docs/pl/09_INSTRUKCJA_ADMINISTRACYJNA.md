@@ -1,8 +1,7 @@
 # Męczydupek (MTB) – instrukcja administracyjna
 
 Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.6.0 · stan na 25/12/2026.
-Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota. Przejście z 0.2.3 na 0.6.0 zrobione 25/12/2026, opis i droga powrotu:
-`instrukcje\Aktualizacja_serwera_do_0.6.0.md`.
+Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 
 ## Gdzie i jak działa
 

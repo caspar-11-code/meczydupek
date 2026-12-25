@@ -103,8 +103,6 @@ komputera tylko przez tunel SSH: `ssh -L 8780:127.0.0.1:8780 <serwer>`, potem `h
   zostają, a wersja sprzed zmiany jest w historii.
 
 ## Aktualizacja kodu
-Aktualizacja z 0.2.3 do 0.6.0, z panelem, zrobiona 25/12/2026: opis i droga powrotu w `instrukcje\Aktualizacja_serwera_do_0.6.0.md`.
-Każda następna:
 1. Zrób kopię `config\config.yaml` – paczka go nadpisuje.
 2. Rozpakuj paczkę (`meczydupek_*.zip`) i skopiuj zawartość jej folderu `meczydupek` do `C:\meczydupek_EXE`,
    zastępując pliki. `.env`, `docker-compose.override.yml`, `wsl\`, `dokumenty\` i dane bota nie są
