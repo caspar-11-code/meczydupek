@@ -20,6 +20,10 @@ services:
     environment:
       OLLAMA_HOST: "127.0.0.1:11435"
       CUDA_VISIBLE_DEVICES: "0"
+    # Karta podana wprost. Bez tego każde „systemctl daemon-reload” (robi je nocna aktualizacja systemu)
+    # odcina kontenerowi dostęp do karty i AI liczy na procesorze: odpowiedzi trwają minuty zamiast sekund.
+    devices:
+      - /dev/dxg:/dev/dxg
     volumes:
       - /var/lib/meczydupek/models:/root/.ollama
 

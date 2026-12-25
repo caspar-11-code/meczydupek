@@ -128,6 +128,7 @@ Rollback: previous image tag in `docker-compose.yml` (e.g. `meczydupek-bot:0.5.0
 | "This bot works only for team PROJ." | the person needs the team role or an entry in `people` |
 | Someone gets no DMs | they block DMs from server members; the bot mentions them on the channel and tells the coordinator |
 | `unhealthy` | `docker compose logs bot`; the bot restarts itself after 10 minutes hung |
+| AI suddenly takes minutes instead of seconds | the container lost the GPU after a system update (`systemctl daemon-reload`) and the model runs on the CPU. Check: `docker exec meczydupek-ollama nvidia-smi`; fix: `docker restart meczydupek-ollama`. To prevent it, list the GPU device explicitly, as in `deploy/docker-compose.override.wsl.yml` |
 | "AI is temporarily unavailable" | is `meczydupek-ollama` running (`docker compose --profile ai ps`, `docker compose logs ollama`)? is the GPU busy? |
 | Panel: "Nie mogę zapisać config.yaml" (cannot save) | make `config/` writable for `MDK_UID`; the file stays unchanged until then |
 | Panel: "bot is not responding" banner | the bot has not written its status for over 3 minutes – check the bot as above |

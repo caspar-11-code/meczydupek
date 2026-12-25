@@ -1,7 +1,8 @@
 # Męczydupek (MTB) – instrukcja administracyjna
 
 Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.6.0 · stan na 25/12/2026.
-Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
+Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota. Przejście z 0.2.3 na 0.6.0 zrobione 25/12/2026, opis i droga powrotu:
+`instrukcje\Aktualizacja_serwera_do_0.6.0.md`.
 
 ## Gdzie i jak działa
 
@@ -29,7 +30,8 @@ Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 
 ## Panel administratora
 
-- W przeglądarce **na serwerze**: **http://localhost:8780**. Z innego komputera się nie otworzy, tak ma być.
+- W przeglądarce **na serwerze**: **http://localhost:8780**. Z innego komputera tylko przez tunel: w PowerShellu
+  `ssh -L 8780:127.0.0.1:8780 <konto-bota>@ADRES_SERWERA`, hasło serwera, potem ten sam adres w swojej przeglądarce.
 - Logowanie: konto założone poleceniem na serwerze (login `admin`, hasło tylko w menedżerze haseł administratora). Po 5 nieudanych
   próbach blokada na 15 minut, po 30 minutach bezczynności panel sam wylogowuje.
 - Wszystko, co da się ustawić w `config\config.yaml`, najwygodniej zmieniać tutaj. Bot przyjmuje zmianę w ciągu 30 sekund, bez restartu,
@@ -163,4 +165,5 @@ Bot przypomina 30, 14 i 7 dni wcześniej.
 | panel się nie otwiera | czy to przeglądarka na serwerze; w systemie bota `docker compose --profile panel logs --since 10m panel` |
 | panel: „bot nie odpowiada” | bot nie zapisał stanu od ponad 3 minut – sprawdź bota jak w pierwszym wierszu |
 | panel: „Nie mogę zapisać config.yaml” | zamknąć programy, w których plik jest otwarty, i zapisać jeszcze raz |
+| AI odpowiada minutami zamiast kilkunastu sekund | karta odcięta od AI: `docker exec meczydupek-ollama nvidia-smi` pokazuje błąd zamiast nazwy karty; pomaga `docker restart meczydupek-ollama` |
 | „AI jest chwilowo niedostępne” | `docker compose --profile ai ps` i `docker compose logs ollama`; karta GPU 0 może być zajęta |

@@ -950,7 +950,7 @@
    ],
    "sprawy": [],
    "wariant": "Oba warianty",
-   "status": "Do zrobienia",
+   "status": "Gotowe",
    "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
   },
   {
@@ -1695,7 +1695,7 @@
    ],
    "sprawy": [],
    "wariant": "Oba warianty",
-   "status": "Do zrobienia"
+   "status": "Gotowe"
   },
   {
    "id": "ORG-02",
@@ -1722,7 +1722,7 @@
     "U17"
    ],
    "wariant": "Oba warianty",
-   "status": "Do zrobienia"
+   "status": "Gotowe"
   },
   {
    "id": "ORG-03",
@@ -3113,7 +3113,7 @@
    "rodzaj": "U",
    "tytul": "U6 Przykładowa sprawa do ustalenia",
    "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-01, R7-02.",
-   "status": "W toku",
+   "status": "Gotowe",
    "etykiety": [
     "do-ustalenia"
    ],
@@ -3378,7 +3378,7 @@
    "rodzaj": "A",
    "tytul": "A1 Przykładowa sprawa do ustalenia",
    "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R1-04.",
-   "status": "Do zrobienia",
+   "status": "Gotowe",
    "etykiety": [
     "partner"
    ],
@@ -3401,7 +3401,7 @@
    "rodzaj": "A",
    "tytul": "A2 Przykładowa sprawa do ustalenia",
    "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-02.",
-   "status": "Do zrobienia",
+   "status": "Gotowe",
    "etykiety": [
     "partner"
    ],
@@ -3499,7 +3499,7 @@
    "rodzaj": "A",
    "tytul": "A7 Przykładowa sprawa do ustalenia",
    "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-03.",
-   "status": "Do zrobienia",
+   "status": "Gotowe",
    "etykiety": [
     "partner"
    ],
@@ -3522,7 +3522,7 @@
    "rodzaj": "A",
    "tytul": "A8 Przykładowa sprawa do ustalenia",
    "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-01, R1-04.",
-   "status": "Do zrobienia",
+   "status": "Gotowe",
    "etykiety": [
     "partner"
    ],
@@ -3546,7 +3546,7 @@
    "rodzaj": "A",
    "tytul": "A9 Przykładowa sprawa do ustalenia",
    "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-01.",
-   "status": "Do zrobienia",
+   "status": "Gotowe",
    "etykiety": [
     "partner"
    ],
@@ -3751,7 +3751,7 @@
    "rodzaj": "S",
    "tytul": "S5 Przykładowa sprawa do ustalenia",
    "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-01, R7-02.",
-   "status": "Do zrobienia",
+   "status": "Gotowe",
    "etykiety": [
     "do-sprawdzenia"
    ],
@@ -3772,7 +3772,7 @@
    "rodzaj": "S",
    "tytul": "S6 Przykładowa sprawa do ustalenia",
    "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R1-01.",
-   "status": "Do zrobienia",
+   "status": "Gotowe",
    "etykiety": [
     "do-sprawdzenia"
    ],

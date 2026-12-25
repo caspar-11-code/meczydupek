@@ -103,6 +103,8 @@ komputera tylko przez tunel SSH: `ssh -L 8780:127.0.0.1:8780 <serwer>`, potem `h
   zostają, a wersja sprzed zmiany jest w historii.
 
 ## Aktualizacja kodu
+Aktualizacja z 0.2.3 do 0.6.0, z panelem, zrobiona 25/12/2026: opis i droga powrotu w `instrukcje\Aktualizacja_serwera_do_0.6.0.md`.
+Każda następna:
 1. Zrób kopię `config\config.yaml` – paczka go nadpisuje.
 2. Rozpakuj paczkę (`meczydupek_*.zip`) i skopiuj zawartość jej folderu `meczydupek` do `C:\meczydupek_EXE`,
    zastępując pliki. `.env`, `docker-compose.override.yml`, `wsl\`, `dokumenty\` i dane bota nie są
@@ -153,6 +155,9 @@ Dane zadań są w Jirze; baza bota to tylko wysłane przypomnienia, urlopy, tryb
 - Modele zajmują pamięć karty tylko przez 20 min od ostatniego pytania (`ai.keep_alive` w config), potem ją
   zwalniają; przy następnym pytaniu bot pisze, że model się wczytuje. Odpowiedź pojawia się w trakcie pisania. Przed
   obliczeniami, które potrzebują całej karty GPU 0, najprościej uruchomić STOP, a po nich START.
+- Karta jest podana kontenerowi wprost (`devices: /dev/dxg` w `docker-compose.override.yml`, od 25/12/2026). Bez tego
+  każda nocna aktualizacja systemu (`systemctl daemon-reload`) odcinała AI od karty i model liczył na procesorze.
+  Sprawdzenie: `docker exec meczydupek-ollama nvidia-smi` ma pokazać kartę.
 - Wiedza: zadania, decyzje, pomysły i epiki z Jiry (indeks odświeża się sam o 02:00) oraz zatwierdzone
   dokumenty z `C:\meczydupek_EXE\dokumenty`.
 - **Dokumenty** (opcjonalnie): pliki .md, .txt, .docx, .xlsx, .pdf, np. opis projektu albo notatki ze
@@ -178,6 +183,7 @@ Dane zadań są w Jirze; baza bota to tylko wysłane przypomnienia, urlopy, tryb
 | `unhealthy` | `docker compose logs bot`; bot sam się restartuje po 10 min zawieszenia |
 | Panel: „Nie mogę zapisać config.yaml” | katalog `config` musi być do zapisu dla `MDK_UID` (test w rozdziale „Panel administratora”); plik zostaje bez zmian |
 | Panel: „bot nie odpowiada” | bot nie zapisał stanu od ponad 3 min – sprawdź bota jak wyżej |
+| AI odpowiada minutami zamiast kilkunastu sekund | `docker exec meczydupek-ollama nvidia-smi`; gdy zamiast karty jest błąd: `docker restart meczydupek-ollama` i sprawdzić, czy w `docker-compose.override.yml` jest `/dev/dxg` |
 | „AI jest chwilowo niedostępne” | czy działa `meczydupek-ollama` (`docker compose --profile ai ps`, `docker compose logs ollama`); karta GPU 0 może być zajęta innymi obliczeniami |
 
 ## Sieć skanuje HTTPS (proxy, antywirus)

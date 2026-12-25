@@ -150,11 +150,14 @@ def test_weekend_has_no_messages(service):
 
 def test_decision_reminders(service):
     rules = service.rules
+    # Statusy ustawione tutaj: w planie zmieniają się razem z Jirą.
+    by_id(service.items, "S5").status = "todo"
+    by_id(service.items, "U3").status = "done"
 
     def decisions(day):
         return refs(rules.digests(D(day), service.items).get("Bartek", Digest("Bartek")).decisions)
 
-    # S5 (Bartek, termin 31/12/2026); U3 zamknięta na spotkaniu 02/12/2026 – już nie przypomina
+    # S5 i U3: Bartek, termin 31/12/2026; zamknięta już nie przypomina
     assert "S5" in decisions("23/12/2026")
     assert "S5" in decisions("30/12/2026")
     assert "S5" not in decisions("28/12/2026")

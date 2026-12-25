@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import date
 
 import pytest
@@ -35,9 +36,10 @@ def test_offline_dry_run_counts(cfg, plan, tmp_path):
     seeder.load()
     seeder.dry_run_report(titles=False)
     report = "\n".join(lines)
+    statuses = Counter(e.get("status") for group in ("zadania", "podzadania", "decyzje") for e in plan.data[group])
     for expected in ("epiki: 12 / 12", "zadania: 62 / 62", "podzadania: 20 / 20", "decyzje: 79 / 79",
-                     "pomysły: 6 / 6", "„blokuje”: 87 / 87", "„powiązane”: 161 / 161", "Gotowe: 55", "W toku: 2",
-                     "Zablokowane: 1"):
+                     "pomysły: 6 / 6", "„blokuje”: 87 / 87", "„powiązane”: 161 / 161",
+                     *(f"{name}: {statuses[name]}" for name in ("Gotowe", "W toku", "Zablokowane") if statuses[name])):
         assert expected in report
     assert not (tmp_path / "jira_map.json").exists()
 
@@ -329,7 +331,11 @@ def test_reads(actions):
     assert "P8-01" in mine and "podzadania: 0/19 gotowe" in mine
     details = act.zadanie("R1-02").reply
     assert "Zależy od:" in details and "Blokuje:" in details and "Odpowiada: Bartek" in details
-    assert "U6" in act.ustalenia().reply and "U3" not in act.ustalenia().reply  # U3 zamknięta 02/12/2026
+    open_id, closed_id = (
+        next(d["id"] for d in act.service.plan.data["decyzje"] if d["rodzaj"] == "U" and (d["status"] == "Gotowe") is closed)
+        for closed in (False, True)
+    )
+    assert f"[{open_id}]" in act.ustalenia().reply and f"[{closed_id}]" not in act.ustalenia().reply
     assert "Z1" in act.ustalone("excel").reply
     assert "boards/2/timeline" in act.plan().reply
     assert "mdk-status" in act.pomoc(admin=True).reply
