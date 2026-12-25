@@ -112,7 +112,7 @@ waiting for a bot restart.
 
 | Topic | Implementation |
 |---|---|
-| Network | `127.0.0.1:8780` only; on a WSL2 server it is reachable from the Windows browser at `http://localhost:8780`. Remotely: `ssh -L 8780:127.0.0.1:8780 <server>`, then `http://localhost:8780`. The `Host` header is checked (DNS rebinding protection); extra names: `MDK_PANEL_HOSTS`. |
+| Network | `127.0.0.1:8780` only; on a WSL2 server it is reachable from the Windows browser at `http://localhost:8780`. Remotely: `ssh -L 8780:127.0.0.1:8780 <server>`, then `http://localhost:8780`, or on a Windows + WSL2 server its ZeroTier address, open only to the computers you list (`deploy/panel_zerotier.ps1`). The `Host` header is checked (DNS rebinding protection); extra names: `MDK_PANEL_HOSTS`. |
 | Accounts | administrators only. Accounts are created with a command on the server, never through the web page; passwords have at least 12 characters. |
 | Sign-in | lockout after 5 failed attempts in 15 minutes (per login and per address), lifted with the `odblokuj` command; sign-out after 30 minutes idle (`MDK_PANEL_IDLE_MINUTES`) and after 12 hours at most. |
 | Sessions | server-side, cookie `HttpOnly`, `SameSite=Strict`, `Secure` behind TLS (`MDK_PANEL_SECURE_COOKIE=1`); a CSRF token in every form; switching the mode and restoring a version ask for the password again. |
@@ -135,7 +135,7 @@ waiting for a bot restart.
 
 **In scope (done):** the eleven screens above; English and Polish; tests without Jira or Discord
 (`tests/test_bridge.py`, `tests/test_panel_auth.py`, `tests/test_panel_forms.py`, `tests/test_panel_tasks.py`,
-`tests/test_panel_contrast.py`).
+`tests/test_panel_server.py`, `tests/test_panel_contrast.py`).
 
 **Out of scope:** deleting anything in Jira, editing titles, descriptions and the plan (that stays in Jira and
 `tools/jira_seed.py`), assigning tasks to the coordinator, managing Jira or

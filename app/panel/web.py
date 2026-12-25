@@ -81,7 +81,7 @@ def create_app(settings: PanelSettings | None = None) -> FastAPI:
         response = render(
             request, "login.html", status_code=status_code, message=message, level=level, login_csrf=token,
             no_accounts=not st.db.admins(), demo_hint=st.settings.demo_hint, bot_state=bot_state,
-            login_value=login_value[:32],
+            login_value=login_value[:32], remote=st.settings.remote,
         )
         set_cookie(response, LOGIN_CSRF_COOKIE, token, path="/logowanie")
         return response

@@ -101,16 +101,18 @@ class PanelState:
     # --- zadania (dane Jiry, które bot już ma – tylko odczyt) ------------------------------
 
     def plan(self) -> Plan:
-        """Plan jak w bocie (data/plan_seed.json, inaczej kopia w obrazie) – do liderów i odpowiedzialnych."""
-        path = self.settings.data / "plan_seed.json"
-        if not path.exists():
-            path = ROOT / "data" / "plan_seed.json"
-        if not path.exists():
-            return Plan({})
-        stamp = (str(path), path.stat().st_mtime_ns)
-        if self._plan is None or self._plan[0] != stamp:
-            self._plan = (stamp, Plan.load(path))
-        return self._plan[1]
+        """Plan jak w bocie (data/plan_seed.json, inaczej kopia w obrazie) – do liderów i odpowiedzialnych.
+
+        Plik pusty albo uszkodzony jest pomijany: brak planu nie może wyłączyć ekranów panelu."""
+        for path in (self.settings.data / "plan_seed.json", ROOT / "data" / "plan_seed.json"):
+            try:
+                stamp = (str(path), path.stat().st_mtime_ns)
+                if self._plan is None or self._plan[0] != stamp:
+                    self._plan = (stamp, Plan.load(path))
+                return self._plan[1]
+            except (OSError, ValueError, LookupError, AttributeError, TypeError):
+                continue
+        return Plan({})
 
     def items(self) -> dict[str, Item]:
         try:

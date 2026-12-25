@@ -10,7 +10,7 @@
       <p>{{ t('auth_p1') }}</p>
       <p>{{ t('auth_p2') }}</p>
       <ul class="auth-points">
-        <li>{{ icon('check-circle') }}{{ t('auth_point1') }}</li>
+        <li>{{ icon('check-circle') }}{{ t('auth_point1_remote' if remote else 'auth_point1') }}</li>
         <li>{{ icon('check-circle') }}{{ t('auth_point2') }}</li>
         <li>{{ icon('check-circle') }}{{ t('auth_point3') }}</li>
       </ul>
@@ -65,7 +65,7 @@
 
       <div class="auth-foot">
         <span class="pulse {{ bot_state }}" role="status"><span class="dot" aria-hidden="true"></span>{{ t('bot_alive') if bot_state == 'alive' else t('bot_dead') }}</span>
-        <p class="dim">{{ icon('shield', '', 16) }} {{ t('login_note') }}</p>
+        <p class="dim">{{ icon('shield', '', 16) }} {{ t('login_note_remote' if remote else 'login_note') }}</p>
       </div>
     </div>
   </main>

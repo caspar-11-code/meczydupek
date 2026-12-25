@@ -1,6 +1,6 @@
 # Męczydupek (MTB) – instrukcja administracyjna
 
-Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.6.0 · stan na 25/12/2026.
+Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.6.1 · stan na 25/12/2026.
 Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 
 ## Gdzie i jak działa
@@ -29,8 +29,9 @@ Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 
 ## Panel administratora
 
-- W przeglądarce **na serwerze**: **http://localhost:8780**. Z innego komputera tylko przez tunel: w PowerShellu
-  `ssh -L 8780:127.0.0.1:8780 <konto-bota>@ADRES_SERWERA`, hasło serwera, potem ten sam adres w swojej przeglądarce.
+- **Z komputera administratora**: włącz ZeroTier i otwórz `http://ADRES_SERWERA:8780` (skrót „Panel Męczydupka” na pulpicie), bez hasła
+  serwera. Napis „Niezabezpieczona” przy adresie jest tu normalny: połączenie szyfruje ZeroTier. **Na serwerze**: `http://localhost:8780`.
+- Zapora wpuszcza tylko wpisane komputery. Jak dopisać kolejny albo telefon: `RUNBOOK.pl.md`, „Panel administratora”.
 - Logowanie: konto założone poleceniem na serwerze (login `admin`, hasło tylko w menedżerze haseł administratora). Po 5 nieudanych
   próbach blokada na 15 minut, po 30 minutach bezczynności panel sam wylogowuje.
 - Wszystko, co da się ustawić w `config\config.yaml`, najwygodniej zmieniać tutaj. Bot przyjmuje zmianę w ciągu 30 sekund, bez restartu,
@@ -161,7 +162,7 @@ Bot przypomina 30, 14 i 7 dni wcześniej.
 | „Jira odrzuca token” | nowy token (wyżej); do tego czasu bot działa na ostatnim odczycie |
 | komend nie widać na Discordzie | `docker compose restart bot`; bot musi mieć na serwerze zakres `applications.commands` |
 | „Ten bot działa tylko dla zespołu projektu” | osoba potrzebuje roli `zespol` albo wpisu w `people` |
-| panel się nie otwiera | czy to przeglądarka na serwerze; w systemie bota `docker compose --profile panel logs --since 10m panel` |
+| panel się nie otwiera | włączyć ZeroTier; na serwerze uruchomić zadanie „Meczydupek - panel przez ZeroTier” (Harmonogram zadań) |
 | panel: „bot nie odpowiada” | bot nie zapisał stanu od ponad 3 minut – sprawdź bota jak w pierwszym wierszu |
 | panel: „Nie mogę zapisać config.yaml” | zamknąć programy, w których plik jest otwarty, i zapisać jeszcze raz |
 | AI odpowiada minutami zamiast kilkunastu sekund | karta odcięta od AI: `docker exec meczydupek-ollama nvidia-smi` pokazuje błąd zamiast nazwy karty; pomaga `docker restart meczydupek-ollama` |

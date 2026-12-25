@@ -28,6 +28,7 @@ class PanelSettings:
     secure_cookie: bool = False  # True za reverse proxy z TLS
     idle: timedelta = timedelta(minutes=30)
     allowed_hosts: tuple[str, ...] = LOCAL_HOSTS  # nagłówek Host – ochrona przed DNS rebinding
+    remote: bool = False  # panel ma też inny adres (MDK_PANEL_HOSTS) – ekran logowania nie pisze wtedy „tylko 127.0.0.1”
     docs_path: Path | None = None  # None = ai.docs_path z config
     # Tryb demo – TYLKO do pokazów na fikcyjnych danych (MDK_PANEL_DEMO=1). Pokazuje na ekranie logowania podpowiedź
     # z loginem i hasłem testowym. W produkcji flagi nie ma: nie ma domyślnego konta ani hasła (konto: `konto dodaj`).
@@ -60,6 +61,7 @@ class PanelSettings:
             secure_cookie=_flag("MDK_PANEL_SECURE_COOKIE"),
             idle=timedelta(minutes=int(os.environ.get("MDK_PANEL_IDLE_MINUTES", "30"))),
             allowed_hosts=LOCAL_HOSTS + extra,
+            remote=bool(extra),
             docs_path=Path(docs) if docs else None,
             demo=_flag("MDK_PANEL_DEMO"),
             demo_login=os.environ.get("MDK_PANEL_DEMO_LOGIN", ""),

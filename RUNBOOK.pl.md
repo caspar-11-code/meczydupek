@@ -12,8 +12,8 @@ Windows <konto-bota>), krok po kroku: `START_STOP_GUIDE--pl.txt`.
 |---|---|
 | Autostart | Harmonogram zadań → „Meczydupek - autostart”: konto <konto-bota> bez zapisanego hasła; przy starcie systemu i co 5 min uruchamia dystrybucję „meczydupek” i trzyma ją włączoną |
 | System bota | dystrybucja WSL „meczydupek” (konta <konto-bota>), dysk `C:\meczydupek_EXE\wsl\ext4.vhdx`; systemd uruchamia Dockera, Docker – kontenery (`restart: unless-stopped`) |
-| Bot | kontener `meczydupek` (obraz `meczydupek-bot:0.6.0` budowany z tego katalogu; numer w `docker-compose.yml`) |
-| Panel administratora | kontener `meczydupek-panel` (ten sam obraz, profil `panel`), tylko `127.0.0.1:8780`; działa dopiero po założeniu konta i starcie, rozdział „Panel administratora” |
+| Bot | kontener `meczydupek` (obraz `meczydupek-bot:0.6.1` budowany z tego katalogu; numer w `docker-compose.yml`) |
+| Panel administratora | kontener `meczydupek-panel` (ten sam obraz, profil `panel`), tylko `127.0.0.1:8780`, a z wybranych komputerów także przez ZeroTier; działa dopiero po założeniu konta i starcie, rozdział „Panel administratora” |
 | AI | kontener `meczydupek-ollama` (`ollama/ollama:0.40.19`), karta GPU 0, tylko `127.0.0.1:11435` |
 | Ustawienia | `config\config.yaml`; tokeny: `.env` (dostęp: <konto-bota>, administratorzy, SYSTEM) |
 | Ustawienia tego serwera | `docker-compose.override.yml` (sieć, miejsce danych, port i karta AI) |
@@ -24,7 +24,7 @@ Windows <konto-bota>), krok po kroku: `START_STOP_GUIDE--pl.txt`.
 Sieć: sieć WSL jest wspólna dla wszystkich dystrybucji na serwerze, więc Docker w systemie bota ma
 wyłączoną własną sieć (bez mostka, bez zmian w zaporze i przekazywaniu pakietów), a kontenery korzystają
 z sieci systemu. Bot niczego nie nasłuchuje – sam łączy się z Jirą (api.atlassian.com) i Discordem. Panel słucha
-tylko lokalnie, pod adresem `127.0.0.1:8780`.
+tylko lokalnie, pod adresem `127.0.0.1:8780`; wejście przez ZeroTier podaje mu Windows (rozdział „Panel administratora”).
 
 ## Polecenia
 Polecenia systemu bota wpisuje się w PowerShellu na koncie <konto-bota> (administrator niepotrzebny),
@@ -83,8 +83,15 @@ i zabezpieczeń: `docs/pl/10_PANEL_ADMINISTRATORA.md`. Polecenia w systemie bota
 | start / stop panelu | `docker compose --profile panel up -d panel` / `docker compose --profile panel stop panel` |
 | logi panelu | `docker compose --profile panel logs --since 24h panel` |
 
-Otwieranie: w przeglądarce na serwerze `http://localhost:8780` (WSL przekazuje `localhost` do Windows). Z innego
-komputera tylko przez tunel SSH: `ssh -L 8780:127.0.0.1:8780 <serwer>`, potem `http://localhost:8780` u siebie.
+Otwieranie:
+- na serwerze: `http://localhost:8780` (WSL przekazuje `localhost` do Windows);
+- z komputera administratora, przy włączonym ZeroTier: `http://ADRES_SERWERA:8780` (adres serwera w sieci ZeroTier), bez hasła serwera;
+- awaryjnie przez tunel SSH: `ssh -L 8780:127.0.0.1:8780 <serwer>`, potem `http://localhost:8780` u siebie.
+
+Wejście przez ZeroTier ustawia `deploy\panel_zerotier.ps1` (PowerShell administratora na serwerze). Zapora wpuszcza tylko wymienione
+komputery, a na pozostałych adresach serwera nic nie słucha. Kolejny komputer albo telefon: uruchom skrypt jeszcze raz
+z pełną listą adresów z programu ZeroTier, `powershell -ExecutionPolicy Bypass -File C:\meczydupek_EXE\deploy\panel_zerotier.ps1 -Adres ADRES_SERWERA -Komputery ADRES_1,ADRES_2`.
+Cofnięcie: ta sama komenda z samym `-Usun`, potem `docker compose --profile panel up -d panel`.
 
 - Panel nie widzi tokenów (kontener panelu nie dostaje `.env`). Każda zmiana jest w „Historia i dziennik”,
   z przywróceniem dowolnej wcześniejszej wersji `config.yaml`.
@@ -113,6 +120,8 @@ komputera tylko przez tunel SSH: `ssh -L 8780:127.0.0.1:8780 <serwer>`, potem `h
    ok. minucie `docker compose logs --since 5m bot` – ma być „Jira: projekt PROJ, elementów: …”. Gdy działa panel:
    jeszcze `docker compose --profile panel up -d panel`, inaczej zostanie na starym obrazie.
    Budujemy tylko `bot` (panel ma ten sam obraz).
+   Panel sprawdza się po zalogowaniu, na kopii danych: `sh -c "docker exec -i meczydupek-panel python - < scripts/obchod_panelu.py"`,
+   na końcu ma być „błędy: 0”.
 5. Na Discordzie `/mdk-status` – pierwsza linia z nowym numerem wersji.
 
 Powrót do poprzedniej wersji (gdyby nowa nie działała): w `docker-compose.yml` wpisz poprzedni numer obrazu
@@ -181,13 +190,14 @@ Dane zadań są w Jirze; baza bota to tylko wysłane przypomnienia, urlopy, tryb
 | `unhealthy` | `docker compose logs bot`; bot sam się restartuje po 10 min zawieszenia |
 | Panel: „Nie mogę zapisać config.yaml” | katalog `config` musi być do zapisu dla `MDK_UID` (test w rozdziale „Panel administratora”); plik zostaje bez zmian |
 | Panel: „bot nie odpowiada” | bot nie zapisał stanu od ponad 3 min – sprawdź bota jak wyżej |
+| panel nie otwiera się pod adresem ZeroTier | czy ZeroTier jest włączony i czy adres tego komputera jest w regule zapory „Meczydupek - panel przez ZeroTier”; potem w Harmonogramie zadań uruchomić zadanie o tej samej nazwie (zakłada przekierowanie od nowa) |
 | AI odpowiada minutami zamiast kilkunastu sekund | `docker exec meczydupek-ollama nvidia-smi`; gdy zamiast karty jest błąd: `docker restart meczydupek-ollama` i sprawdzić, czy w `docker-compose.override.yml` jest `/dev/dxg` |
 | „AI jest chwilowo niedostępne” | czy działa `meczydupek-ollama` (`docker compose --profile ai ps`, `docker compose logs ollama`); karta GPU 0 może być zajęta innymi obliczeniami |
 
 ## Sieć skanuje HTTPS (proxy, antywirus)
 Objaw: `CERTIFICATE_VERIFY_FAILED` przy budowie albo w logach. Weryfikacji certyfikatów nie wyłączamy.
 1. Zdobądź certyfikat główny proxy (PEM) od administratora sieci i zapisz jako `config\proxy.pem`.
-2. Budowa w systemie bota: `docker build --network host --secret id=ca,src=config/proxy.pem -t meczydupek-bot:0.6.0 .`
+2. Budowa w systemie bota: `docker build --network host --secret id=ca,src=config/proxy.pem -t meczydupek-bot:0.6.1 .`
    (numer jak w `docker-compose.yml`; bez `--network host` budowa na tym serwerze nie ma sieci), potem `docker compose --profile ai up -d`.
 3. Działanie: w systemie bota `bash -c "cat /etc/ssl/certs/ca-certificates.crt config/proxy.pem > config/ca.pem"`
    (przekierowanie `>` musi być w cudzysłowie, inaczej wykona je PowerShell), w `.env` dopisz
@@ -209,13 +219,16 @@ PowerShell na koncie, na którym ma działać bot:
 
 (`deploy/instaluj.sh` służy do instalacji na serwerze z samym Linuksem – tutaj nie jest potrzebny.)
 
-## Zmiany poza katalogiem bota (stan 02/12/2026)
+## Zmiany poza katalogiem bota (stan 25/12/2026)
 - Dystrybucja WSL „meczydupek” (konta <konto-bota>; dysk w `C:\meczydupek_EXE\wsl`). W niej: Ubuntu 24.04
   z aktualizacjami, Docker Engine i Compose (download.docker.com), NVIDIA Container Toolkit
   (nvidia.github.io), sqlite3, konto systemowe `meczydupek` (uid/gid 10001), `/etc/wsl.conf`,
   `/etc/docker/daemon.json`, dane i modele w `/var/lib/meczydupek`.
 - Zadanie Harmonogramu zadań „Meczydupek - autostart” (konto <konto-bota>, bez najwyższych uprawnień; konto
   <konto-bota> może je włączać, wyłączać i uruchamiać).
+- Wejście do panelu przez ZeroTier (25/12/2026, `deploy\panel_zerotier.ps1`): reguła zapory i zadanie Harmonogramu zadań
+  „Meczydupek - panel przez ZeroTier” (konto SYSTEM) oraz przekierowanie portu 8780 na adresie ZeroTier
+  (`netsh interface portproxy show all`). Skrypt z `-Usun` cofa wszystkie trzy.
 - Uprawnienia pliku `C:\meczydupek_EXE\.env`: tylko <konto-bota>, SYSTEM i Administratorzy.
 - Bez zmian: `.wslconfig`, inne dystrybucje WSL i ich zadania, Docker Desktop, sterowniki NVIDIA i CUDA,
-  zapora, usługi Windows, otwarte porty.
+  usługi Windows, pozostałe reguły zapory i porty.

@@ -1,6 +1,6 @@
 # Panel administratora
 
-Stan: wersja 0.6.0 (24/12/2026; 0.4.0 – pierwsza wersja panelu). Panel jest dodatkiem: bot działa tak samo bez niego, a `config/config.yaml`
+Stan: wersja 0.6.1 (25/12/2026; 0.4.0 – pierwsza wersja panelu). Panel jest dodatkiem: bot działa tak samo bez niego, a `config/config.yaml`
 i komendy `/mdk-*` na Discordzie dalej działają. Wersja angielska (w publicznej
 kopii): `docs/en/11-admin-panel.md`. Obsługa na serwerze: `RUNBOOK.pl.md`, rozdział „Panel administratora”.
 
@@ -14,7 +14,8 @@ Interfejs po polsku i po angielsku (przełącznik u góry strony).
 1. **Źródłem planu zostaje Jira.** Panel ustawia bota. Zmiany na zadaniach (akceptacja, Gotowe, W toku, blokada,
    prośba o przesunięcie) robi bot tymi samymi funkcjami co komendy Discorda; panel niczego nie usuwa i nie zmienia
    tytułów, opisów ani planu.
-2. **Nic nie jest wystawione do internetu.** Panel słucha tylko na `127.0.0.1:8780`. Dostęp zdalny – tunel SSH.
+2. **Nic nie jest wystawione do internetu.** Panel słucha tylko na `127.0.0.1:8780`. Dostęp zdalny: sieć ZeroTier, tylko z wybranych
+   komputerów (`deploy/panel_zerotier.ps1`), albo tunel SSH.
 3. **Jedna walidacja.** Panel sprawdza ustawienia tym samym modelem `Config` co bot (`app.config.parse_config`) –
    nie da się zapisać konfiguracji, której bot by nie przyjął.
 4. **Każda zmiana do cofnięcia i zapisana.** Zapis atomowy, historia wersji config z przywracaniem, dziennik: kto,
@@ -67,7 +68,7 @@ błędny, bot odrzucił config (i pracuje na poprzednim), zmiany czekają na res
 
 ## Jak to działa
 - **Osobna usługa** `panel` w tym samym projekcie Compose, za profilem `panel` – bez `--profile panel` w ogóle się nie
-  uruchamia. Ten sam obraz co bot (`meczydupek-bot:0.6.0`), polecenie `python -m app.panel` (FastAPI + Jinja2, uvicorn).
+  uruchamia. Ten sam obraz co bot (`meczydupek-bot:0.6.1`), polecenie `python -m app.panel` (FastAPI + Jinja2, uvicorn).
   Zabezpieczenia jak bot: bez roota, system plików tylko do odczytu, bez uprawnień (capabilities). Montuje `config/` do
   zapisu (bot nadal tylko do odczytu), `data/` i dokumenty tylko do odczytu. Bez gniazda Dockera i bez `.env`.
 - **Przeładowanie config w bocie:** bot co 30 s sprawdza, czy `config.yaml` się zmienił. Poprawny plik – nowe
@@ -99,7 +100,7 @@ błędny, bot odrzucił config (i pracuje na poprzednim), zmiany czekają na res
 ## Bezpieczeństwo
 | Temat | Rozwiązanie |
 |---|---|
-| Sieć | tylko `127.0.0.1:8780`; na serwerze z WSL2 – z przeglądarki Windows pod `http://localhost:8780`. Zdalnie: `ssh -L 8780:127.0.0.1:8780 <serwer>`, potem `http://localhost:8780`. Nagłówek `Host` sprawdzany (ochrona przed DNS rebinding); dodatkowe nazwy: `MDK_PANEL_HOSTS`. |
+| Sieć | tylko `127.0.0.1:8780`; na serwerze z WSL2 – z przeglądarki Windows pod `http://localhost:8780`. Zdalnie: `http://ADRES_ZEROTIER_SERWERA:8780` z komputerów wpisanych w zaporze (`deploy/panel_zerotier.ps1`: Windows przyjmuje połączenie tylko na adresie ZeroTier i podaje je panelowi) albo `ssh -L 8780:127.0.0.1:8780 <serwer>`, potem `http://localhost:8780`. Nagłówek `Host` sprawdzany (ochrona przed DNS rebinding); dodatkowe nazwy: `MDK_PANEL_HOSTS`. |
 | Konta | tylko administratorzy (decyzja 23/12/2026). Konto zakłada się poleceniem na serwerze, nigdy przez stronę; hasło min. 12 znaków. |
 | Logowanie | blokada po 5 nieudanych próbach w 15 min (na login i na adres), zdejmowana poleceniem `odblokuj`; wylogowanie po 30 min bezczynności (`MDK_PANEL_IDLE_MINUTES`) i najpóźniej po 12 h. |
 | Sesje | po stronie serwera, ciasteczko `HttpOnly`, `SameSite=Strict`, `Secure` za TLS (`MDK_PANEL_SECURE_COOKIE=1`); token CSRF w każdym formularzu; przełączenie trybu i przywrócenie wersji wymagają ponownego hasła. |
@@ -115,11 +116,11 @@ Polecenia na serwerze (z przedrostkiem WSL) są w `RUNBOOK.pl.md`, rozdział „
 2. Konto: `docker compose --profile panel run --rm panel python -m app.panel.konto dodaj admin` (hasło dwa razy).
    Inne polecenia: `haslo LOGIN`, `usun LOGIN`, `lista`, `odblokuj LOGIN`.
 3. Start: `docker compose --profile panel up -d panel`, stop: `docker compose --profile panel stop panel`.
-4. Przeglądarka: `http://localhost:8780` (zdalnie przez tunel SSH).
+4. Przeglądarka: `http://localhost:8780` (zdalnie przez ZeroTier albo tunel SSH, tabela wyżej).
 
 ## Zakres
 **W zakresie (zrobione):** dwanaście ekranów z tabeli; PL i EN; testy bez Jiry i Discorda (`tests/test_bridge.py`,
-`tests/test_panel_auth.py`, `tests/test_panel_forms.py`, `tests/test_panel_tasks.py`, `tests/test_panel_look.py`, `tests/test_panel_contrast.py`).
+`tests/test_panel_auth.py`, `tests/test_panel_forms.py`, `tests/test_panel_tasks.py`, `tests/test_panel_look.py`, `tests/test_panel_server.py`, `tests/test_panel_contrast.py`).
 
 **Poza zakresem:** usuwanie czegokolwiek w Jirze, edycja tytułów, opisów i planu (to nadal Jira
 i `tools/jira_seed.py`), przypisywanie zadań koordynacji, zarządzanie kontami w Jirze

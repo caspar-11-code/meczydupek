@@ -35,5 +35,11 @@ services:
     ports: !reset []
     environment:
       MDK_PANEL_HOST: 127.0.0.1
+    # Dodatkowy adres panelu (np. ZeroTier) zapisuje tu deploy\panel_zerotier.ps1. Bez tego pliku: tylko localhost.
+    env_file:
+      - path: ./config/panel.env
+        required: false
     volumes:
       - /var/lib/meczydupek/data:/app/data
+      # Ten sam plan co bot. Bez tego w katalogu danych lezy tylko pusty plik i ekrany z zadaniami nie dzialaja.
+      - ./data/plan_seed.json:/app/data/plan_seed.json:ro

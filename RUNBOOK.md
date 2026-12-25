@@ -93,7 +93,7 @@ Optional web panel (version 0.4.0+; 0.5.0 adds the Tasks screen and light/dark t
 | create an account | `docker compose --profile panel run --rm panel python -m app.panel.konto dodaj admin` (password typed twice, at least 12 characters) |
 | other account commands | `… konto haslo LOGIN` (new password), `usun LOGIN`, `lista`, `odblokuj LOGIN` (lift a lockout after 5 failed sign-ins) |
 | start / stop | `docker compose --profile panel up -d panel` / `docker compose --profile panel stop panel` |
-| open | `http://localhost:8780` on the server; remotely `ssh -L 8780:127.0.0.1:8780 <server>`, then `http://localhost:8780` |
+| open | `http://localhost:8780` on the server; remotely `ssh -L 8780:127.0.0.1:8780 <server>`, then `http://localhost:8780`; on a Windows + WSL2 server in a ZeroTier network also `http://<server-zerotier-address>:8780`, see below |
 | logs | `docker compose --profile panel logs --since 24h panel` |
 
 - The panel never sees the tokens: its container gets no `.env`. Everything it changes is in History and log, with
@@ -104,6 +104,8 @@ Optional web panel (version 0.4.0+; 0.5.0 adds the Tasks screen and light/dark t
   wait.
 - Panel data: `data/panel.db` (accounts, sessions, log, config history). The daily backup covers only the bot
   database; if `panel.db` is lost, create the account again (the config itself is untouched).
+- Windows + WSL2 server with ZeroTier: `deploy/panel_zerotier.ps1 -Adres <server-zerotier-address> -Komputery <address>[,<address>]` (administrator PowerShell)
+  opens the panel on the server's ZeroTier address for the listed computers only. The panel itself still listens on 127.0.0.1; `-Usun` undoes everything.
 - Behind a TLS reverse proxy set `MDK_PANEL_SECURE_COOKIE=1` and add the host name to `MDK_PANEL_HOSTS`.
 
 ## Updating the code
