@@ -1,0 +1,90 @@
+﻿ASSPAINER (MĘCZYDUPEK): HOW TO START AND STOP THE BOT
+=====================================================
+
+For a Windows server with WSL2 (see docs/en/09-deployment.md). The bot's folder is C:\meczydupek_EXE.
+On a Linux server use Docker directly: "docker compose --profile ai up -d" and "docker compose --profile ai stop".
+
+
+THE EASY WAY: DOUBLE-CLICK A FILE IN THE BOT'S FOLDER
+-----------------------------------------------------
+
+  STOP_BOT--en.bat     Stops the bot and everything it started:
+                         - the bot and AI containers (frees the graphics card),
+                         - the bot's system, the "meczydupek" WSL distribution (frees the memory),
+                         - autostart.
+                       After STOP the bot stays off, also after a server restart.
+                       Useful, for example, before load tests on the server.
+
+  START_BOT--en.bat    Starts the bot and everything it needs, and turns autostart back on:
+                       from now on the bot comes back by itself after every restart.
+
+Run both on the Windows account the bot runs under. You do not need an administrator.
+Other WSL distributions, containers and programs on the server are left alone.
+No AI in your installation? Set "PROFILE=" at the top of both files.
+
+
+WHAT THE BOT CONSISTS OF
+------------------------
+
+  1. A task in Task Scheduler: "Meczydupek - autostart".
+     At server start and every 5 minutes it starts the bot's system (nobody has to be logged in).
+  2. The "meczydupek" WSL distribution (Ubuntu 24.04), disk: C:\meczydupek_EXE\wsl\ext4.vhdx.
+     Inside it, Docker and two containers:
+          meczydupek          the bot (Jira + Discord),
+          meczydupek-ollama   the AI: a local language model on the graphics card (only 127.0.0.1:11435).
+  The bot opens no ports. It connects to Jira and Discord by itself.
+
+
+BY HAND: STOP (THE SAME STEPS AS STOP_BOT--en.bat)
+--------------------------------------------------
+
+Open PowerShell (a normal one, not as administrator) and type, one by one:
+
+  1. Turn autostart off:
+       schtasks /Change /TN "Meczydupek - autostart" /DISABLE
+       schtasks /End /TN "Meczydupek - autostart"
+     (or: Task Scheduler > Task Scheduler Library > "Meczydupek - autostart" > right-click > Disable)
+
+  2. Stop the bot and AI containers:
+       wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose --profile ai stop
+
+  3. Shut down the bot's system:
+       wsl --terminate meczydupek
+
+  Never use "wsl --shutdown": it also stops every other WSL distribution on the machine.
+
+
+BY HAND: START (THE SAME STEPS AS START_BOT--en.bat)
+----------------------------------------------------
+
+  1. Turn autostart on and run it:
+       schtasks /Change /TN "Meczydupek - autostart" /ENABLE
+       schtasks /Run /TN "Meczydupek - autostart"
+
+  2. Start the bot and AI containers:
+       wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose --profile ai up -d
+
+
+CHECK THAT THE BOT IS RUNNING
+-----------------------------
+
+  Containers (a healthy bot shows "healthy"):
+       wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose --profile ai ps
+
+  Logs from the last 24 hours:
+       wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose logs --since 24h bot
+
+  On Discord (bot administrator): /admin-status   (/mdk-status when the bot speaks Polish)
+
+
+WHERE THINGS ARE
+----------------
+
+  C:\meczydupek_EXE\config\config.yaml   bot settings (reloaded within 30 seconds, no restart needed)
+  C:\meczydupek_EXE\.env                 Jira and Discord tokens (keep them private)
+  C:\meczydupek_EXE\dokumenty\           documents for the AI (optional)
+  C:\meczydupek_EXE\wsl\                 the disk of the bot's system. Do not delete or move it.
+  Bot data (database, backups, exports, logs):
+       \\wsl.localhost\meczydupek\var\lib\meczydupek\data
+
+  Updates, the Jira token, backups, the AI, common problems: RUNBOOK.md

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('tasks_title') }}{% endblock %}
+{% macro qlink(flag, label, n) -%}
+<a href="/zadania{{ '?flaga=' ~ flag if flag else '' }}" class="{{ 'on' if filters.flag == flag and (flag or not filters.active) else '' }}"
+  {% if filters.flag == flag and (flag or not filters.active) %}aria-current="true"{% endif %}>{{ label }} <span class="n">{{ n }}</span></a>
+{%- endmacro %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('tasks_title') }}</h1>
+    <p class="lead">{{ t('tasks_lead') }}</p>
+  </div>
+  <p class="dim">{{ icon('refresh', '', 14) }} {{ t('data_from', when=(synced | dt if synced else t('never'))) }}</p>
+</div>
+{{ m.request_box(box, t) }}
+
+{% if accept %}
+<section class="card" aria-labelledby="h-accept">
+  <div class="card-head"><h2 id="h-accept">{{ icon('inbox') }}{{ t('accept_title') }} <span class="chip req-pending">{{ accept | length }}</span></h2></div>
+  <p class="muted">{{ t('accept_intro') }}</p>
+  <div class="accept-list">
+    {% for r in accept %}
+    <article class="accept-item" aria-labelledby="acc-{{ r.key }}">
+      <div class="task-title" id="acc-{{ r.key }}"><span class="ref">{{ r.item.key }}</span> <a href="/zadania/{{ r.key }}">{{ r.item.title or r.item.summary }}</a></div>
+      <div class="task-meta">
+        {% if r.area %}<span class="flag accept">{{ r.area }}</span>{% endif %}
+        <span class="dim">{{ t('due') }}: {{ r.item.due | d if r.item.due else t('due_none') }}</span>
+        {% if r.item.created %}<span class="dim"><span class="wide-only" aria-hidden="true">· </span>{{ t('added') }}: {{ r.item.created | dt }}</span>{% endif %}
+      </div>
+      <form method="post" action="/zadania/akcja" data-confirm="{{ t('confirm_accept', ref=r.item.key) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="action" value="accept">
+        <input type="hidden" name="key" value="{{ r.key }}">
+        <input type="hidden" name="back" value="list">
+        <div><label for="person-{{ r.key }}">{{ t('person') }}</label>
+          <select id="person-{{ r.key }}" name="person" required data-error="{{ t('err_person') }}">
+            <option value="">–</option>{% for name in team %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+          </select></div>
+        <div><label for="window-{{ r.key }}">{{ t('window_opt') if r.item.due else t('window_req') }}</label>
+          <input type="text" id="window-{{ r.key }}" name="window" placeholder="01/2027–02/2027" maxlength="40" size="17"
+            pattern="\s*(0?[1-9]|1[0-2])/20\d\d\s*([–—\-]\s*(0?[1-9]|1[0-2])/20\d\d\s*)?" {% if not r.item.due %}required{% endif %}
+            data-error="{{ t('err_window_month') }}"></div>
+        <button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('accept_btn') }}</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="card" aria-labelledby="h-list">
+  <div class="card-head"><h2 id="h-list">{{ icon('tasks') }}{{ t('tasks_list') }}</h2>
+    <span class="dim">{{ t('shown_of', shown=rows | length, total=total) }}</span></div>
+  <form method="get" action="/zadania" class="filters" data-autosubmit data-no-validate role="search">
+    <div><label for="f-q">{{ t('f_search') }}</label><input type="search" id="f-q" name="q" value="{{ filters.q }}" maxlength="80" placeholder="R1-02, …"></div>
+    <div><label for="f-status">{{ t('f_status') }}</label>
+      <select id="f-status" name="status">
+        <option value="" {{ 'selected' if not filters.status }}>{{ t('f_open') }}</option>
+        {% for s in ['todo', 'in_progress', 'blocked', 'done'] %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ t('ts_' ~ s) }}</option>{% endfor %}
+        <option value="all" {{ 'selected' if filters.status == 'all' }}>{{ t('all_things') }}</option>
+      </select></div>
+    <div><label for="f-person">{{ t('person') }}</label>
+      <select id="f-person" name="osoba">
+        <option value="">{{ t('all') }}</option>
+        {% for name, label in names %}<option value="{{ name }}" {{ "selected" if filters.person == name }}>{{ label }}</option>{% endfor %}
+      </select></div>
+    <div><label for="f-area">{{ t('area') }}</label>
+      <select id="f-area" name="obszar">
+        <option value="">{{ t('all_things') }}</option>
+        {% for a in areas %}<option value="{{ a }}" {{ 'selected' if filters.area == a }}>{{ a }}</option>{% endfor %}
+      </select></div>
+    <div><label for="f-kind">{{ t('f_kind') }}</label>
+      <select id="f-kind" name="typ">
+        <option value="">{{ t('all_things') }}</option>
+        <option value="task" {{ 'selected' if filters.kind == 'task' }}>{{ t('k_tasks') }}</option>
+        <option value="decision" {{ 'selected' if filters.kind == 'decision' }}>{{ t('k_decisions') }}</option>
+      </select></div>
+    {% if filters.flag %}<input type="hidden" name="flaga" value="{{ filters.flag }}">{% endif %}
+    <div class="filter-actions"><button type="submit">{{ icon('filter', '', 16) }}{{ t('show') }}</button>
+      {% if filters.active %}<a class="btn" href="/zadania">{{ t('f_clear') }}</a>{% endif %}</div>
+  </form>
+  <nav class="quick" aria-label="{{ t('f_quick') }}">
+    {{ qlink('', t('f_open'), counts.open) }}
+    {{ qlink('overdue', t('f_overdue'), counts.overdue) }}
+    {{ qlink('blocked', t('f_blocked'), counts.blocked) }}
+    {{ qlink('accept', t('f_accept'), counts.accept) }}
+    {{ qlink('shift', t('f_shift'), counts.shift) }}
+  </nav>
+
+  {% if rows %}
+  <div class="table-wrap spaced">
+  <table class="list stack">
+    <thead><tr><th>{{ t('col_task') }}</th><th>{{ t('f_status') }}</th><th>{{ t('col_owner') }}</th><th>{{ t('col_window') }}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+      <td class="task-title"><span class="ref">{{ r.item.ref }}</span> <a href="/zadania/{{ r.key }}">{{ r.item.title or r.item.summary }}</a>
+        <div class="task-meta">
+          {% if r.item.kind == 'decision' %}<span class="flag accept">{{ t('k_decision') }}</span>{% endif %}
+          {% if r.overdue %}<span class="flag overdue">{{ icon('clock', '', 12) }}{{ t('f_overdue_one') }}</span>{% endif %}
+          {% if r.to_accept %}<span class="flag accept">{{ t('f_accept_one') }}</span>{% endif %}
+          {% if r.shift_requested %}<span class="flag shift">{{ t('f_shift_one') }}</span>{% endif %}
+        </div></td>
+      <td data-label="{{ t('f_status') }}"><span class="ts ts-{{ r.item.status }}">{{ t('ts_' ~ r.item.status) }}</span></td>
+      <td data-label="{{ t('col_owner') }}">{{ r.owners | join(', ') or '–' }}{% if r.support %}<div class="dim">{{ t('support') }}: {{ r.support | join(', ') }}</div>{% endif %}</td>
+      <td data-label="{{ t('col_window') }}" class="nowrap">{% if r.item.start or r.item.due %}{{ r.item.start | d if r.item.start else '…' }} – {{ r.item.due | d if r.item.due else '…' }}{% else %}–{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty">{{ icon('inbox', '', 32) }}<p>{{ t('tasks_none') if total else t('tasks_no_data') }}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

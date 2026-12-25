@@ -1,0 +1,60 @@
+{% macro status_chip(status, t) -%}
+<span class="chip req-{{ status }}">{{ t('req_' ~ status) }}</span>
+{%- endmacro %}
+
+{% macro request_box(box, t) -%}
+{% if box %}
+<section class="card request">
+  <h2 class="sub">{{ t('rk_' ~ box.kind) }} · #{{ box.id }} {{ status_chip(box.status, t) }} <small>{{ box.created | dt }}{% if box.who %} · {{ box.who }}{% endif %}</small></h2>
+  {% if box.status in ('pending', 'running') %}
+  <p class="waiting" data-poll="{{ box.id }}">{{ t('waiting') }}</p>
+  {% elif box.result and box.result.text %}
+  <pre class="result">{{ box.result.text | plain }}</pre>
+  {% endif %}
+</section>
+{% endif %}
+{%- endmacro %}
+
+{% macro ask(kind, label, csrf, next, extra={}, cls='') -%}
+<form method="post" action="/prosba" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  {% for k, v in extra.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <button type="submit" class="{{ cls }}">{{ label }}</button>
+</form>
+{%- endmacro %}
+
+{% macro day_select(name, value, t, empty=False, label='') -%}
+<select name="{{ name }}"{% if label %} aria-label="{{ label }}"{% endif %}>
+  {% if empty %}<option value="">–</option>{% endif %}
+  {% for code in ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] %}
+  <option value="{{ code }}" {{ 'selected' if value == code else '' }}>{{ t('wd_' ~ code) }}</option>
+  {% endfor %}
+</select>
+{%- endmacro %}
+
+{% macro check(name, checked, label) -%}
+<label class="check"><input type="checkbox" name="{{ name }}" value="1" {{ 'checked' if checked else '' }}> {{ label }}</label>
+{%- endmacro %}
+
+{% macro toggle(name, checked, label, target) -%}
+<label class="check"><input type="checkbox" name="{{ name }}" value="1" data-toggle="{{ target }}" {{ 'checked' if checked else '' }}> {{ label }}</label>
+{%- endmacro %}
+
+{% macro when(upcoming, t) -%}
+{% if upcoming.when %}{{ t('wds_' ~ upcoming.when.weekday()) }} {{ upcoming.when | dt }}{% elif upcoming.outside_window %}<span class="warn-text">{{ t('outside_window') }}</span>{% else %}{{ t('off') }}{% endif %}
+{%- endmacro %}
+
+{% macro version_field(digest) -%}
+<input type="hidden" name="wersja" value="{{ digest }}">
+{%- endmacro %}
+
+{% macro theme_button(t, cls='icon-btn') -%}
+<button type="button" class="{{ cls }}" data-theme-toggle aria-pressed="false" aria-label="{{ t('theme_dark') }}" title="{{ t('theme_dark') }}"
+  data-label-dark="{{ t('theme_dark') }}" data-label-light="{{ t('theme_light') }}">{{ icon('moon', 'theme-dark') }}{{ icon('sun', 'theme-light') }}</button>
+{%- endmacro %}
+{% macro lang_link(t, lang, path) -%}
+<a class="top-link" href="/jezyk/{{ 'en' if lang == 'pl' else 'pl' }}?next={{ path | urlencode }}" lang="{{ 'en' if lang == 'pl' else 'pl' }}"
+  hreflang="{{ 'en' if lang == 'pl' else 'pl' }}" aria-label="{{ t('lang_other') }}">{{ icon('globe') }}<span>{{ t('lang_other') }}</span></a>
+{%- endmacro %}

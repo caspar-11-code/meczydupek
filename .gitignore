@@ -1,0 +1,17 @@
+.env
+config/config.yaml
+data/*.db
+data/*.db-*
+data/exports/
+data/backups/
+data/logs/
+data/import_*.txt
+data/import_status_pending.json
+data/podglad_*.md
+data/heartbeat
+data/ai_index.db
+dist/
+.pytest_cache/
+__pycache__/
+*.pyc
+.venv/

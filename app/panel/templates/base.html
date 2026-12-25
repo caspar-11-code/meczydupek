@@ -1,0 +1,61 @@
+{% import "_macros.html" as m %}<!DOCTYPE html>
+<html lang="{{ lang }}" data-icon="{{ mark }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{% endblock %} – {{ t('app') }}</title>
+<script src="/static/theme.js?v={{ version }}"></script>
+<link rel="icon" href="/static/ikona-{{ mark }}.svg?v={{ version }}" type="image/svg+xml">
+<link rel="stylesheet" href="/static/panel.css?v={{ version }}">
+<script src="/static/panel.js?v={{ version }}" defer></script>
+</head>
+<body class="{{ 'app' if user else 'public' }}" data-confirm-ok="{{ t('confirm_ok') }}" data-cancel="{{ t('cancel') }}">
+<a class="skip" href="#main">{{ t('skip') }}</a>
+<span hidden data-confirm-icon>{{ icon('alert', '', 22) }}</span>
+{% if user %}
+<header class="top">
+  <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-controls="side" aria-expanded="false" aria-label="{{ t('menu') }}">{{ icon('menu', '', 22) }}</button>
+  <a class="brand" href="/" aria-label="{{ t('app_short') }} {{ version }}">{{ logo(30) }}<span>{{ t('app_short') }}</span><small>{{ version }}</small></a>
+  {% if bot_mode %}<span class="badge mode-{{ bot_mode }}" title="{{ t('mode_' ~ bot_mode) }}">{{ bot_mode }}</span>{% endif %}
+  {% if demo %}<span class="badge demo" title="{{ t('demo_badge_title') }}">demo</span>{% endif %}
+  <span class="spacer"></span>
+  <span class="pulse {{ 'alive' if bot_alive else 'dead' }}" role="status">
+    <span class="dot" aria-hidden="true"></span><span class="pulse-text">{{ t('bot_alive') if bot_alive else t('bot_dead') }}</span>
+    {% if not bot_alive %}<span class="sr-only">{{ t('bot_dead') }}</span>{% endif %}
+  </span>
+  <div class="top-tools">
+    <span class="who">{{ icon('user') }}{{ user.login }}</span>
+    {{ m.lang_link(t, lang, path) }}
+    {{ m.theme_button(t) }}
+    <form method="post" action="/wyloguj" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="icon-btn" title="{{ t('logout') }}">{{ icon('logout') }}<span class="sr-md">{{ t('logout') }}</span></button>
+    </form>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="side" aria-label="{{ t('menu') }}">
+    {% for group, links in nav %}
+    <div class="nav-group">
+      <p class="nav-head" id="nav-{{ group }}">{{ t(group) }}</p>
+      {% for href, key, name in links %}
+      <a href="{{ href }}"{% if nav_active(path, href) %} class="active" aria-current="page"{% endif %}>{{ icon(name) }}<span>{{ t(key) }}</span></a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </nav>
+  <main id="main" tabindex="-1">
+    {% for level, text in banners %}<div class="banner {{ level }}" role="{{ 'alert' if level == 'error' else 'status' }}">{{ icon({'error': 'error', 'warn': 'alert', 'info': 'info', 'ok': 'check-circle'}[level]) }}<div>{{ text }}</div></div>{% endfor %}
+    {% if errors %}<div class="banner error" role="alert">{{ icon('error') }}<div><strong>{{ t('not_saved') }}</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
+    {% block content %}{% endblock %}
+    {% if notice %}<div class="toast {{ notice_level or 'ok' }}" role="status" data-toast>{{ icon('check-circle' if (notice_level or 'ok') == 'ok' else 'info', '', 20) }}<span>{{ notice }}</span>
+      <button type="button" class="toast-x" data-toast-close aria-label="{{ t('close') }}">{{ icon('close', '', 16) }}</button></div>{% endif %}
+  </main>
+</div>
+{% else %}
+{% block public %}{% endblock %}
+{% endif %}
+</body>
+</html>

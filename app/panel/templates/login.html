@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('login_title') }}{% endblock %}
+{% block public %}
+<div class="auth">
+  <section class="auth-brand" aria-label="{{ t('app_short') }}">
+    <div class="auth-brand-inner">
+      <span class="brand">{{ logo(44) }}<span>{{ t('app_short') }}</span><small>{{ version }}</small></span>
+      <p class="auth-headline">{{ t('auth_headline') }}</p>
+      <p>{{ t('auth_p1') }}</p>
+      <p>{{ t('auth_p2') }}</p>
+      <ul class="auth-points">
+        <li>{{ icon('check-circle') }}{{ t('auth_point1') }}</li>
+        <li>{{ icon('check-circle') }}{{ t('auth_point2') }}</li>
+        <li>{{ icon('check-circle') }}{{ t('auth_point3') }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <main class="auth-form" id="main" tabindex="-1">
+    <div class="auth-tools">{{ m.lang_link(t, lang, path) }}{{ m.theme_button(t) }}</div>
+    <div class="auth-card">
+      <div class="auth-mobile-brand">{{ logo(36) }}<span>{{ t('app_short') }}</span></div>
+      <h1>{{ t('login_heading') }}</h1>
+      <p class="muted">{{ t('login_sub') }}</p>
+
+      {% if message %}
+      <div class="banner {{ level }}" role="{{ 'alert' if level == 'error' else 'status' }}">
+        {{ icon({'error': 'error', 'warn': 'alert', 'info': 'info', 'ok': 'check-circle'}[level]) }}<div>{{ message }}</div>
+      </div>
+      {% endif %}
+      {% if no_accounts %}
+      <div class="banner info" role="status">{{ icon('info') }}<div>{{ t('no_accounts') }}<br>
+        <code>docker compose --profile panel run --rm panel python -m app.panel.konto dodaj admin</code></div></div>
+      {% endif %}
+      {% if demo_hint %}
+      <div class="demo-hint" data-demo-hint>
+        <strong>{{ icon('key') }}{{ t('demo_hint_title') }}</strong>
+        <dl><dt>{{ t('login') }}</dt><dd>{{ demo_hint[0] }}</dd><dt>{{ t('password') }}</dt><dd>{{ demo_hint[1] }}</dd></dl>
+        <p class="dim">{{ t('demo_hint_note') }}</p>
+      </div>
+      {% endif %}
+
+      <form method="post" action="/logowanie">
+        <input type="hidden" name="csrf" value="{{ login_csrf }}">
+        <div class="field">
+          <label for="login">{{ t('login') }}</label>
+          <input type="text" id="login" name="login" required maxlength="32" autocapitalize="none" spellcheck="false"
+            autocomplete="username" value="{{ login_value or '' }}" {{ '' if login_value else 'autofocus' }}
+            data-error="{{ t('err_login_empty') }}">
+        </div>
+        <div class="field">
+          <label for="password">{{ t('password') }}</label>
+          <div class="pw">
+            <input type="password" id="password" name="password" required maxlength="1024" autocomplete="current-password"
+              aria-describedby="caps" data-caps="caps" data-error="{{ t('err_password_empty') }}" {{ 'autofocus' if login_value else '' }}>
+            <button type="button" class="pw-toggle" data-pw-toggle aria-controls="password" aria-pressed="false"
+              aria-label="{{ t('show_password') }}" title="{{ t('show_password') }}" data-show="{{ t('show_password') }}"
+              data-hide="{{ t('hide_password') }}">{{ icon('eye', 'when-hidden') }}{{ icon('eye-off', 'when-shown') }}</button>
+          </div>
+          <p class="caps" id="caps" role="status" hidden>{{ icon('alert', '', 16) }}{{ t('caps_on') }}</p>
+        </div>
+        <button type="submit" class="primary block">{{ icon('lock', '', 16) }}{{ t('sign_in') }}</button>
+      </form>
+
+      <div class="auth-foot">
+        <span class="pulse {{ bot_state }}" role="status"><span class="dot" aria-hidden="true"></span>{{ t('bot_alive') if bot_state == 'alive' else t('bot_dead') }}</span>
+        <p class="dim">{{ icon('shield', '', 16) }} {{ t('login_note') }}</p>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

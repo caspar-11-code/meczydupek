@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('people_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('people_title') }}</h1>
+<p class="muted">{{ t('people_intro') }}</p>
+{% set checked = (check.result or {}).get('people', {}) if check and check.status == 'done' else {} %}
+{% if values %}
+<form method="post" action="/osoby" data-dirty>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ m.version_field(digest) }}
+  <section class="card">
+    <div class="table-wrap">
+    <table class="edit people-grid">
+      <tr><th>{{ t('name') }}</th><th class="c">{{ t('role_coord') }}</th><th class="c">{{ t('assign') }}</th><th>{{ t('jira_id') }}</th>
+        <th>{{ t('discord_id') }}</th><th>{{ t('in_jira') }} / {{ t('in_discord') }}</th><th class="c">{{ t('remove') }}</th></tr>
+      {% for row in values.rows %}
+      {% set st = checked.get(row.name, {}) %}
+      <tr>
+        <td><input type="text" name="p-{{ loop.index0 }}-name" value="{{ row.name }}" maxlength="40" required aria-label="{{ t('name') }}"></td>
+        <td class="c"><input type="radio" name="coord" value="{{ loop.index0 }}" {{ 'checked' if row.coord else '' }} aria-label="{{ t('role_coord') }}: {{ row.name }}"></td>
+        <td class="c"><input type="checkbox" name="p-{{ loop.index0 }}-assign" value="1" {{ 'checked' if row.assign else '' }} aria-label="{{ t('assign') }}: {{ row.name }}"></td>
+        <td><input type="text" name="p-{{ loop.index0 }}-jira" value="{{ row.jira }}" maxlength="128" spellcheck="false" aria-label="{{ t('jira_id') }}: {{ row.name }}"></td>
+        <td><input type="text" name="p-{{ loop.index0 }}-discord" value="{{ row.discord }}" inputmode="numeric" maxlength="25" aria-label="{{ t('discord_id') }}: {{ row.name }}"></td>
+        <td>{% if st %}<span class="st-{{ st.jira }}">{{ t('st_' ~ st.jira) }}</span> / <span class="st-{{ st.discord }}">{{ t('st_' ~ st.discord) }}</span>{% else %}–{% endif %}</td>
+        <td class="c"><input type="checkbox" name="p-{{ loop.index0 }}-remove" value="1" {{ 'checked' if row.remove else '' }} aria-label="{{ t('remove') }}: {{ row.name }}"></td>
+      </tr>
+      {% endfor %}
+      <tr>
+        <td><input type="text" name="p-new-name" value="{{ values.new.name }}" maxlength="40" placeholder="{{ t('add_person') }}" aria-label="{{ t('add_person') }}"></td>
+        <td class="c"><input type="radio" name="coord" value="new" {{ 'checked' if values.new.coord else '' }} aria-label="{{ t('role_coord') }}"></td>
+        <td class="c"><input type="checkbox" name="p-new-assign" value="1" {{ 'checked' if values.new.assign else '' }} aria-label="{{ t('assign') }}"></td>
+        <td><input type="text" name="p-new-jira" value="{{ values.new.jira }}" maxlength="128" spellcheck="false" aria-label="{{ t('jira_id') }}"></td>
+        <td><input type="text" name="p-new-discord" value="{{ values.new.discord }}" inputmode="numeric" maxlength="25" aria-label="{{ t('discord_id') }}"></td>
+        <td></td><td></td>
+      </tr>
+    </table>
+    </div>
+    <input type="hidden" name="p-count" value="{{ values.rows | length }}">
+  </section>
+
+  <section class="card">
+    <h2 class="sub">{{ t('leaders') }}</h2>
+    <p class="muted">{{ t('leaders_intro') }}</p>
+    {% set names = values.rows | map(attribute='name') | list %}
+    <table class="edit">
+      <tr><th>{{ t('area') }}</th><th>{{ t('leader') }}</th><th class="c">{{ t('remove') }}</th></tr>
+      {% for entry in values.leaders %}
+      <tr>
+        <td><input type="text" name="l-{{ loop.index0 }}-code" value="{{ entry.code }}" maxlength="10" required aria-label="{{ t('area') }}"></td>
+        <td><select name="l-{{ loop.index0 }}-leader" aria-label="{{ t('leader') }}: {{ entry.code }}">
+          {% for name in names %}<option value="{{ name }}" {{ 'selected' if entry.leader == name else '' }}>{{ name }}</option>{% endfor %}
+          <option value="koordynacja" {{ 'selected' if entry.leader == 'koordynacja' else '' }}>{{ t('coordination') }}</option>
+          {% if entry.leader not in names and entry.leader != 'koordynacja' %}<option value="{{ entry.leader }}" selected>{{ entry.leader }} (?)</option>{% endif %}
+        </select></td>
+        <td class="c"><input type="checkbox" name="l-{{ loop.index0 }}-remove" value="1" {{ 'checked' if entry.remove else '' }} aria-label="{{ t('remove') }}: {{ entry.code }}"></td>
+      </tr>
+      {% endfor %}
+      <tr>
+        <td><input type="text" name="l-new-code" value="{{ values.new_leader.code }}" maxlength="10" placeholder="{{ t('add_area') }}" aria-label="{{ t('add_area') }}"></td>
+        <td><select name="l-new-leader" aria-label="{{ t('leader') }}">
+          {% for name in names %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+          <option value="koordynacja">{{ t('coordination') }}</option>
+        </select></td><td></td>
+      </tr>
+    </table>
+    <input type="hidden" name="l-count" value="{{ values.leaders | length }}">
+  </section>
+  <div class="formbar savebar"><button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('save') }}</button>
+    <span class="dirty-note" hidden>{{ icon('alert', '', 16) }}{{ t('unsaved') }}</span></div>
+</form>
+{% endif %}
+
+<div class="actions">{{ m.ask('check_people', t('check_people'), csrf, '/osoby') }}</div>
+{% if check %}
+  {% if check.status in ('pending', 'running') %}{{ m.request_box(check, t) }}
+  {% elif check.status == 'error' %}{{ m.request_box(check, t) }}
+  {% else %}<p class="muted">{{ t('checked_at', when=(check.result.checked | dt)) }}{% if check.result.jira_error %} · Jira: {{ check.result.jira_error }}{% endif %}</p>{% endif %}
+{% endif %}
+{% endblock %}

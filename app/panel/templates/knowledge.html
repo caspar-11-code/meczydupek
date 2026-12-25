@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('knowledge_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('knowledge_title') }}</h1>
+<p class="muted">{{ t('knowledge_intro') }}</p>
+{% if not ai_enabled %}<div class="banner info">{{ t('ai_disabled_note') }}</div>{% endif %}
+{% if docs %}
+<div class="grid">
+  <section class="card"><h2 class="sub">{{ t('docs_dir') }}</h2><p><code>{{ docs.root }}</code></p></section>
+  <section class="card"><h2 class="sub">{{ t('fragments') }}</h2><p class="big">{{ docs.fragments if docs.fragments is not none else '–' }}</p></section>
+  <section class="card"><h2 class="sub">{{ t('last_reindex') }}</h2><p class="big">{{ docs.last_reindex | dt }}</p></section>
+</div>
+<div class="actions">
+  {{ m.ask('reindex', t('approve_btn'), csrf, '/baza-wiedzy', extra={'approve': '1'}, cls='primary') }}
+  {{ m.ask('reindex', t('reindex_btn'), csrf, '/baza-wiedzy') }}
+</div>
+{% if box %}
+<section class="card request">
+  <h2 class="sub">{{ t('last_result') }} · #{{ box.id }} {{ m.status_chip(box.status, t) }} <small>{{ box.created | dt }}</small></h2>
+  {% if box.status in ('pending', 'running') %}<p class="waiting" data-poll="{{ box.id }}">{{ t('waiting') }}</p>
+  {% elif box.result %}<pre class="result">{{ box.result.text }}</pre>{% endif %}
+</section>
+{% endif %}
+{% if not docs.exists %}<div class="banner warn">{{ t('no_dir', path=docs.root) }}</div>{% endif %}
+<div class="grid two">
+  <section class="card"><h2 class="sub">{{ t('new_docs') }} ({{ docs.new | length }})</h2>
+    {% if docs.new %}<ul>{% for name in docs.new %}<li><code>{{ name }}</code></li>{% endfor %}</ul>{% else %}<p class="muted">{{ t('docs_none') }}</p>{% endif %}</section>
+  <section class="card"><h2 class="sub">{{ t('indexed') }} ({{ docs.indexed | length }})</h2>
+    {% if docs.indexed %}<ul>{% for name in docs.indexed %}<li><code>{{ name }}</code></li>{% endfor %}</ul>{% else %}<p class="muted">{{ t('docs_none') }}</p>{% endif %}</section>
+</div>
+<section class="card"><h2 class="sub">{{ t('skipped') }} ({{ docs.skipped | length }})</h2>
+  {% if docs.skipped %}<ul>{% for name, why in docs.skipped %}<li><code>{{ name }}</code> – {{ why }}</li>{% endfor %}</ul>{% else %}<p class="muted">{{ t('docs_none') }}</p>{% endif %}</section>
+{% endif %}
+{% endblock %}

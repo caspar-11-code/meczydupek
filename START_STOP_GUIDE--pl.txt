@@ -1,0 +1,91 @@
+﻿MĘCZYDUPEK: JAK URUCHOMIĆ I ZATRZYMAĆ BOTA
+==========================================
+
+Dla serwera z Windows i WSL2 (instalacja: RUNBOOK.pl.md). Katalog bota: C:\meczydupek_EXE.
+Na serwerze z Linuksem wystarczy sam Docker: "docker compose --profile ai up -d" i "docker compose --profile ai stop".
+
+
+NAJPROŚCIEJ: DWUKLIK NA PLIKU W KATALOGU BOTA
+---------------------------------------------
+
+  STOP_BOT--pl.bat     Zatrzymuje bota i wszystko, co bot uruchomił:
+                         - kontenery bota i AI (zwalnia kartę graficzną),
+                         - system bota, czyli dystrybucję WSL "meczydupek" (zwalnia pamięć),
+                         - autostart.
+                       Po STOP bot nie wstanie sam, także po restarcie serwera.
+                       Przydaje się np. przed testami obciążeniowymi serwera.
+
+  START_BOT--pl.bat    Uruchamia bota i wszystko, czego potrzebuje, oraz włącza autostart:
+                       od tej chwili bot znowu wstaje sam po każdym restarcie.
+
+Oba pliki uruchamiaj na koncie Windows, na którym działa bot. Administrator nie jest potrzebny.
+Innych dystrybucji WSL, kontenerów ani programów na serwerze te pliki nie ruszają.
+Bez AI w Twojej instalacji? Ustaw "PROFIL=" na początku obu plików.
+
+
+Z CZEGO SKŁADA SIĘ BOT
+----------------------
+
+  1. Zadanie w Harmonogramie zadań: "Meczydupek - autostart".
+     Przy starcie serwera i co 5 minut uruchamia system bota (bez logowania użytkownika).
+  2. Dystrybucja WSL "meczydupek" (Ubuntu 24.04), dysk: C:\meczydupek_EXE\wsl\ext4.vhdx.
+     W niej Docker i dwa kontenery:
+          meczydupek          bot (Jira + Discord),
+          meczydupek-ollama   AI: lokalny model językowy na karcie graficznej (tylko 127.0.0.1:11435).
+  Bot nie otwiera żadnych portów. Sam łączy się z Jirą i Discordem.
+
+
+RĘCZNIE: ZATRZYMANIE (TO SAMO, CO ROBI STOP_BOT--pl.bat)
+--------------------------------------------------------
+
+Otwórz PowerShell (zwykły, nie jako administrator) i wpisz po kolei:
+
+  1. Wyłączenie autostartu:
+       schtasks /Change /TN "Meczydupek - autostart" /DISABLE
+       schtasks /End /TN "Meczydupek - autostart"
+     (albo: Harmonogram zadań > Biblioteka Harmonogramu zadań > "Meczydupek - autostart"
+      > prawy przycisk myszy > Wyłącz)
+
+  2. Zatrzymanie kontenerów bota i AI:
+       wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose --profile ai stop
+
+  3. Wyłączenie systemu bota:
+       wsl --terminate meczydupek
+
+  Nigdy nie używaj "wsl --shutdown": wyłącza też wszystkie inne dystrybucje WSL na tym komputerze.
+
+
+RĘCZNIE: URUCHOMIENIE (TO SAMO, CO ROBI START_BOT--pl.bat)
+----------------------------------------------------------
+
+  1. Włączenie i uruchomienie autostartu:
+       schtasks /Change /TN "Meczydupek - autostart" /ENABLE
+       schtasks /Run /TN "Meczydupek - autostart"
+
+  2. Uruchomienie kontenerów bota i AI:
+       wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose --profile ai up -d
+
+
+SPRAWDZENIE, CZY BOT DZIAŁA
+---------------------------
+
+  Stan kontenerów (zdrowy bot = "healthy"):
+       wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose --profile ai ps
+
+  Logi z ostatniej doby:
+       wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose logs --since 24h bot
+
+  Na Discordzie (administrator bota): /mdk-status   (/admin-status, gdy bot mówi po angielsku)
+
+
+GDZIE CO JEST
+-------------
+
+  C:\meczydupek_EXE\config\config.yaml   ustawienia bota (wczytywane w ciągu 30 sekund, bez restartu)
+  C:\meczydupek_EXE\.env                 tokeny Jiry i Discorda (nikomu nie pokazuj)
+  C:\meczydupek_EXE\dokumenty\           dokumenty dla AI (opcjonalnie)
+  C:\meczydupek_EXE\wsl\                 dysk systemu bota. Nie usuwaj i nie przenoś.
+  Dane bota (baza, kopie zapasowe, eksporty, logi):
+       \\wsl.localhost\meczydupek\var\lib\meczydupek\data
+
+  Aktualizacja, token Jiry, kopie, AI, typowe problemy: RUNBOOK.pl.md

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('reminders_title') }}{% endblock %}
+{% macro list_row(key) -%}
+<div class="row"><label for="{{ key }}">{{ t(key) }}</label>
+  <div class="inputs"><input type="text" id="{{ key }}" name="{{ key }}" value="{{ values[key] }}" inputmode="numeric" pattern="[0-9 ,;]*"></div></div>
+{%- endmacro %}
+{% macro int_row(key) -%}
+<div class="row"><label for="{{ key }}">{{ t(key) }}</label>
+  <div class="inputs"><input type="number" id="{{ key }}" name="{{ key }}" min="0" max="365" value="{{ values[key] }}"></div></div>
+{%- endmacro %}
+{% block content %}
+<h1>{{ t('reminders_title') }}</h1>
+<p class="muted">{{ t('reminders_intro') }}</p>
+{% if values %}
+<form method="post" action="/przypomnienia" data-dirty>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ m.version_field(digest) }}
+  <section class="card"><h2 class="sub">{{ t('r_tasks') }}</h2>
+    {{ list_row('task_before_due_days') }}{{ list_row('task_before_due_workdays') }}{{ list_row('task_before_start_workdays') }}
+  </section>
+  <section class="card"><h2 class="sub">{{ t('r_decisions') }}</h2>
+    {{ list_row('decision_before_days') }}{{ list_row('decision_before_workdays') }}
+  </section>
+  <section class="card"><h2 class="sub">{{ t('r_escalation') }}</h2>
+    {{ int_row('overdue_leader_after_workdays') }}{{ int_row('overdue_coordinator_after_workdays') }}
+  </section>
+  <section class="card"><h2 class="sub">{{ t('r_other') }}</h2>
+    {{ list_row('token_expiry_days') }}
+    <div class="row"><span></span><div>{{ m.check('coord_reminders', values.coord_reminders, t('coord_reminders')) }}</div></div>
+    <div class="row"><span></span><div>{{ m.check('coord_reports', values.coord_reports, t('coord_reports')) }}</div></div>
+    <div class="row"><span></span><div>{{ m.check('public_overdue', values.public_overdue, t('public_overdue')) }}</div></div>
+    <p class="muted">{{ t('coord_note') }}</p>
+  </section>
+  <div class="formbar savebar"><button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('save') }}</button>
+    <span class="dirty-note" hidden>{{ icon('alert', '', 16) }}{{ t('unsaved') }}</span></div>
+</form>
+{% endif %}
+{% endblock %}

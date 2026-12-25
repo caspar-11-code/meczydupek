@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ t('app_short') }}{% endblock %}
+{% block content %}
+<div class="banner {{ level }}" role="{{ 'alert' if level == 'error' else 'status' }}">{{ icon('error' if level == 'error' else 'alert') }}<div>{{ t(key) }}</div></div>
+<p><a class="back" href="{{ back or '/' }}">{{ icon('arrow-left', '', 16) }}{{ t(back_key or 'nav_overview') }}</a></p>
+{% endblock %}
+{% block public %}
+<main class="narrow" id="main">
+  <div class="banner {{ level }}" role="alert">{{ icon('error' if level == 'error' else 'alert') }}<div>{{ t(key) }}</div></div>
+  <p><a class="back" href="/logowanie">{{ icon('arrow-left', '', 16) }}{{ t('login_title') }}</a></p>
+</main>
+{% endblock %}

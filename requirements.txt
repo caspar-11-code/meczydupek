@@ -1,0 +1,10 @@
+# Biblioteki bota i importu (Python 3.12). Wersje przypięte 28/11/2026.
+httpx==0.29.0
+PyYAML==6.0.4
+python-dotenv==1.2.4
+pydantic==2.14.4
+holidays==0.109
+openpyxl==3.1.5
+discord.py==2.7.1
+APScheduler==3.11.3
+tzdata==2026.6

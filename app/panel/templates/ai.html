@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('ai_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('ai_title') }}</h1>
+<p class="muted">{{ t('ai_intro') }}</p>
+{% if values %}
+<form method="post" action="/ai" class="card" data-dirty>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ m.version_field(digest) }}
+  <div class="row"><span></span><div>{{ m.check('enabled', values.enabled, t('ai_enabled')) }}</div>
+    <div class="help">{{ t('restart_field') }}</div></div>
+  <div class="row"><label for="llm_model">{{ t('llm_model') }}</label>
+    <div class="inputs"><input type="text" id="llm_model" name="llm_model" class="wide" value="{{ values.llm_model }}" list="models" spellcheck="false"></div></div>
+  <div class="row"><label for="embed_model">{{ t('embed_model') }}</label>
+    <div class="inputs"><input type="text" id="embed_model" name="embed_model" class="wide" value="{{ values.embed_model }}" list="models" spellcheck="false"></div>
+    <div class="help">{{ t('restart_field') }}</div></div>
+  <div class="row"><label for="keep_alive">{{ t('keep_alive') }}</label>
+    <div class="inputs"><input type="text" id="keep_alive" name="keep_alive" value="{{ values.keep_alive }}" maxlength="6"></div></div>
+  <div class="row"><label for="per_day">{{ t('per_day') }}</label>
+    <div class="inputs"><input type="number" id="per_day" name="per_day" min="1" max="500" value="{{ values.per_day }}"></div></div>
+  <div class="row"><label for="keep_days">{{ t('keep_days') }}</label>
+    <div class="inputs"><input type="number" id="keep_days" name="keep_days" min="0" max="3650" value="{{ values.keep_days }}"></div></div>
+  <div class="row"><label for="exclude">{{ t('exclude') }}</label>
+    <div><textarea id="exclude" name="exclude" rows="6" spellcheck="false">{{ values.exclude }}</textarea></div></div>
+  <datalist id="models">{% for name in ollama.models %}<option value="{{ name }}">{% endfor %}</datalist>
+  <div class="formbar savebar"><button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('save') }}</button>
+    <span class="dirty-note" hidden>{{ icon('alert', '', 16) }}{{ t('unsaved') }}</span></div>
+</form>
+{% endif %}
+<section class="card">
+  <h2 class="sub">{{ t('ollama_models') }}</h2>
+  {% if ollama.available %}
+  <ul>{% for name in ollama.models %}<li><code>{{ name }}</code>{% if name in ollama.loaded %} · <strong>{{ t('loaded_now') }}</strong>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">{{ t('ollama_off', url=cfg.ai.ollama_url if cfg else '') }}</p>{% endif %}
+</section>
+{% endblock %}

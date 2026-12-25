@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('overview_title') }}{% endblock %}
+{% macro state(level, text) -%}
+<span class="state {{ level }}">{{ icon({'ok': 'check', 'warn': 'alert', 'error': 'error', 'neutral': 'pause'}[level], '', 14) }}{{ text }}</span>
+{%- endmacro %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('overview_title') }}</h1>
+    <p class="lead">{{ t('overview_lead') }}</p>
+  </div>
+  <div class="actions">
+    {{ m.ask('sync', t('btn_sync'), csrf, '/', cls='primary') }}
+    {{ m.ask('reindex', t('btn_reindex'), csrf, '/') }}
+  </div>
+</div>
+{{ m.request_box(box, t) }}
+
+<div class="tiles">
+  {# bot żyje? #}
+  {% set bot_level = 'ok' if alive else ('error' if status.updated else 'warn') %}
+  <section class="tile {{ bot_level }}" aria-labelledby="tile-bot">
+    <div class="tile-head"><span class="tile-title" id="tile-bot">{{ icon('bot') }}{{ t('tile_bot') }}</span>
+      {{ state(bot_level, t('st_level_' ~ bot_level)) }}</div>
+    <p class="big"><span class="pulse {{ 'alive' if alive else 'dead' }}"><span class="dot" aria-hidden="true"></span>{{ t('bot_alive') if alive else t('bot_dead') }}</span></p>
+    <p class="muted">{% if status.updated %}{{ t('last_signal', when=status.updated | dt) }}{% else %}{{ t('bot_never_short') }}{% endif %}</p>
+    <p class="dim">{{ t('version') }} {{ status.version or '–' }}{% if status.started %} · {{ t('started', when=status.started | dt) }}{% endif %}</p>
+  </section>
+
+  {# tryb #}
+  {% set mode_level = 'ok' if status.mode == 'live' else ('warn' if status.mode == 'shadow' else 'neutral') %}
+  <section class="tile {{ mode_level }}" aria-labelledby="tile-mode">
+    <div class="tile-head"><span class="tile-title" id="tile-mode">{{ icon('toggle') }}{{ t('mode') }}</span>
+      {{ state(mode_level, t('st_level_' ~ mode_level)) }}</div>
+    <p class="big">{{ status.mode or '–' }}</p>
+    <p class="muted">{{ t('mode_' ~ status.mode) if status.mode else t('unknown') }}</p>
+    {% if status.language %}<p class="dim">{{ t('bot_language') }}: {{ t('lang_' ~ status.language) }}</p>{% endif %}
+    <a class="more" href="/tryb">{{ t('nav_mode') }} {{ icon('arrow-right', '', 14) }}</a>
+  </section>
+
+  {# Jira #}
+  <section class="tile {{ sync }}" aria-labelledby="tile-jira">
+    <div class="tile-head"><span class="tile-title" id="tile-jira">{{ icon('refresh') }}{{ t('last_sync') }}</span>
+      {{ state(sync, t('st_level_' ~ sync)) }}</div>
+    <p class="big">{{ status.last_sync | dt if status.last_sync else t('never') }}</p>
+    <p class="muted">{{ t('items_count', count=status.get('items', '–')) }}</p>
+    {% if sync != 'ok' %}<p class="dim">{{ t('sync_hint') }}</p>{% endif %}
+  </section>
+
+  {# token #}
+  {% set token_level = 'warn' if not token else ('error' if token.expired else ('warn' if token.soon else 'ok')) %}
+  <section class="tile {{ token_level }}" aria-labelledby="tile-token">
+    <div class="tile-head"><span class="tile-title" id="tile-token">{{ icon('key') }}{{ t('token') }}</span>
+      {{ state(token_level, t('st_level_' ~ token_level)) }}</div>
+    {% if not token %}<p class="big">–</p><p class="muted">{{ t('token_unknown') }}</p>
+    {% elif token.expired %}<p class="big error-text">{{ t('token_expired', date=token.date | d) }}</p>
+    {% else %}<p class="big">{{ t('days_left', days=token.days) }}</p><p class="muted">{{ t('token_until', date=token.date | d) }}</p>{% endif %}
+    {% if status.secrets %}<p class="dim">{{ t('secrets') }}: Jira {{ t('set') if status.secrets.jira else t('missing') }}, Discord {{ t('set') if status.secrets.discord else t('missing') }}</p>{% endif %}
+  </section>
+
+  {# zadania #}
+  {% if task_counts %}
+  {% set tasks_level = 'warn' if (task_counts.overdue or task_counts.blocked or task_counts.accept) else 'ok' %}
+  <section class="tile {{ tasks_level }}" aria-labelledby="tile-tasks">
+    <div class="tile-head"><span class="tile-title" id="tile-tasks">{{ icon('tasks') }}{{ t('nav_tasks') }}</span>
+      {{ state(tasks_level, t('st_level_' ~ tasks_level)) }}</div>
+    <p class="big">{{ t('open_count', count=task_counts.open) }}</p>
+    <div class="counts">
+      <a href="/zadania?flaga=overdue">{{ t('f_overdue') }}: <strong>{{ task_counts.overdue }}</strong></a>
+      <a href="/zadania?flaga=blocked">{{ t('f_blocked') }}: <strong>{{ task_counts.blocked }}</strong></a>
+      <a href="/zadania?flaga=accept">{{ t('f_accept') }}: <strong>{{ task_counts.accept }}</strong></a>
+    </div>
+    <a class="more" href="/zadania">{{ t('nav_tasks') }} {{ icon('arrow-right', '', 14) }}</a>
+  </section>
+  {% endif %}
+
+  {# AI #}
+  {% set ai = status.ai or {} %}
+  {% set ai_level = 'ok' if ai.enabled else 'neutral' %}
+  <section class="tile {{ ai_level }}" aria-labelledby="tile-ai">
+    <div class="tile-head"><span class="tile-title" id="tile-ai">{{ icon('spark') }}{{ t('ai_state') }}</span>
+      {{ state(ai_level, t('on') if ai.enabled else t('off')) }}</div>
+    <p class="big">{{ t('on') if ai.enabled else t('off') }}</p>
+    {% if ai.enabled %}
+    <p class="muted">{% if ai.loaded %}{{ t('ai_loaded') }}{% elif ai.loaded is sameas false %}{{ t('ai_idle') }}{% else %}{{ t('unknown') }}{% endif %}</p>
+    {% if ai.fragments is not none %}<p class="dim">{{ t('fragments') }}: {{ ai.fragments }}</p>{% endif %}
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid two">
+  <section class="card" aria-labelledby="h-upcoming">
+    <div class="card-head"><h2 id="h-upcoming">{{ icon('clock') }}{{ t('upcoming') }}</h2><a href="/harmonogram">{{ t('nav_schedule') }}</a></div>
+    <ol class="timeline">
+      {% for u, rel_key, rel_values, soon in upcoming %}
+      <li class="{{ 'off' if not u.when else ('soon' if soon else '') }}">
+        <span class="when">{{ m.when(u, t) }}{% if rel_key %}<span class="rel">{{ t(rel_key, **rel_values) }}</span>{% endif %}</span>
+        <span>{{ t('kind_' ~ u.kind) }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  <section class="card" aria-labelledby="h-errors">
+    <div class="card-head"><h2 id="h-errors">{{ icon('alert') }}{{ t('errors') }}</h2>
+      {{ state('error' if status.errors else 'ok', t('errors_count', count=(status.errors or []) | length) if status.errors else t('no_errors_short')) }}</div>
+    {% if status.errors %}<ul class="errors">{% for e in status.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">{{ t('no_errors') }}</p>{% endif %}
+  </section>
+</div>
+
+<section class="card" aria-labelledby="h-requests">
+  <div class="card-head"><h2 id="h-requests">{{ icon('send') }}{{ t('requests') }}</h2><a href="/historia">{{ t('nav_history') }}</a></div>
+  {% if requests %}
+  <div class="table-wrap">
+  <table class="list stack">
+    <thead><tr><th>#</th><th>{{ t('when') }}</th><th>{{ t('kind') }}</th><th>{{ t('who') }}</th><th>{{ t('state') }}</th><th>{{ t('result') }}</th></tr></thead>
+    <tbody>
+    {% for r in requests %}
+    <tr><td data-label="#">{{ r.id }}</td><td data-label="{{ t('when') }}" class="nowrap">{{ r.created | dt }}</td><td data-label="{{ t('kind') }}">{{ t('rk_' ~ r.kind) }}</td>
+      <td data-label="{{ t('who') }}">{{ r.who }}</td><td data-label="{{ t('state') }}">{{ m.status_chip(r.status, t) }}</td>
+      <td class="clip">{{ (r.result or {}).get('text', '') | plain | truncate(90) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="muted">{{ t('no_requests') }}</p>{% endif %}
+</section>
+{% endblock %}

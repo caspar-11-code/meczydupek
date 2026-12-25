@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ item.ref }} – {{ t('tasks_title') }}{% endblock %}
+{% macro action_form(action, confirm, danger=False) -%}
+<form method="post" action="/zadania/akcja" data-confirm="{{ confirm }}"{% if danger %} data-danger{% endif %}>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="action" value="{{ action }}">
+  <input type="hidden" name="key" value="{{ item.key }}">
+  {{ caller() }}
+</form>
+{%- endmacro %}
+{% block content %}
+<a class="back" href="/zadania">{{ icon('arrow-left', '', 16) }}{{ t('back_to_tasks') }}</a>
+<div class="page-head">
+  <div>
+    <p class="dim"><span class="ref">{{ item.ref }}</span>{% if item.ref != item.key %} · {{ item.key }}{% endif %} · {{ t('k_decision') if item.kind == 'decision' else (t('k_subtask') if item.kind == 'subtask' else t('k_task')) }}</p>
+    <h1>{{ item.title or item.summary }}</h1>
+    <div class="task-meta">
+      <span class="ts ts-{{ item.status }}">{{ t('ts_' ~ item.status) }}</span>
+      {% if row.overdue %}<span class="flag overdue">{{ icon('clock', '', 12) }}{{ t('f_overdue_one') }}</span>{% endif %}
+      {% if row.to_accept %}<span class="flag accept">{{ t('f_accept_one') }}</span>{% endif %}
+      {% if row.shift_requested %}<span class="flag shift">{{ t('f_shift_one') }}</span>{% endif %}
+    </div>
+  </div>
+  {% if jira %}<a class="btn" href="{{ jira }}" rel="noopener noreferrer" target="_blank">{{ icon('external', '', 16) }}{{ t('open_in_jira') }}</a>{% endif %}
+</div>
+{{ m.request_box(box, t) }}
+
+<section class="card" aria-labelledby="h-facts">
+  <h2 id="h-facts" class="sr-only">{{ t('details') }}</h2>
+  <dl class="facts">
+    <dt>{{ t('col_owner') }}</dt><dd>{{ row.owners | join(', ') or '–' }}</dd>
+    <dt>{{ t('support') }}</dt><dd>{{ row.support | join(', ') or '–' }}</dd>
+    <dt>{{ t('leader') }}</dt><dd>{{ row.leader }}{% if row.area %} <span class="dim">({{ row.area }})</span>{% endif %}</dd>
+    <dt>{{ t('col_window') }}</dt><dd>{{ item.start | d if item.start else '…' }} – {{ item.due | d if item.due else '…' }}</dd>
+    {% if parent %}<dt>{{ t('parent') }}</dt><dd>{% if parent.kind in ('task', 'subtask', 'decision') %}<a href="/zadania/{{ parent.key }}">{{ parent.ref }} {{ parent.title }}</a>{% else %}{{ parent.summary }}{% endif %}</dd>{% endif %}
+    {% if links.blocked_by %}<dt>{{ t('blocked_by') }}</dt><dd>{% for b in links.blocked_by %}<a href="/zadania/{{ b.key }}">{{ b.ref }}</a> <span class="ts ts-{{ b.status }}">{{ t('ts_' ~ b.status) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+    {% if links.blocks %}<dt>{{ t('blocks') }}</dt><dd>{% for b in links.blocks %}<a href="/zadania/{{ b.key }}">{{ b.ref }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+    {% if item.labels %}<dt>{{ t('labels') }}</dt><dd class="tags">{% for l in item.labels %}<span>{{ l }}</span>{% endfor %}</dd>{% endif %}
+    {% if item.status_changed %}<dt>{{ t('status_since') }}</dt><dd>{{ item.status_changed | dt }}</dd>{% endif %}
+  </dl>
+  {% if item.description %}<details class="spaced"><summary>{{ t('description') }}</summary><pre class="result">{{ item.description | truncate(1500) }}</pre></details>{% endif %}
+</section>
+
+<h2>{{ t('quick_actions') }}</h2>
+<p class="muted">{{ t('quick_intro') }}</p>
+{% if item.done and not row.to_accept %}
+<div class="banner ok" role="status">{{ icon('check-circle') }}<div>{{ t('task_is_done') }}</div></div>
+{% else %}
+<div class="task-actions">
+  {% if row.to_accept %}
+  <section class="card" aria-labelledby="a-accept">
+    <h3 id="a-accept">{{ icon('inbox') }}{{ t('accept_btn') }}</h3>
+    <p class="dim">{{ t('accept_one_help') }}</p>
+    {% call action_form('accept', t('confirm_accept', ref=item.key)) %}
+      <label for="person">{{ t('person') }}</label>
+      <select id="person" name="person" required data-error="{{ t('err_person') }}">
+        <option value="">–</option>{% for name in team %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+      </select>
+      <label for="window">{{ t('window_opt') if item.due else t('window_req') }}</label>
+      <input type="text" id="window" name="window" placeholder="01/2027–02/2027" maxlength="40"
+        pattern="\s*(0?[1-9]|1[0-2])/20\d\d\s*([–—\-]\s*(0?[1-9]|1[0-2])/20\d\d\s*)?" {% if not item.due %}required{% endif %}
+        data-error="{{ t('err_window_month') }}">
+      <button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('accept_btn') }}</button>
+    {% endcall %}
+  </section>
+  {% endif %}
+
+  {% if not row.to_accept %}
+  <section class="card" aria-labelledby="a-done">
+    <h3 id="a-done">{{ icon('check-circle') }}{{ t('act_done') }}</h3>
+    <p class="dim">{{ t('act_done_help') }}</p>
+    {% call action_form('done', t('confirm_done', ref=item.ref)) %}
+      <label for="comment">{{ t('comment_opt') }}</label>
+      <textarea id="comment" name="comment" maxlength="500" rows="2"></textarea>
+      <button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('act_done') }}</button>
+    {% endcall %}
+  </section>
+
+  {% if item.status == 'blocked' %}
+  <section class="card" aria-labelledby="a-unblock">
+    <h3 id="a-unblock">{{ icon('play') }}{{ t('act_unblock') }}</h3>
+    <p class="dim">{{ t('act_unblock_help') }}</p>
+    {% call action_form('unblock', t('confirm_unblock', ref=item.ref)) %}
+      <button type="submit">{{ icon('play', '', 16) }}{{ t('act_unblock') }}</button>
+    {% endcall %}
+  </section>
+  {% else %}
+  {% if item.status != 'in_progress' %}
+  <section class="card" aria-labelledby="a-progress">
+    <h3 id="a-progress">{{ icon('play') }}{{ t('act_in_progress') }}</h3>
+    <p class="dim">{{ t('act_in_progress_help') }}</p>
+    {% call action_form('in_progress', t('confirm_in_progress', ref=item.ref)) %}
+      <button type="submit">{{ icon('play', '', 16) }}{{ t('act_in_progress') }}</button>
+    {% endcall %}
+  </section>
+  {% endif %}
+  <section class="card" aria-labelledby="a-block">
+    <h3 id="a-block">{{ icon('pause') }}{{ t('act_blocked') }}</h3>
+    <p class="dim">{{ t('act_blocked_help') }}</p>
+    {% call action_form('blocked', t('confirm_blocked', ref=item.ref), danger=True) %}
+      <label for="reason-block">{{ t('reason') }}</label>
+      <textarea id="reason-block" name="reason" maxlength="500" rows="2" required data-error="{{ t('err_reason') }}"></textarea>
+      <button type="submit" class="danger">{{ icon('pause', '', 16) }}{{ t('act_blocked') }}</button>
+    {% endcall %}
+  </section>
+  {% endif %}
+
+  <section class="card" aria-labelledby="a-move">
+    <h3 id="a-move">{{ icon('move') }}{{ t('act_move') }}</h3>
+    <p class="dim">{{ t('act_move_help') }}</p>
+    {% call action_form('move', t('confirm_move', ref=item.ref)) %}
+      <label for="month">{{ t('new_month') }}</label>
+      <input type="text" id="month" name="month" placeholder="03/2027" maxlength="7" size="8" required
+        pattern="\s*(0?[1-9]|1[0-2])/20\d\d\s*" data-error="{{ t('err_month') }}">
+      <label for="reason-move">{{ t('reason') }}</label>
+      <textarea id="reason-move" name="reason" maxlength="500" rows="2" required data-error="{{ t('err_reason') }}"></textarea>
+      <button type="submit">{{ icon('send', '', 16) }}{{ t('act_move') }}</button>
+    {% endcall %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

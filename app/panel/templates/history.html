@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('history_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('history_title') }}</h1>
+<section class="card">
+  <h2 class="sub">{{ t('versions') }}</h2>
+  {% if versions %}
+  <table class="list stack">
+    <thead><tr><th>#</th><th>{{ t('when') }}</th><th>{{ t('who') }}</th><th>{{ t('note') }}</th><th></th></tr></thead>
+    {% for v in versions %}
+    <tr>
+      <td data-label="#">{{ v.id }}{% if v.digest == current %} ✓{% endif %}</td><td data-label="{{ t('when') }}">{{ v.ts | dt }}</td>
+      <td data-label="{{ t('who') }}">{{ v.login or '–' }}</td><td data-label="{{ t('note') }}">{{ note_label(v.note, t) }}</td>
+      <td><a href="/historia?wersja={{ v.id }}">{{ t('diff') }}</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">{{ t('no_versions') }}</p>{% endif %}
+</section>
+
+{% if chosen %}
+<section class="card">
+  <h2 class="sub">{{ t('diff') }} – #{{ chosen.id }} ({{ chosen.ts | dt }}, {{ note_label(chosen.note, t) }})</h2>
+  <pre class="diff">{% for kind, line in chosen.diff %}<span class="{{ kind }}">{{ line }}</span>
+{% endfor %}</pre>
+  {% if chosen.digest != current %}
+  <form method="post" action="/historia/przywroc" class="formbar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="id" value="{{ chosen.id }}">
+    <input type="text" value="{{ user.login }}" autocomplete="username" hidden>
+    <input type="password" name="password" placeholder="{{ t('confirm_password') }}" aria-label="{{ t('confirm_password') }}" required autocomplete="current-password">
+    <button type="submit" class="primary">{{ t('restore') }} #{{ chosen.id }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2 class="sub">{{ t('audit') }}</h2>
+  <table class="list stack">
+    <thead><tr><th>{{ t('when') }}</th><th>{{ t('who') }}</th><th>IP</th><th>{{ t('action') }}</th><th>{{ t('details') }}</th></tr></thead>
+    {% for e in audit %}
+    <tr>
+      <td data-label="{{ t('when') }}">{{ e.ts | dt }}</td><td data-label="{{ t('who') }}">{{ e.login or '–' }}</td>
+      <td data-label="IP">{{ e.ip or '–' }}</td><td data-label="{{ t('action') }}">{{ t('a_' ~ e.action) }}</td>
+      <td>{% if e.details %}
+        {% if e.details.diff %}<details><summary>{{ note_label(e.details.note, t) }}</summary><pre class="diff">{{ e.details.diff }}</pre></details>
+        {% elif e.details.kind == 'task' %}{% set a = (e.details.args or {}) %}{{ t('rk_task') }} #{{ e.details.id }} · {{ t({'accept': 'accept_btn', 'done': 'act_done', 'in_progress': 'act_in_progress', 'blocked': 'act_blocked', 'unblock': 'act_unblock', 'move': 'act_move'}.get(a.action, 'err_action')) }} · {{ a.ref }}
+        {% elif e.details.kind %}{{ t('rk_' ~ e.details.kind) }} #{{ e.details.id }}
+        {% elif e.details.via %}{{ t('via_console') if e.details.via == 'konsola' else e.details.via }}{% if e.details.attempts %} · {{ e.details.attempts }}{% endif %}
+        {% else %}<span class="muted">{{ e.details | tojson }}</span>{% endif %}
+      {% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

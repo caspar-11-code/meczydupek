@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('schedule_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('schedule_title') }}</h1>
+<p class="muted">{{ t('schedule_intro', country=(cfg.schedule.holidays_country if cfg else 'PL')) }}</p>
+{% if values %}
+<form method="post" action="/harmonogram" class="card" data-dirty>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ m.version_field(digest) }}
+
+  <div class="row">
+    <label>{{ t('window') }}</label>
+    <div class="inputs">{{ t('from') }} <input type="time" name="win_from" value="{{ values.win_from }}" required aria-label="{{ t('window') }}, {{ t('from') }}">
+      {{ t('to') }} <input type="time" name="win_to" value="{{ values.win_to }}" required aria-label="{{ t('window') }}, {{ t('to') }}"></div>
+    <div class="help">{{ t('window_help') }}</div>
+  </div>
+
+  <div class="row">
+    <label>{{ m.toggle('meeting_on', values.meeting_on, t('meeting'), 'meeting-fields') }}</label>
+    <div class="inputs" id="meeting-fields">{{ m.day_select('meeting_day', values.meeting_day, t, label=t('meeting')) }}
+      <input type="time" name="meeting_time" value="{{ values.meeting_time }}" aria-label="{{ t('meeting') }}">
+      <span>{{ t('brief_before') }}</span> <input type="number" name="brief_before" min="0" max="600" value="{{ values.brief_before }}" aria-label="{{ t('brief_before') }}"></div>
+    <div class="help">{{ t('meeting_help') }}</div>
+    {% if next.brief %}<div class="next">{{ t('kind_brief') }} – {{ m.when(next.brief, t) }}</div>{% endif %}
+  </div>
+
+  <div class="row">
+    <label>{{ t('summary') }}</label>
+    <div class="inputs">{{ m.day_select('summary_day', values.summary_day, t, label=t('summary')) }}
+      <input type="time" name="summary_time" value="{{ values.summary_time }}" required aria-label="{{ t('summary') }}"></div>
+    <div class="help">{{ t('summary_help') }}</div>
+    {% if next.summary %}<div class="next">{{ m.when(next.summary, t) }}</div>{% endif %}
+  </div>
+
+  <div class="row">
+    <label>{{ m.toggle('daily_on', values.daily_on, t('daily'), 'daily-fields') }}</label>
+    <div class="inputs" id="daily-fields"><input type="time" name="daily_time" value="{{ values.daily_time }}" aria-label="{{ t('daily') }}"></div>
+    <div class="help">{{ t('daily_help') }}</div>
+    {% if next.daily %}<div class="next">{{ m.when(next.daily, t) }}</div>{% endif %}
+  </div>
+
+  <div class="row">
+    <label>{{ m.toggle('overview_on', values.overview_on, t('overview_weekly'), 'overview-fields') }}</label>
+    <div class="inputs" id="overview-fields">{{ m.day_select('overview_day', values.overview_day, t, label=t('overview_weekly')) }}
+      <input type="time" name="overview_time" value="{{ values.overview_time }}" aria-label="{{ t('overview_weekly') }}"></div>
+    <div class="help">{{ t('overview_help') }}</div>
+    {% if next.overview %}<div class="next">{{ m.when(next.overview, t) }}</div>{% endif %}
+  </div>
+
+  <div class="row">
+    <label>{{ t('changes') }}</label>
+    <div class="inputs"><input type="time" name="changes_time" value="{{ values.changes_time }}" required aria-label="{{ t('changes') }}"></div>
+    <div class="help">{{ t('changes_help') }}</div>
+    {% if next.changes %}<div class="next">{{ m.when(next.changes, t) }}</div>{% endif %}
+  </div>
+
+  <div class="row">
+    <label for="holidays_country">{{ t('holidays_country') }}</label>
+    <div class="inputs"><input type="text" id="holidays_country" name="holidays_country" value="{{ values.holidays_country }}" maxlength="3" size="4" required pattern="[A-Za-z]{2,3}"></div>
+    <div class="help">{{ t('holidays_help') }}</div>
+  </div>
+
+  <div class="formbar savebar"><button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('save') }}</button>
+    <span class="dirty-note" hidden>{{ icon('alert', '', 16) }}{{ t('unsaved') }}</span></div>
+</form>
+{% endif %}
+{% endblock %}

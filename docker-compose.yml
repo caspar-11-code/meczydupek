@@ -1,0 +1,94 @@
+# Męczydupek. Start: docker compose up -d   ·   etap AI: docker compose --profile ai up -d
+# Panel administratora (opcjonalnie): docker compose --profile panel up -d → http://localhost:8780 (tylko lokalnie)
+# W .env (obok tego pliku): JIRA_TOKEN, DISCORD_TOKEN; opcjonalnie MDK_UID, MDK_GID, OLLAMA_GPU, MDK_DOCS.
+# Bot nie ma żadnych portów – sam łączy się z Jirą i Discordem. Panel: tylko 127.0.0.1:8780, bez tokenów z .env.
+name: meczydupek
+
+services:
+  bot:
+    build: .
+    image: meczydupek-bot:0.6.0
+    container_name: meczydupek
+    restart: unless-stopped
+    user: "${MDK_UID:-10001}:${MDK_GID:-10001}"
+    env_file: .env
+    environment:
+      TZ: Europe/Warsaw
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+      - ${MDK_DOCS:-./dokumenty}:/docs:ro
+    stop_signal: SIGINT
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  panel:
+    build: .
+    image: meczydupek-bot:0.6.0
+    container_name: meczydupek-panel
+    profiles: [panel]
+    restart: unless-stopped
+    user: "${MDK_UID:-10001}:${MDK_GID:-10001}"
+    command: ["python", "-m", "app.panel"]
+    # Bez env_file: panel nie zna tokenów Jiry i Discorda. Prosi bota o działania przez jego bazę (data/).
+    environment:
+      TZ: Europe/Warsaw
+      MDK_PANEL_HOST: 0.0.0.0     # wewnątrz kontenera; na zewnątrz port tylko na 127.0.0.1 (ports)
+      MDK_PANEL_PORT: "8780"
+    ports:
+      - "127.0.0.1:8780:8780"
+    volumes:
+      - ./config:/app/config        # do zapisu: panel zmienia config.yaml (bot czyta tylko do odczytu)
+      - ./data:/app/data
+      - ${MDK_DOCS:-./dokumenty}:/docs:ro
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.panel.healthcheck"]
+      interval: 60s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  ollama:
+    image: ollama/ollama:0.40.19
+    container_name: meczydupek-ollama
+    profiles: [ai]
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 20m
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+    volumes:
+      - ./models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${OLLAMA_GPU:-0}"]
+              capabilities: [gpu]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Port 11434 celowo nieopublikowany: dostęp tylko z sieci wewnętrznej Compose.

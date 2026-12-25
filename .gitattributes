@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.xlsx binary
+*.docx binary
+*.pdf binary
+# Pliki dla Windows na serwerze (dwuklik, Notatnik) – zostają z CRLF
+*.bat text eol=crlf
+*START_STOP*.txt text eol=crlf
+
+# Nie trafia do paczki na serwer (git archive) – na serwerze tych plików nie ma
+data/*.xlsx export-ignore
+.gitattributes export-ignore

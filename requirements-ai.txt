@@ -1,0 +1,4 @@
+# Dodatkowe biblioteki etapu AI (indeks dokumentów i wyszukiwanie).
+python-docx==1.2.0
+pypdf==7.2.0
+numpy==2.5.5

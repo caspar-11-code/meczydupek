@@ -1,0 +1,4 @@
+-r requirements.txt
+-r requirements-ai.txt
+-r requirements-panel.txt
+pytest==9.2.0

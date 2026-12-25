@@ -1,0 +1,60 @@
+# AssPainer – demo configuration with fictional values. It lets you try the bot on your own computer
+# without Jira or Discord:
+#
+#   MECZYDUPEK_CONFIG=config/config.demo.yaml python scripts/preview.py --dni 14      (Linux / macOS)
+#   $env:MECZYDUPEK_CONFIG="config/config.demo.yaml"; python scripts/preview.py --dni 14   (Windows PowerShell)
+#
+# The preview reads the sample plan in data/plan_seed.json and writes every message the bot would send
+# to a Markdown file in data/. Nothing is sent anywhere. For a real installation copy config.example.yaml
+# to config.yaml instead (QUICKSTART.md, step 3).
+
+language: en                    # en | pl
+timezone: Europe/Warsaw
+mode: shadow
+live_from: ""
+variant: podstawowy
+
+jira:
+  site: "https://example.atlassian.net"
+  cloud_id: "00000000-0000-0000-0000-000000000000"
+  api_base: "https://api.atlassian.com/ex/jira/{cloud_id}"
+  project_key: PROJ
+  service_account_id: "demo-service-account"
+  token_expires: "31/12/2027"
+  poll_minutes: 10
+  ids: {types: {}, statuses: {}, fields: {}}
+  board_id: "1"
+
+discord:
+  guild_id: "100000000000000001"
+  channel_id: "100000000000000002"
+  team_role: team
+
+people:
+  Damian: {role: coordinator, assign_tasks: false, jira_account_id: "demo-damian", discord_id: "100000000000000010"}
+  Bartek: {jira_account_id: "demo-bartek", discord_id: "100000000000000011"}
+  Michał: {jira_account_id: "demo-michal", discord_id: "100000000000000012"}
+  Tomek:  {jira_account_id: "demo-tomek", discord_id: "100000000000000013"}
+  Franek: {jira_account_id: "demo-franek", discord_id: "100000000000000014"}
+
+leaders: {R1: Bartek, R2: Tomek, R3: Bartek, R4: Michał, R5: Michał, R6: Michał, R7: Bartek,
+          ORG: Bartek, P8: Franek, P9: Tomek, PR: coordinator, DEC: coordinator}
+
+schedule:
+  working_hours: "08:00-18:00"
+  weekly_overview: "MON 08:30"
+  daily_digest: ""
+  weekly_summary: "FRI 14:00"
+  plan_changes_report: "08:00"
+  team_meeting: "TUE 17:00"
+  meeting_brief_before: 60
+  holidays_country: GB
+
+coordinator_messages: {reminders: false, team_reports: true}
+
+exports:
+  weekly_xlsx: false
+  path: data/exports
+
+ai:
+  enabled: false

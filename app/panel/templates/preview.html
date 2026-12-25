@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('preview_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('preview_title') }}</h1>
+<p class="muted">{{ t('preview_intro') }}</p>
+<form method="post" action="/prosba" class="card inputs">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="kind" value="preview">
+  <input type="hidden" name="next" value="/podglad">
+  <label for="days">{{ t('days') }}</label>
+  <input type="number" id="days" name="days" min="1" max="31" value="{{ (box.args.days if box else 7) }}">
+  <button type="submit" class="primary">{{ t('show') }}</button>
+</form>
+
+{% if box and box.status in ('pending', 'running', 'error') %}{{ m.request_box(box, t) }}{% endif %}
+
+{% if box and box.status == 'done' %}
+  <p class="muted">#{{ box.id }} · {{ box.finished | dt }} · {{ t('days') }}: {{ box.result.days }}</p>
+  {% if days %}
+  <div class="inputs card">
+    <label for="who">{{ t('recipient') }}</label>
+    <select id="who" data-filter>
+      <option value="">{{ t('all') }}</option>
+      {% for r in recipients %}<option value="{{ r }}">{{ t('channel') if r == channel else r }}</option>{% endfor %}
+    </select>
+  </div>
+  {% for label, entries in days %}
+  <section class="day-group">
+    <h2>{{ label }}</h2>
+    {% for e in entries %}
+    <div class="entry" data-to="{{ e.to }}">
+      <h3>→ {{ t('channel') if e.to == channel else e.to }}</h3>
+      <pre class="result msg">{{ e.text | discord }}</pre>
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  {% else %}<p>{{ t('nothing') }}</p>{% endif %}
+{% endif %}
+{% endblock %}

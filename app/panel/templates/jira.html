@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('jira_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('jira_title') }}</h1>
+<p class="muted">{{ t('jira_intro') }}</p>
+{% if cfg %}
+<div class="grid">
+  <section class="card"><h2 class="sub">{{ t('site') }}</h2><p>{{ cfg.jira.site }}</p></section>
+  <section class="card"><h2 class="sub">{{ t('project') }}</h2><p class="big">{{ cfg.jira.project_key }}</p></section>
+  <section class="card"><h2 class="sub">{{ t('secrets') }}</h2>
+    {% if status.secrets %}<p>Jira: {{ t('set') if status.secrets.jira else t('missing') }}<br>Discord: {{ t('set') if status.secrets.discord else t('missing') }}</p>
+    {% else %}<p class="muted">{{ t('unknown') }}</p>{% endif %}</section>
+</div>
+{% endif %}
+<div class="actions">{{ m.ask('jira_test', t('test_btn'), csrf, '/jira', cls='primary') }}</div>
+{% if box %}
+<section class="card request">
+  <h2 class="sub">{{ t('rk_jira_test') }} · #{{ box.id }} {{ m.status_chip(box.status, t) }} <small>{{ box.created | dt }}</small></h2>
+  {% if box.status in ('pending', 'running') %}<p class="waiting" data-poll="{{ box.id }}">{{ t('waiting') }}</p>
+  {% elif box.status == 'error' %}<pre class="result">{{ box.result.text }}</pre>
+  {% else %}<p>{{ t('jira_account') }}: <strong>{{ box.result.account }}</strong></p>{% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2 class="sub">{{ t('detected') }}</h2>
+  {% set schema = (box.result.schema if box and box.status == 'done' and box.result.schema else status.schema) %}
+  {% if schema %}
+  <table class="list">
+    <tr><th>{{ t('types') }}</th><td class="tags">{% for k, v in schema.types.items() %}<span>{{ k }} = {{ v }}</span>{% endfor %}</td></tr>
+    <tr><th>{{ t('statuses') }}</th><td class="tags">{% for k, v in schema.statuses.items() %}<span>{{ k }} = {{ v }}</span>{% endfor %}</td></tr>
+    <tr><th>{{ t('fields') }}</th><td class="tags">{% for k, v in schema.fields.items() %}<span>{{ k }} = {{ v }}</span>{% endfor %}</td></tr>
+    <tr><th>{{ t('links') }}</th><td class="tags">{% for k, v in schema.links.items() %}<span>{{ k }} = {{ v }}</span>{% endfor %}</td></tr>
+  </table>
+  {% else %}<p class="muted">{{ t('schema_none') }}</p>{% endif %}
+</section>
+
+{% if values %}
+<form method="post" action="/jira" class="card" data-dirty>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ m.version_field(digest) }}
+  <div class="row"><label for="poll">{{ t('poll') }}</label>
+    <div class="inputs"><input type="number" id="poll" name="poll" min="1" max="1440" value="{{ values.poll }}"></div></div>
+  <div class="row"><label for="board">{{ t('board') }}</label>
+    <div class="inputs"><input type="number" id="board" name="board" min="1" value="{{ values.board }}"></div></div>
+  <div class="row"><label for="token_expires">{{ t('token_expires') }}</label>
+    <div class="inputs"><input type="date" id="token_expires" name="token_expires" value="{{ values.token_expires }}"></div></div>
+  <h2 class="sub">{{ t('custom_names') }} <small class="muted">({{ t('restart_field') }})</small></h2>
+  {% for key in ['decision_type', 'idea_type', 'ideas_status', 'blocked_status', 'support_field'] %}
+  <div class="row"><label for="{{ key }}"><code>{{ key }}</code></label>
+    <div class="inputs"><input type="text" id="{{ key }}" name="{{ key }}" value="{{ values[key] }}" maxlength="60"></div></div>
+  {% endfor %}
+  <div class="formbar savebar"><button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('save') }}</button>
+    <span class="dirty-note" hidden>{{ icon('alert', '', 16) }}{{ t('unsaved') }}</span></div>
+</form>
+{% endif %}
+{% endblock %}

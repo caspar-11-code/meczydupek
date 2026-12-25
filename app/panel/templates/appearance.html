@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ t('look_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('look_title') }}</h1>
+<p class="muted">{{ t('look_intro') }}</p>
+{{ m.request_box(box, t) }}
+{% if chosen %}
+<form method="post" action="/wyglad" data-dirty data-look>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ m.version_field(digest) }}
+  <fieldset class="picks">
+    <legend class="sr-only">{{ t('look_pick') }}</legend>
+    {% for name in marks %}
+    <label class="pick">
+      <input type="radio" name="icon" value="{{ name }}"{% if name == chosen %} checked{% endif %}>
+      <span class="pick-box">
+        <span class="logo-mark" data-mark="{{ name }}" aria-hidden="true"></span>
+        <span class="pick-name">{{ t('mark_' ~ name) }}</span>
+        <span class="pick-text">{{ t('mark_' ~ name ~ '_help') }}</span>
+        <span class="pick-tick" aria-hidden="true">{{ icon('check', '', 16) }}</span>
+      </span>
+    </label>
+    {% endfor %}
+  </fieldset>
+
+  <div class="look-views">
+    <section class="card">
+      <h2>{{ t('look_preview') }}</h2>
+      <div class="look-dc">
+        {{ logo(44) }}
+        <div><p class="look-who"><strong>{{ t('app_short') }}</strong><span class="look-app">APP</span></p><p>{{ t('look_sample') }}</p></div>
+      </div>
+      <div class="look-tab">{{ logo(18) }}<span>{{ t('nav_overview') }} – {{ t('app_short') }}</span></div>
+      <p class="dim">{{ t('look_preview_help') }}</p>
+    </section>
+    <section class="card">
+      <h2>{{ t('look_discord_title') }}</h2>
+      {{ m.check('discord', discord, t('look_discord')) }}
+      <p class="muted">{{ t('look_discord_help') }}</p>
+      <p><a class="look-file" href="/static/awatar-{{ chosen }}.png?v={{ version }}" download data-look-file>{{ icon('download', '', 16) }}{{ t('look_file') }}</a></p>
+      <p class="dim">{{ t('look_file_help') }}</p>
+    </section>
+  </div>
+  <div class="formbar savebar"><button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('save') }}</button>
+    <span class="dirty-note" hidden>{{ icon('alert', '', 16) }}{{ t('unsaved') }}</span></div>
+</form>
+{% endif %}
+{% endblock %}

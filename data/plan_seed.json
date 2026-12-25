@@ -1,0 +1,4821 @@
+{
+ "meta": {
+  "zrodlo": "Przykładowy plan z fikcyjnymi danymi – struktura jak w planie zespołu (testy i podgląd wiadomości).",
+  "wygenerowano": "28/11/2026",
+  "projekt_jira": "PROJ",
+  "zasady": "Tylko zarządzanie zadaniami: bez godzin, estymacji, śledzenia czasu, kwot i budżetu. Daty w polach ISO (RRRR-MM-DD), w opisach DD/MM/RRRR."
+ },
+ "osoby": [
+  {
+   "imie": "Damian",
+   "rola": "koordynacja – administrator Jiry i bota; nie przypisujemy mu zadań",
+   "przypisywac": false
+  },
+  {
+   "imie": "Bartek",
+   "rola": "lider R1, R3, R7, ORG",
+   "przypisywac": true
+  },
+  {
+   "imie": "Michał",
+   "rola": "lider R4, R5, R6",
+   "przypisywac": true
+  },
+  {
+   "imie": "Tomek",
+   "rola": "lider R2, P9",
+   "przypisywac": true
+  },
+  {
+   "imie": "Franek",
+   "rola": "lider P8",
+   "przypisywac": true
+  }
+ ],
+ "liderzy": {
+  "R1": "Bartek",
+  "R2": "Tomek",
+  "R3": "Bartek",
+  "R4": "Michał",
+  "R5": "Michał",
+  "R6": "Michał",
+  "R7": "Bartek",
+  "P8": "Franek",
+  "P9": "Tomek",
+  "ORG": "Bartek",
+  "PR": "koordynacja",
+  "DEC": "koordynacja"
+ },
+ "etapy": [
+  {
+   "etap": "E1",
+   "okno": "12/2026–01/2027",
+   "wariant": "Oba warianty",
+   "zakres": "Przykładowy zakres etapu E1."
+  },
+  {
+   "etap": "E2",
+   "okno": "02/2027–04/2027",
+   "wariant": "Oba warianty",
+   "zakres": "Przykładowy zakres etapu E2."
+  },
+  {
+   "etap": "E3",
+   "okno": "05/2027–06/2027",
+   "wariant": "Oba warianty",
+   "zakres": "Przykładowy zakres etapu E3."
+  },
+  {
+   "etap": "Przedłużenie",
+   "okno": "07/2027–11/2027",
+   "wariant": "Tylko z przedłużeniem",
+   "zakres": "Przykładowy zakres etapu Przedłużenie."
+  }
+ ],
+ "kamienie": [
+  {
+   "termin_tekst": "27/11/2026",
+   "od": "2026-11-27",
+   "do": "2026-11-27",
+   "nazwa": "Kamień milowy 1 (Michał)",
+   "zadania": "R1-01",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "01/12/2026",
+   "od": "2026-12-01",
+   "do": "2026-12-01",
+   "nazwa": "Kamień milowy 2",
+   "zadania": "–",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "12/2026",
+   "od": "2026-12-01",
+   "do": "2026-12-31",
+   "nazwa": "Kamień milowy 3",
+   "zadania": "R1-04",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "01/2027",
+   "od": "2027-01-01",
+   "do": "2027-01-31",
+   "nazwa": "Kamień milowy 4",
+   "zadania": "R4-01, R4-02",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "01/2027",
+   "od": "2027-01-01",
+   "do": "2027-01-31",
+   "nazwa": "Kamień milowy 5",
+   "zadania": "ORG-07, A3",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "02–03/2027",
+   "od": "2027-02-01",
+   "do": "2027-03-31",
+   "nazwa": "Kamień milowy 6",
+   "zadania": "R4-02, R7-01",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "04/2027",
+   "od": "2027-04-01",
+   "do": "2027-04-30",
+   "nazwa": "Kamień milowy 7",
+   "zadania": "R1-02, R7-02, R7-03, R7-05",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "05/2027",
+   "od": "2027-05-01",
+   "do": "2027-05-31",
+   "nazwa": "Kamień milowy 8",
+   "zadania": "R1-07, R2-06, R3-07, R4-07, R5-05, R6-05, R7-07",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "05–06/2027",
+   "od": "2027-05-01",
+   "do": "2027-06-30",
+   "nazwa": "Kamień milowy 9",
+   "zadania": "R1-07 i pokazy pozostałych rezultatów",
+   "wariant": "Oba warianty"
+  },
+  {
+   "termin_tekst": "06/2027",
+   "od": "2027-06-01",
+   "do": "2027-06-30",
+   "nazwa": "Kamień milowy 10",
+   "zadania": "–",
+   "wariant": "Bez przedłużenia"
+  },
+  {
+   "termin_tekst": "09–10/2027",
+   "od": "2027-09-01",
+   "do": "2027-10-31",
+   "nazwa": "Kamień milowy 11",
+   "zadania": "PR-04",
+   "wariant": "Tylko z przedłużeniem"
+  },
+  {
+   "termin_tekst": "11/2027",
+   "od": "2027-11-01",
+   "do": "2027-11-30",
+   "nazwa": "Kamień milowy 12",
+   "zadania": "–",
+   "wariant": "Tylko z przedłużeniem"
+  }
+ ],
+ "epiki": [
+  {
+   "klucz_planu": "R1",
+   "tytul": "R1 Obszar prac 1",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Bartek",
+   "przypisany": "Bartek",
+   "start": "2026-12-01",
+   "termin": "2027-06-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "R2",
+   "tytul": "R2 Obszar prac 2",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Tomek",
+   "przypisany": "Tomek",
+   "start": "2026-12-01",
+   "termin": "2027-06-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "R3",
+   "tytul": "R3 Obszar prac 3",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Bartek",
+   "przypisany": "Bartek",
+   "start": "2027-01-01",
+   "termin": "2027-06-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "R4",
+   "tytul": "R4 Obszar prac 4",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Michał",
+   "przypisany": "Michał",
+   "start": "2026-12-01",
+   "termin": "2027-06-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "R5",
+   "tytul": "R5 Obszar prac 5",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Michał",
+   "przypisany": "Michał",
+   "start": "2026-12-01",
+   "termin": "2027-06-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "R6",
+   "tytul": "R6 Obszar prac 6",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Michał",
+   "przypisany": "Michał",
+   "start": "2026-12-01",
+   "termin": "2027-06-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "R7",
+   "tytul": "R7 Obszar prac 7",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Bartek",
+   "przypisany": "Bartek",
+   "start": "2027-01-01",
+   "termin": "2027-06-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "P8",
+   "tytul": "Pkt 8 Poprawki zgłoszone przez użytkowników",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Franek",
+   "przypisany": "Franek",
+   "start": "2026-12-01",
+   "termin": "2027-04-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "P9",
+   "tytul": "Pkt 9 Porządki w kodzie",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Tomek",
+   "przypisany": "Tomek",
+   "start": "2026-12-01",
+   "termin": "2026-12-31",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "ORG",
+   "tytul": "ORG Zadania organizacyjne",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): Bartek",
+   "przypisany": "Bartek",
+   "start": "2026-12-01",
+   "termin": "2027-06-30",
+   "etykiety": []
+  },
+  {
+   "klucz_planu": "PR",
+   "tytul": "PR Prace w przedłużeniu (wariant do 11/2027)",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): koordynacja",
+   "przypisany": null,
+   "start": "2027-07-01",
+   "termin": "2027-11-30",
+   "etykiety": [
+    "przedluzenie"
+   ]
+  },
+  {
+   "klucz_planu": "DEC",
+   "tytul": "Ustalenia i sprawy do ustalenia",
+   "opis": "Zakres: przykładowy obszar prac (dane fikcyjne).\nLider (odpowiada): koordynacja",
+   "przypisany": null,
+   "start": null,
+   "termin": null,
+   "etykiety": []
+  }
+ ],
+ "zadania": [
+  {
+   "id": "R1-01",
+   "epik": "R1",
+   "tytul": "R1-01 Specyfikacja wymagań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2026-12-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R1-02",
+    "R1-03",
+    "R1-04",
+    "R7-01"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R1-02",
+   "epik": "R1",
+   "tytul": "R1-02 Prototyp modułu",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R1-01.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R1-01"
+   ],
+   "blokuje": [
+    "R1-03",
+    "R1-05",
+    "R1-06",
+    "R7-05"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R1-03",
+   "epik": "R1",
+   "tytul": "R1-03 Testy funkcjonalne",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R1-01, R1-02, R7-01.\nSprawy do ustalenia: U8.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-02-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R1-01",
+    "R1-02",
+    "R7-01"
+   ],
+   "blokuje": [
+    "R1-06",
+    "R7-02"
+   ],
+   "sprawy": [
+    "U8"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R1-04",
+   "epik": "R1",
+   "tytul": "R1-04 Dokumentacja",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Michał.\nZależy od: R1-01.\nSprawy do ustalenia: U8, A1.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Michał"
+   ],
+   "start": "2026-12-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R1-01"
+   ],
+   "blokuje": [
+    "R1-07"
+   ],
+   "sprawy": [
+    "U8",
+    "A1"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R1-05",
+   "epik": "R1",
+   "tytul": "R1-05 Integracja z usługą",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: Bartek.\nZależy od: R1-02, R7-01.\nSprawy do ustalenia: U10.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2027-02-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R1-02",
+    "R7-01"
+   ],
+   "blokuje": [
+    "R1-06"
+   ],
+   "sprawy": [
+    "U10"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R1-06",
+   "epik": "R1",
+   "tytul": "R1-06 Przegląd rozwiązań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: Bartek.\nZależy od: R1-02, R1-03, R1-05.\nSprawy do ustalenia: U10, S2.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2027-04-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R1-02",
+    "R1-03",
+    "R1-05"
+   ],
+   "blokuje": [
+    "R1-07"
+   ],
+   "sprawy": [
+    "U10",
+    "S2"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R1-07",
+   "epik": "R1",
+   "tytul": "R1-07 Wdrożenie wersji testowej",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R1-04, R1-06, R1-08.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-05-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R1-04",
+    "R1-06",
+    "R1-08"
+   ],
+   "blokuje": [
+    "PR-01"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R1-08",
+   "epik": "R1",
+   "tytul": "R1-08 Raport z testów",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Michał.\nZależy od: R7-01.\nSprawy do ustalenia: U8, A1.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Michał"
+   ],
+   "start": "2027-02-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R7-01"
+   ],
+   "blokuje": [
+    "R1-07"
+   ],
+   "sprawy": [
+    "U8",
+    "A1"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R2-01",
+   "epik": "R2",
+   "tytul": "R2-01 Poprawki po przeglądzie",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: Michał, Bartek.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [
+    "Michał",
+    "Bartek"
+   ],
+   "start": "2026-12-01",
+   "termin": "2027-01-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R2-02",
+    "R2-03",
+    "R2-04",
+    "R2-05",
+    "R3-02",
+    "R4-05"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia",
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "R2-02",
+   "epik": "R2",
+   "tytul": "R2-02 Analiza danych",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: –.\nZależy od: R2-01.\nSprawy do ustalenia: U3.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [],
+   "start": "2027-01-01",
+   "termin": "2027-02-28",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R2-01"
+   ],
+   "blokuje": [
+    "R2-03",
+    "R2-04",
+    "R2-05"
+   ],
+   "sprawy": [
+    "U3"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R2-03",
+   "epik": "R2",
+   "tytul": "R2-03 Instalator",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: Bartek.\nZależy od: R2-01, R2-02.\nSprawy do ustalenia: U3.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2027-04-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R2-01",
+    "R2-02"
+   ],
+   "blokuje": [
+    "R2-06"
+   ],
+   "sprawy": [
+    "U3"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R2-04",
+   "epik": "R2",
+   "tytul": "R2-04 Panel administracyjny",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: –.\nZależy od: R2-01, R2-02.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [],
+   "start": "2027-05-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R2-01",
+    "R2-02"
+   ],
+   "blokuje": [
+    "R2-06"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R2-05",
+   "epik": "R2",
+   "tytul": "R2-05 Specyfikacja wymagań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: –.\nZależy od: R2-01, R2-02.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [],
+   "start": "2027-01-01",
+   "termin": "2027-03-31",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R2-01",
+    "R2-02"
+   ],
+   "blokuje": [
+    "R2-06"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R2-06",
+   "epik": "R2",
+   "tytul": "R2-06 Prototyp modułu",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: –.\nZależy od: R2-03, R2-04, R2-05.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [],
+   "start": "2027-05-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R2-03",
+    "R2-04",
+    "R2-05"
+   ],
+   "blokuje": [
+    "PR-01"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R3-01",
+   "epik": "R3",
+   "tytul": "R3-01 Testy funkcjonalne",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: Bartek.\nZależy od: –.\nSprawy do ustalenia: U18.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2027-01-01",
+   "termin": "2027-03-31",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R3-02"
+   ],
+   "sprawy": [
+    "U18"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R3-02",
+   "epik": "R3",
+   "tytul": "R3-02 Dokumentacja",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Tomek.\nZależy od: R3-01, R2-01.\nSprawy do ustalenia: U16.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "start": "2027-03-01",
+   "termin": "2027-03-31",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R3-01",
+    "R2-01"
+   ],
+   "blokuje": [
+    "R3-04"
+   ],
+   "sprawy": [
+    "U16"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R3-03",
+   "epik": "R3",
+   "tytul": "R3-03 Integracja z usługą",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Tomek.\nZależy od: –.\nSprawy do ustalenia: U3, U16.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "start": "2027-01-01",
+   "termin": "2027-02-28",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R3-04"
+   ],
+   "sprawy": [
+    "U3",
+    "U16"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R3-04",
+   "epik": "R3",
+   "tytul": "R3-04 Przegląd rozwiązań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Tomek.\nZależy od: R3-02, R3-03.\nSprawy do ustalenia: U16.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "start": "2027-03-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R3-02",
+    "R3-03"
+   ],
+   "blokuje": [
+    "R3-07"
+   ],
+   "sprawy": [
+    "U16"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R3-05",
+   "epik": "R3",
+   "tytul": "R3-05 Wdrożenie wersji testowej",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Tomek.\nZależy od: –.\nSprawy do ustalenia: U3.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "start": "2027-01-01",
+   "termin": "2027-02-28",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R3-07",
+    "R5-03",
+    "R7-03",
+    "R3-08"
+   ],
+   "sprawy": [
+    "U3"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R3-06",
+   "epik": "R3",
+   "tytul": "R3-06 Raport z testów",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: Bartek.\nZależy od: R4-05, R5-01, R5-02, R6-02.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2027-04-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R4-05",
+    "R5-01",
+    "R5-02",
+    "R6-02"
+   ],
+   "blokuje": [
+    "R3-07"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R3-07",
+   "epik": "R3",
+   "tytul": "R3-07 Poprawki po przeglądzie",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R3-04, R3-05, R3-06, R3-08.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-05-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R3-04",
+    "R3-05",
+    "R3-06",
+    "R3-08"
+   ],
+   "blokuje": [
+    "PR-01"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R3-08",
+   "epik": "R3",
+   "tytul": "R3-08 Analiza danych",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Michał.\nZależy od: R3-05.\nSprawy do ustalenia: A6.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Michał"
+   ],
+   "start": "2027-04-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R3-05"
+   ],
+   "blokuje": [
+    "R3-07"
+   ],
+   "sprawy": [
+    "A6"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R4-01",
+   "epik": "R4",
+   "tytul": "R4-01 Instalator",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-01-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R4-02",
+    "R4-03"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia",
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "R4-02",
+   "epik": "R4",
+   "tytul": "R4-02 Panel administracyjny",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R4-01.\nSprawy do ustalenia: A4.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-01-01",
+   "termin": "2027-03-31",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R4-01"
+   ],
+   "blokuje": [
+    "R4-07",
+    "R7-03"
+   ],
+   "sprawy": [
+    "A4"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R4-03",
+   "epik": "R4",
+   "tytul": "R4-03 Specyfikacja wymagań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: Bartek.\nZależy od: R4-01.\nSprawy do ustalenia: A3.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2027-01-01",
+   "termin": "2027-02-28",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R4-01"
+   ],
+   "blokuje": [
+    "R4-04",
+    "R4-06"
+   ],
+   "sprawy": [
+    "A3"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R4-04",
+   "epik": "R4",
+   "tytul": "R4-04 Prototyp modułu",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: R4-03.\nSprawy do ustalenia: U5, A3, S4.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2027-01-01",
+   "termin": "2027-03-31",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R4-03"
+   ],
+   "blokuje": [
+    "R4-05",
+    "PR-02"
+   ],
+   "sprawy": [
+    "U5",
+    "A3",
+    "S4"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R4-05",
+   "epik": "R4",
+   "tytul": "R4-05 Testy funkcjonalne",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: R4-04, R2-01.\nSprawy do ustalenia: U5, S4.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2027-02-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R4-04",
+    "R2-01"
+   ],
+   "blokuje": [
+    "R3-06",
+    "R4-06",
+    "R4-07"
+   ],
+   "sprawy": [
+    "U5",
+    "S4"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R4-06",
+   "epik": "R4",
+   "tytul": "R4-06 Dokumentacja",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: Bartek.\nZależy od: R4-03, R4-05.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2027-04-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R4-03",
+    "R4-05"
+   ],
+   "blokuje": [
+    "R4-07"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R4-07",
+   "epik": "R4",
+   "tytul": "R4-07 Integracja z usługą",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: R4-02, R4-05, R4-06.\nSprawy do ustalenia: U5.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2027-05-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R4-02",
+    "R4-05",
+    "R4-06"
+   ],
+   "blokuje": [
+    "PR-01",
+    "PR-02"
+   ],
+   "sprawy": [
+    "U5"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R5-01",
+   "epik": "R5",
+   "tytul": "R5-01 Przegląd rozwiązań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-02-28",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R3-06",
+    "R5-03",
+    "R5-04"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R5-02",
+   "epik": "R5",
+   "tytul": "R5-02 Wdrożenie wersji testowej",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2027-03-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R3-06",
+    "R5-03",
+    "R5-04"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R5-03",
+   "epik": "R5",
+   "tytul": "R5-03 Raport z testów",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R5-01, R5-02, R3-05, R7-03.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-04-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R5-01",
+    "R5-02",
+    "R3-05",
+    "R7-03"
+   ],
+   "blokuje": [
+    "R5-05"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R5-04",
+   "epik": "R5",
+   "tytul": "R5-04 Poprawki po przeglądzie",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Franek; wsparcie: Tomek.\nZależy od: R5-01, R5-02.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Franek"
+   ],
+   "przypisany": "Franek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "start": "2027-03-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R5-01",
+    "R5-02"
+   ],
+   "blokuje": [
+    "R5-05"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R5-05",
+   "epik": "R5",
+   "tytul": "R5-05 Analiza danych",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: R5-03, R5-04.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2027-05-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R5-03",
+    "R5-04"
+   ],
+   "blokuje": [
+    "PR-01"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R6-01",
+   "epik": "R6",
+   "tytul": "R6-01 Instalator",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-01-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R6-02"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R6-02",
+   "epik": "R6",
+   "tytul": "R6-02 Panel administracyjny",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: R6-01.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2027-01-01",
+   "termin": "2027-03-31",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R6-01"
+   ],
+   "blokuje": [
+    "R3-06",
+    "R6-03",
+    "R6-04"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R6-03",
+   "epik": "R6",
+   "tytul": "R6-03 Specyfikacja wymagań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: Bartek.\nZależy od: R6-02.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2027-03-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R6-02"
+   ],
+   "blokuje": [
+    "R6-05"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R6-04",
+   "epik": "R6",
+   "tytul": "R6-04 Prototyp modułu",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: –.\nZależy od: R6-02.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [],
+   "start": "2027-04-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R6-02"
+   ],
+   "blokuje": [
+    "R6-05"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R6-05",
+   "epik": "R6",
+   "tytul": "R6-05 Testy funkcjonalne",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: R6-03, R6-04.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2027-05-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R6-03",
+    "R6-04"
+   ],
+   "blokuje": [
+    "PR-01"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R7-01",
+   "epik": "R7",
+   "tytul": "R7-01 Dokumentacja",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R1-01.\nSprawy do ustalenia: U9, S5.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-01-01",
+   "termin": "2027-02-28",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R1-01"
+   ],
+   "blokuje": [
+    "R1-03",
+    "R1-05",
+    "R7-02",
+    "R7-03",
+    "R1-08"
+   ],
+   "sprawy": [
+    "U9",
+    "S5"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R7-02",
+   "epik": "R7",
+   "tytul": "R7-02 Integracja z usługą",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R7-01, R1-03.\nSprawy do ustalenia: U9, U15, A2, S5.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-03-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R7-01",
+    "R1-03"
+   ],
+   "blokuje": [
+    "R7-05",
+    "R7-06",
+    "R7-07"
+   ],
+   "sprawy": [
+    "U9",
+    "U15",
+    "A2",
+    "S5"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R7-03",
+   "epik": "R7",
+   "tytul": "R7-03 Przegląd rozwiązań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R7-01, R4-02, R3-05.\nSprawy do ustalenia: U8.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-03-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R7-01",
+    "R4-02",
+    "R3-05"
+   ],
+   "blokuje": [
+    "R5-03",
+    "R7-07"
+   ],
+   "sprawy": [
+    "U8"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia",
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "R7-04",
+   "epik": "R7",
+   "tytul": "R7-04 Wdrożenie wersji testowej",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [],
+   "start": "2027-01-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "R7-06"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R7-05",
+   "epik": "R7",
+   "tytul": "R7-05 Raport z testów",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R1-02, R7-02.\nSprawy do ustalenia: S1, S3, A5.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-04-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "R1-02",
+    "R7-02"
+   ],
+   "blokuje": [
+    "R7-06"
+   ],
+   "sprawy": [
+    "S1",
+    "S3",
+    "A5"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R7-06",
+   "epik": "R7",
+   "tytul": "R7-06 Poprawki po przeglądzie",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Tomek.\nZależy od: R7-02, R7-04, R7-05.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "start": "2027-05-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R7-02",
+    "R7-04",
+    "R7-05"
+   ],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R7-07",
+   "epik": "R7",
+   "tytul": "R7-07 Analiza danych",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: R7-02, R7-03.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2027-05-01",
+   "termin": "2027-05-31",
+   "etykiety": [
+    "etap-E3"
+   ],
+   "zalezy_od": [
+    "R7-02",
+    "R7-03"
+   ],
+   "blokuje": [
+    "PR-01"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01",
+   "epik": "P8",
+   "tytul": "P8-01 Instalator",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Franek; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Franek"
+   ],
+   "przypisany": "Franek",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "P8-02"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-02",
+   "epik": "P8",
+   "tytul": "P8-02 Panel administracyjny",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Franek; wsparcie: –.\nZależy od: P8-01.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Franek"
+   ],
+   "przypisany": "Franek",
+   "wsparcie": [],
+   "start": "2027-01-01",
+   "termin": "2027-04-30",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2"
+   ],
+   "zalezy_od": [
+    "P8-01"
+   ],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P9-01",
+   "epik": "P9",
+   "tytul": "P9-01 Specyfikacja wymagań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2026-12-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "ORG-01",
+   "epik": "ORG",
+   "tytul": "ORG-01 Prototyp modułu",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2026-12-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [],
+   "blokuje": [
+    "ORG-02"
+   ],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "ORG-02",
+   "epik": "ORG",
+   "tytul": "ORG-02 Testy funkcjonalne",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: ORG-01.\nSprawy do ustalenia: U17.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2026-12-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [
+    "ORG-01"
+   ],
+   "blokuje": [
+    "ORG-03"
+   ],
+   "sprawy": [
+    "U17"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "ORG-03",
+   "epik": "ORG",
+   "tytul": "ORG-03 Dokumentacja",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: –.\nZależy od: ORG-02.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-01-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [
+    "ORG-02"
+   ],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "ORG-04",
+   "epik": "ORG",
+   "tytul": "ORG-04 Integracja z usługą",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: –; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [],
+   "przypisany": null,
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-01-31",
+   "etykiety": [
+    "etap-E1",
+    "zespol"
+   ],
+   "zalezy_od": [],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "ORG-05",
+   "epik": "ORG",
+   "tytul": "ORG-05 Przegląd rozwiązań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: –; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [],
+   "przypisany": null,
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E1",
+    "etap-E2",
+    "etap-E3",
+    "przypomnij-raz"
+   ],
+   "zalezy_od": [],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "ORG-06",
+   "epik": "ORG",
+   "tytul": "ORG-06 Wdrożenie wersji testowej",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: –; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [],
+   "przypisany": null,
+   "wsparcie": [],
+   "start": "2027-04-01",
+   "termin": "2027-06-30",
+   "etykiety": [
+    "etap-E2",
+    "etap-E3",
+    "zespol"
+   ],
+   "zalezy_od": [],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "ORG-07",
+   "epik": "ORG",
+   "tytul": "ORG-07 Raport z testów",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: –; wsparcie: –.\nZależy od: –.\nSprawy do ustalenia: A3, U19.",
+   "odpowiedzialni": [],
+   "przypisany": null,
+   "wsparcie": [],
+   "start": "2026-12-01",
+   "termin": "2027-01-31",
+   "etykiety": [
+    "etap-E1",
+    "zespol"
+   ],
+   "zalezy_od": [],
+   "blokuje": [],
+   "sprawy": [
+    "A3",
+    "U19"
+   ],
+   "wariant": "Oba warianty",
+   "status": "W toku"
+  },
+  {
+   "id": "ORG-08",
+   "epik": "ORG",
+   "tytul": "ORG-08 Poprawki po przeglądzie",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Tomek; wsparcie: Bartek.\nZależy od: –.\nSprawy do ustalenia: A13.",
+   "odpowiedzialni": [
+    "Tomek"
+   ],
+   "przypisany": "Tomek",
+   "wsparcie": [
+    "Bartek"
+   ],
+   "start": "2026-12-15",
+   "termin": "2027-01-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [],
+   "blokuje": [],
+   "sprawy": [
+    "A13"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "ORG-09",
+   "epik": "ORG",
+   "tytul": "ORG-09 Analiza danych",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Bartek; wsparcie: Tomek.\nZależy od: –.\nSprawy do ustalenia: A12.",
+   "odpowiedzialni": [
+    "Bartek"
+   ],
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "start": "2026-12-15",
+   "termin": "2027-01-31",
+   "etykiety": [
+    "etap-E1"
+   ],
+   "zalezy_od": [],
+   "blokuje": [],
+   "sprawy": [
+    "A12"
+   ],
+   "wariant": "Oba warianty",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "PR-01",
+   "epik": "PR",
+   "tytul": "PR-01 Instalator",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: –; wsparcie: Franek.\nZależy od: R1-07, R2-06, R3-07, R4-07, R5-05, R6-05, R7-07.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek",
+    "Michał",
+    "Tomek"
+   ],
+   "przypisany": null,
+   "wsparcie": [
+    "Franek"
+   ],
+   "start": "2027-07-01",
+   "termin": "2027-09-30",
+   "etykiety": [
+    "przedluzenie",
+    "liderzy"
+   ],
+   "zalezy_od": [
+    "R1-07",
+    "R2-06",
+    "R3-07",
+    "R4-07",
+    "R5-05",
+    "R6-05",
+    "R7-07"
+   ],
+   "blokuje": [
+    "PR-03",
+    "PR-04"
+   ],
+   "sprawy": [],
+   "wariant": "Tylko z przedłużeniem",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "PR-02",
+   "epik": "PR",
+   "tytul": "PR-02 Panel administracyjny",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: Michał; wsparcie: –.\nZależy od: R4-04, R4-07.\nSprawy do ustalenia: U5.",
+   "odpowiedzialni": [
+    "Michał"
+   ],
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "start": "2027-07-01",
+   "termin": "2027-10-31",
+   "etykiety": [
+    "przedluzenie"
+   ],
+   "zalezy_od": [
+    "R4-04",
+    "R4-07"
+   ],
+   "blokuje": [],
+   "sprawy": [
+    "U5"
+   ],
+   "wariant": "Tylko z przedłużeniem",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "PR-03",
+   "epik": "PR",
+   "tytul": "PR-03 Specyfikacja wymagań",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: –; wsparcie: –.\nZależy od: PR-01.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek",
+    "Michał",
+    "Tomek"
+   ],
+   "przypisany": null,
+   "wsparcie": [],
+   "start": "2027-09-01",
+   "termin": "2027-11-30",
+   "etykiety": [
+    "przedluzenie",
+    "liderzy"
+   ],
+   "zalezy_od": [
+    "PR-01"
+   ],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Tylko z przedłużeniem",
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "PR-04",
+   "epik": "PR",
+   "tytul": "PR-04 Prototyp modułu",
+   "opis": "Przykładowe zadanie (dane fikcyjne).\n\nOdpowiada: –; wsparcie: Franek.\nZależy od: PR-01.\nSprawy do ustalenia: –.",
+   "odpowiedzialni": [
+    "Bartek",
+    "Michał",
+    "Tomek"
+   ],
+   "przypisany": null,
+   "wsparcie": [
+    "Franek"
+   ],
+   "start": "2027-09-01",
+   "termin": "2027-10-31",
+   "etykiety": [
+    "przedluzenie",
+    "liderzy"
+   ],
+   "zalezy_od": [
+    "PR-01"
+   ],
+   "blokuje": [],
+   "sprawy": [],
+   "wariant": "Tylko z przedłużeniem",
+   "status": "Do zrobienia"
+  }
+ ],
+ "podzadania": [
+  {
+   "id": "P8-01/a",
+   "rodzic": "P8-01",
+   "tytul": "a) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 1 – najpierw. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-1"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/b",
+   "rodzic": "P8-01",
+   "tytul": "b) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 1 – najpierw. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-1"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "R5-04/c",
+   "rodzic": "R5-04",
+   "tytul": "c) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: z R5-04 (03–05/2027). Realizuje: R5-04.",
+   "przypisany": "Franek",
+   "etykiety": [],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/d",
+   "rodzic": "P8-01",
+   "tytul": "d) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/e",
+   "rodzic": "P8-01",
+   "tytul": "e) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/f",
+   "rodzic": "P8-01",
+   "tytul": "f) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/g",
+   "rodzic": "P8-01",
+   "tytul": "g) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/h",
+   "rodzic": "P8-01",
+   "tytul": "h) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 1 – najpierw. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-1"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/i",
+   "rodzic": "P8-01",
+   "tytul": "i) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/j",
+   "rodzic": "P8-01",
+   "tytul": "j) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/k",
+   "rodzic": "P8-01",
+   "tytul": "k) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/l",
+   "rodzic": "P8-01",
+   "tytul": "l) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/m",
+   "rodzic": "P8-01",
+   "tytul": "m) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/n",
+   "rodzic": "P8-01",
+   "tytul": "n) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 1 – najpierw. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-1"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/o",
+   "rodzic": "P8-01",
+   "tytul": "o) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/p",
+   "rodzic": "P8-01",
+   "tytul": "p) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/q",
+   "rodzic": "P8-01",
+   "tytul": "q) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/r",
+   "rodzic": "P8-01",
+   "tytul": "r) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/s",
+   "rodzic": "P8-01",
+   "tytul": "s) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 1 – najpierw. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-1"
+   ],
+   "status": "Do zrobienia"
+  },
+  {
+   "id": "P8-01/t",
+   "rodzic": "P8-01",
+   "tytul": "t) Przykładowa poprawka",
+   "opis": "Przykładowa poprawka (dane fikcyjne). Kolejność: 2 – potem. Realizuje: P8-01.",
+   "przypisany": "Franek",
+   "etykiety": [
+    "kolejnosc-2"
+   ],
+   "status": "Do zrobienia"
+  }
+ ],
+ "decyzje": [
+  {
+   "id": "Z1",
+   "rodzaj": "Z",
+   "tytul": "Z1 Wspólny arkusz Excel z planem zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z2",
+   "rodzaj": "Z",
+   "tytul": "Z2 Format dat w dokumentach",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z3",
+   "rodzaj": "Z",
+   "tytul": "Z3 Jedno repozytorium kodu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z4",
+   "rodzaj": "Z",
+   "tytul": "Z4 Przeglądy kodu przed scaleniem",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z5",
+   "rodzaj": "Z",
+   "tytul": "Z5 Kanał komunikacji zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z6",
+   "rodzaj": "Z",
+   "tytul": "Z6 Numeracja wersji",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R4-04, R5-01, R6-01, R6-02, R2-05, R7-04.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R4-04",
+    "R5-01",
+    "R6-01",
+    "R6-02",
+    "R2-05",
+    "R7-04"
+   ]
+  },
+  {
+   "id": "Z7",
+   "rodzaj": "Z",
+   "tytul": "Z7 Środowisko testowe",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R4-01, R4-02, R7-01.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R4-01",
+    "R4-02",
+    "R7-01"
+   ]
+  },
+  {
+   "id": "Z8",
+   "rodzaj": "Z",
+   "tytul": "Z8 Zgłaszanie błędów w Jirze",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R2-05, R3-04, R5-04, R6-04, R7-04.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone",
+    "zespol"
+   ],
+   "termin": "2026-12-08",
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R2-05",
+    "R3-04",
+    "R5-04",
+    "R6-04",
+    "R7-04"
+   ],
+   "ustalenie": [
+    "Przykładowe ustalenie 1 (dane fikcyjne).",
+    "Przykładowe ustalenie 2 (dane fikcyjne)."
+   ]
+  },
+  {
+   "id": "Z9",
+   "rodzaj": "Z",
+   "tytul": "Z9 Wspólny arkusz Excel z planem zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R4-06.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R4-06"
+   ]
+  },
+  {
+   "id": "Z10",
+   "rodzaj": "Z",
+   "tytul": "Z10 Format dat w dokumentach",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R7-02, R7-05.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-02",
+    "R7-05"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "Z11",
+   "rodzaj": "Z",
+   "tytul": "Z11 Jedno repozytorium kodu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R7-05.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-05"
+   ]
+  },
+  {
+   "id": "Z12",
+   "rodzaj": "Z",
+   "tytul": "Z12 Przeglądy kodu przed scaleniem",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-02"
+   ]
+  },
+  {
+   "id": "Z13",
+   "rodzaj": "Z",
+   "tytul": "Z13 Kanał komunikacji zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-01, R1-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-01",
+    "R1-02"
+   ]
+  },
+  {
+   "id": "Z14",
+   "rodzaj": "Z",
+   "tytul": "Z14 Numeracja wersji",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-03, R7-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-03",
+    "R7-02"
+   ]
+  },
+  {
+   "id": "Z15",
+   "rodzaj": "Z",
+   "tytul": "Z15 Środowisko testowe",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-03, R7-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-03",
+    "R7-02"
+   ]
+  },
+  {
+   "id": "Z16",
+   "rodzaj": "Z",
+   "tytul": "Z16 Zgłaszanie błędów w Jirze",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-01, R1-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-01",
+    "R1-03"
+   ]
+  },
+  {
+   "id": "Z17",
+   "rodzaj": "Z",
+   "tytul": "Z17 Wspólny arkusz Excel z planem zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R7-01, R7-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-01",
+    "R7-02"
+   ]
+  },
+  {
+   "id": "Z18",
+   "rodzaj": "Z",
+   "tytul": "Z18 Format dat w dokumentach",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R4-01, R4-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R4-01",
+    "R4-02"
+   ]
+  },
+  {
+   "id": "Z19",
+   "rodzaj": "Z",
+   "tytul": "Z19 Jedno repozytorium kodu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-04, R7-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-04",
+    "R7-03"
+   ]
+  },
+  {
+   "id": "Z20",
+   "rodzaj": "Z",
+   "tytul": "Z20 Przeglądy kodu przed scaleniem",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R3-05, R7-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R3-05",
+    "R7-03"
+   ]
+  },
+  {
+   "id": "Z21",
+   "rodzaj": "Z",
+   "tytul": "Z21 Kanał komunikacji zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R4-01, R4-06.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R4-01",
+    "R4-06"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "Z22",
+   "rodzaj": "Z",
+   "tytul": "Z22 Numeracja wersji",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R3-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R3-03"
+   ]
+  },
+  {
+   "id": "Z23",
+   "rodzaj": "Z",
+   "tytul": "Z23 Środowisko testowe",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R6-01, R6-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R6-01",
+    "R6-03"
+   ]
+  },
+  {
+   "id": "Z24",
+   "rodzaj": "Z",
+   "tytul": "Z24 Zgłaszanie błędów w Jirze",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: P8-01, P9-01, R5-04.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "P8-01",
+    "P9-01",
+    "R5-04"
+   ]
+  },
+  {
+   "id": "Z25",
+   "rodzaj": "Z",
+   "tytul": "Z25 Wspólny arkusz Excel z planem zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z26",
+   "rodzaj": "Z",
+   "tytul": "Z26 Format dat w dokumentach",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z27",
+   "rodzaj": "Z",
+   "tytul": "Z27 Jedno repozytorium kodu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R2-01, R2-02, R2-03, R2-04, R2-05, R2-06.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R2-01",
+    "R2-02",
+    "R2-03",
+    "R2-04",
+    "R2-05",
+    "R2-06"
+   ]
+  },
+  {
+   "id": "Z28",
+   "rodzaj": "Z",
+   "tytul": "Z28 Przeglądy kodu przed scaleniem",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R2-01, R2-03, R3-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R2-01",
+    "R2-03",
+    "R3-02"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "Z29",
+   "rodzaj": "Z",
+   "tytul": "Z29 Kanał komunikacji zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "Z30",
+   "rodzaj": "Z",
+   "tytul": "Z30 Numeracja wersji",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R3-01, R2-01, R2-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R3-01",
+    "R2-01",
+    "R2-03"
+   ]
+  },
+  {
+   "id": "Z31",
+   "rodzaj": "Z",
+   "tytul": "Z31 Środowisko testowe",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R7-01, R7-03, R4-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-01",
+    "R7-03",
+    "R4-02"
+   ]
+  },
+  {
+   "id": "Z32",
+   "rodzaj": "Z",
+   "tytul": "Z32 Zgłaszanie błędów w Jirze",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R7-02, R7-05.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone",
+    "zespol"
+   ],
+   "termin": "2026-12-08",
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-02",
+    "R7-05"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "Z33",
+   "rodzaj": "Z",
+   "tytul": "Z33 Wspólny arkusz Excel z planem zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R2-05, R3-03, R3-04, R5-04, R6-04, R7-04.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R2-05",
+    "R3-03",
+    "R3-04",
+    "R5-04",
+    "R6-04",
+    "R7-04"
+   ]
+  },
+  {
+   "id": "Z34",
+   "rodzaj": "Z",
+   "tytul": "Z34 Format dat w dokumentach",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-02, R1-06.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-02",
+    "R1-06"
+   ]
+  },
+  {
+   "id": "Z35",
+   "rodzaj": "Z",
+   "tytul": "Z35 Jedno repozytorium kodu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z36",
+   "rodzaj": "Z",
+   "tytul": "Z36 Przeglądy kodu przed scaleniem",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: P8-01, R4-06.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "P8-01",
+    "R4-06"
+   ]
+  },
+  {
+   "id": "Z37",
+   "rodzaj": "Z",
+   "tytul": "Z37 Kanał komunikacji zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R7-01, R7-03, R2-01, R3-01.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-01",
+    "R7-03",
+    "R2-01",
+    "R3-01"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "Z38",
+   "rodzaj": "Z",
+   "tytul": "Z38 Numeracja wersji",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-08, R1-03, R7-01.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-08",
+    "R1-03",
+    "R7-01"
+   ]
+  },
+  {
+   "id": "Z39",
+   "rodzaj": "Z",
+   "tytul": "Z39 Środowisko testowe",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: ORG-08, ORG-09, R7-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "ORG-08",
+    "ORG-09",
+    "R7-03"
+   ]
+  },
+  {
+   "id": "Z40",
+   "rodzaj": "Z",
+   "tytul": "Z40 Zgłaszanie błędów w Jirze",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: ORG-08, ORG-09.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "ORG-08",
+    "ORG-09"
+   ]
+  },
+  {
+   "id": "Z41",
+   "rodzaj": "Z",
+   "tytul": "Z41 Wspólny arkusz Excel z planem zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: ORG-08, ORG-09, R4-01, R7-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "ORG-08",
+    "ORG-09",
+    "R4-01",
+    "R7-03"
+   ]
+  },
+  {
+   "id": "Z42",
+   "rodzaj": "Z",
+   "tytul": "Z42 Format dat w dokumentach",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R7-01, R7-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-01",
+    "R7-02"
+   ]
+  },
+  {
+   "id": "Z43",
+   "rodzaj": "Z",
+   "tytul": "Z43 Jedno repozytorium kodu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": []
+  },
+  {
+   "id": "Z44",
+   "rodzaj": "Z",
+   "tytul": "Z44 Przeglądy kodu przed scaleniem",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R4-01.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R4-01"
+   ]
+  },
+  {
+   "id": "Z45",
+   "rodzaj": "Z",
+   "tytul": "Z45 Kanał komunikacji zespołu",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R7-03, R4-01, R3-05.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-03",
+    "R4-01",
+    "R3-05"
+   ]
+  },
+  {
+   "id": "Z46",
+   "rodzaj": "Z",
+   "tytul": "Z46 Numeracja wersji",
+   "opis": "Przykładowe ustalenie (dane fikcyjne).\n\nDotyczy: R1-04, R7-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R1-04",
+    "R7-03"
+   ]
+  },
+  {
+   "id": "U3",
+   "rodzaj": "U",
+   "tytul": "U3 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R3-03, R3-05, R2-02, R2-03, R7-03.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "osoby": [
+    "Bartek",
+    "Tomek"
+   ],
+   "dotyczy": [
+    "R3-03",
+    "R3-05",
+    "R2-02",
+    "R2-03",
+    "R7-03"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U5",
+   "rodzaj": "U",
+   "tytul": "U5 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-04, R4-05, R4-07, PR-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "osoby": [
+    "Michał",
+    "Bartek",
+    "Michał",
+    "Tomek",
+    "Franek"
+   ],
+   "dotyczy": [
+    "R4-04",
+    "R4-05",
+    "R4-07",
+    "PR-02"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U6",
+   "rodzaj": "U",
+   "tytul": "U6 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-01, R7-02.",
+   "status": "W toku",
+   "etykiety": [
+    "do-ustalenia"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-01",
+    "R7-02"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U8",
+   "rodzaj": "U",
+   "tytul": "U8 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R1-03, R1-04, R7-03.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "do-ustalenia",
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R1-03",
+    "R1-04",
+    "R7-03"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U9",
+   "rodzaj": "U",
+   "tytul": "U9 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-01, R7-02, R1-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone",
+    "zespol"
+   ],
+   "termin": "2026-12-08",
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [
+    "Bartek",
+    "Michał",
+    "Tomek",
+    "Franek"
+   ],
+   "dotyczy": [
+    "R7-01",
+    "R7-02",
+    "R1-02"
+   ],
+   "ustalenie": [
+    "Przykładowe ustalenie 1 (dane fikcyjne).",
+    "Przykładowe ustalenie 2 (dane fikcyjne)."
+   ]
+  },
+  {
+   "id": "U10",
+   "rodzaj": "U",
+   "tytul": "U10 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R1-05, R1-06.",
+   "status": "Zablokowane",
+   "etykiety": [
+    "do-ustalenia",
+    "zespol"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [
+    "Bartek",
+    "Michał",
+    "Tomek",
+    "Franek"
+   ],
+   "dotyczy": [
+    "R1-05",
+    "R1-06"
+   ],
+   "ustalenie": [
+    "Przykładowe ustalenie 1 (dane fikcyjne).",
+    "Przykładowe ustalenie 2 (dane fikcyjne)."
+   ]
+  },
+  {
+   "id": "U11",
+   "rodzaj": "U",
+   "tytul": "U11 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R5-04, R6-04.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": "2026-12-01",
+   "przypisany": "Franek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "osoby": [
+    "Franek",
+    "Tomek"
+   ],
+   "dotyczy": [
+    "R5-04",
+    "R6-04"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U13",
+   "rodzaj": "U",
+   "tytul": "U13 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: cały plan.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "do-ustalenia",
+    "zespol"
+   ],
+   "termin": null,
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [
+    "Bartek",
+    "Michał",
+    "Tomek",
+    "Franek"
+   ],
+   "dotyczy": [],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U15",
+   "rodzaj": "U",
+   "tytul": "U15 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-02"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U16",
+   "rodzaj": "U",
+   "tytul": "U16 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R3-02, R3-03, R3-04.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "osoby": [
+    "Bartek",
+    "Tomek"
+   ],
+   "dotyczy": [
+    "R3-02",
+    "R3-03",
+    "R3-04"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U17",
+   "rodzaj": "U",
+   "tytul": "U17 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: ORG-02.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek",
+    "Bartek",
+    "Michał",
+    "Tomek",
+    "Franek"
+   ],
+   "dotyczy": [
+    "ORG-02"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "U18",
+   "rodzaj": "U",
+   "tytul": "U18 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R3-01.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "osoby": [
+    "Bartek",
+    "Tomek"
+   ],
+   "dotyczy": [
+    "R3-01"
+   ],
+   "ustalenie": [
+    "Przykładowe ustalenie 1 (dane fikcyjne).",
+    "Przykładowe ustalenie 2 (dane fikcyjne)."
+   ]
+  },
+  {
+   "id": "U19",
+   "rodzaj": "U",
+   "tytul": "U19 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R2-05, R3-04, R5-04, R6-04, R7-04.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "do-ustalenia"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Tomek",
+   "wsparcie": [],
+   "osoby": [
+    "Tomek"
+   ],
+   "dotyczy": [
+    "R2-05",
+    "R3-04",
+    "R5-04",
+    "R6-04",
+    "R7-04"
+   ]
+  },
+  {
+   "id": "A1",
+   "rodzaj": "A",
+   "tytul": "A1 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R1-04.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Michał"
+   ],
+   "osoby": [
+    "Bartek",
+    "Michał"
+   ],
+   "dotyczy": [
+    "R1-04"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "A2",
+   "rodzaj": "A",
+   "tytul": "A2 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-02.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-02"
+   ]
+  },
+  {
+   "id": "A3",
+   "rodzaj": "A",
+   "tytul": "A3 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-03, R4-04.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "osoby": [
+    "Michał"
+   ],
+   "dotyczy": [
+    "R4-03",
+    "R4-04"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "A4",
+   "rodzaj": "A",
+   "tytul": "A4 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-02.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R4-02"
+   ]
+  },
+  {
+   "id": "A5",
+   "rodzaj": "A",
+   "tytul": "A5 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-05.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-04-30",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-05"
+   ]
+  },
+  {
+   "id": "A6",
+   "rodzaj": "A",
+   "tytul": "A6 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R3-08, R3-05.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R3-08",
+    "R3-05"
+   ]
+  },
+  {
+   "id": "A7",
+   "rodzaj": "A",
+   "tytul": "A7 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-03.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-03"
+   ],
+   "ustalenie": [
+    "Przykładowe ustalenie 1 (dane fikcyjne).",
+    "Przykładowe ustalenie 2 (dane fikcyjne)."
+   ]
+  },
+  {
+   "id": "A8",
+   "rodzaj": "A",
+   "tytul": "A8 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-01, R1-04.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R4-01",
+    "R1-04"
+   ],
+   "ustalenie": [
+    "Przykładowe ustalenie 1 (dane fikcyjne).",
+    "Przykładowe ustalenie 2 (dane fikcyjne)."
+   ]
+  },
+  {
+   "id": "A9",
+   "rodzaj": "A",
+   "tytul": "A9 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-01.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-01"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "A10",
+   "rodzaj": "A",
+   "tytul": "A10 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-01.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R4-01"
+   ]
+  },
+  {
+   "id": "A11",
+   "rodzaj": "A",
+   "tytul": "A11 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-01.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R4-01"
+   ]
+  },
+  {
+   "id": "A12",
+   "rodzaj": "A",
+   "tytul": "A12 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-03, ORG-09.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-03",
+    "ORG-09"
+   ]
+  },
+  {
+   "id": "A13",
+   "rodzaj": "A",
+   "tytul": "A13 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-03, ORG-08.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-03",
+    "ORG-08"
+   ]
+  },
+  {
+   "id": "A14",
+   "rodzaj": "A",
+   "tytul": "A14 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-01.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "partner"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R4-01"
+   ]
+  },
+  {
+   "id": "S1",
+   "rodzaj": "S",
+   "tytul": "S1 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-05.",
+   "status": "Gotowe",
+   "etykiety": [
+    "ustalone"
+   ],
+   "termin": "2027-04-30",
+   "przypisany": null,
+   "wsparcie": [],
+   "osoby": [],
+   "dotyczy": [
+    "R7-05"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "S2",
+   "rodzaj": "S",
+   "tytul": "S2 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R1-02, R1-06, R7-02.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "do-sprawdzenia"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Michał"
+   ],
+   "osoby": [
+    "Bartek",
+    "Michał"
+   ],
+   "dotyczy": [
+    "R1-02",
+    "R1-06",
+    "R7-02"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "S3",
+   "rodzaj": "S",
+   "tytul": "S3 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R1-02, R7-05.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "do-sprawdzenia"
+   ],
+   "termin": "2027-01-31",
+   "przypisany": "Bartek",
+   "wsparcie": [
+    "Tomek"
+   ],
+   "osoby": [
+    "Bartek",
+    "Tomek"
+   ],
+   "dotyczy": [
+    "R1-02",
+    "R7-05"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "S4",
+   "rodzaj": "S",
+   "tytul": "S4 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R4-04, R4-05.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "do-sprawdzenia"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "osoby": [
+    "Michał"
+   ],
+   "dotyczy": [
+    "R4-04",
+    "R4-05"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "S5",
+   "rodzaj": "S",
+   "tytul": "S5 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R7-01, R7-02.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "do-sprawdzenia"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Bartek",
+   "wsparcie": [],
+   "osoby": [
+    "Bartek"
+   ],
+   "dotyczy": [
+    "R7-01",
+    "R7-02"
+   ],
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  },
+  {
+   "id": "S6",
+   "rodzaj": "S",
+   "tytul": "S6 Przykładowa sprawa do ustalenia",
+   "opis": "Przykładowa sprawa do ustalenia (dane fikcyjne).\n\nDotyczy: R1-01.",
+   "status": "Do zrobienia",
+   "etykiety": [
+    "do-sprawdzenia"
+   ],
+   "termin": "2026-12-31",
+   "przypisany": "Michał",
+   "wsparcie": [],
+   "osoby": [
+    "Michał"
+   ],
+   "dotyczy": [
+    "R1-01"
+   ]
+  }
+ ],
+ "pomysly": [
+  {
+   "tytul": "Przykładowy pomysł 1",
+   "opis": "Skąd: przykładowa rozmowa zespołu.\nCo dalej: na razie nie robimy.",
+   "status": "Pomysły"
+  },
+  {
+   "tytul": "Przykładowy pomysł 2",
+   "opis": "Skąd: przykładowa rozmowa zespołu.\nCo dalej: na razie nie robimy.",
+   "status": "Pomysły"
+  },
+  {
+   "tytul": "Przykładowy pomysł 3",
+   "opis": "Skąd: przykładowa rozmowa zespołu.\nCo dalej: na razie nie robimy.",
+   "status": "Pomysły"
+  },
+  {
+   "tytul": "Przykładowy pomysł 4",
+   "opis": "Skąd: przykładowa rozmowa zespołu.\nCo dalej: na razie nie robimy.",
+   "status": "Pomysły"
+  },
+  {
+   "tytul": "Przykładowy pomysł 5",
+   "opis": "Skąd: przykładowa rozmowa zespołu.\nCo dalej: na razie nie robimy.",
+   "status": "Pomysły"
+  },
+  {
+   "tytul": "Przykładowy pomysł 6",
+   "opis": "Skąd: przykładowa rozmowa zespołu.\nCo dalej: na razie nie robimy.",
+   "status": "Pomysły",
+   "ustalenie": "Przykładowe ustalenie ze spotkania zespołu (dane fikcyjne)."
+  }
+ ],
+ "powiazania": {
+  "blokuje": [
+   [
+    "R1-01",
+    "R1-02"
+   ],
+   [
+    "R1-01",
+    "R1-03"
+   ],
+   [
+    "R1-02",
+    "R1-03"
+   ],
+   [
+    "R7-01",
+    "R1-03"
+   ],
+   [
+    "R1-01",
+    "R1-04"
+   ],
+   [
+    "R1-02",
+    "R1-05"
+   ],
+   [
+    "R7-01",
+    "R1-05"
+   ],
+   [
+    "R1-02",
+    "R1-06"
+   ],
+   [
+    "R1-03",
+    "R1-06"
+   ],
+   [
+    "R1-05",
+    "R1-06"
+   ],
+   [
+    "R1-04",
+    "R1-07"
+   ],
+   [
+    "R1-06",
+    "R1-07"
+   ],
+   [
+    "R2-01",
+    "R2-02"
+   ],
+   [
+    "R2-01",
+    "R2-03"
+   ],
+   [
+    "R2-02",
+    "R2-03"
+   ],
+   [
+    "R2-01",
+    "R2-04"
+   ],
+   [
+    "R2-02",
+    "R2-04"
+   ],
+   [
+    "R2-01",
+    "R2-05"
+   ],
+   [
+    "R2-02",
+    "R2-05"
+   ],
+   [
+    "R2-03",
+    "R2-06"
+   ],
+   [
+    "R2-04",
+    "R2-06"
+   ],
+   [
+    "R2-05",
+    "R2-06"
+   ],
+   [
+    "R3-01",
+    "R3-02"
+   ],
+   [
+    "R2-01",
+    "R3-02"
+   ],
+   [
+    "R3-02",
+    "R3-04"
+   ],
+   [
+    "R3-03",
+    "R3-04"
+   ],
+   [
+    "R4-05",
+    "R3-06"
+   ],
+   [
+    "R5-01",
+    "R3-06"
+   ],
+   [
+    "R5-02",
+    "R3-06"
+   ],
+   [
+    "R6-02",
+    "R3-06"
+   ],
+   [
+    "R3-04",
+    "R3-07"
+   ],
+   [
+    "R3-05",
+    "R3-07"
+   ],
+   [
+    "R3-06",
+    "R3-07"
+   ],
+   [
+    "R4-01",
+    "R4-02"
+   ],
+   [
+    "R4-01",
+    "R4-03"
+   ],
+   [
+    "R4-03",
+    "R4-04"
+   ],
+   [
+    "R4-04",
+    "R4-05"
+   ],
+   [
+    "R2-01",
+    "R4-05"
+   ],
+   [
+    "R4-03",
+    "R4-06"
+   ],
+   [
+    "R4-05",
+    "R4-06"
+   ],
+   [
+    "R4-02",
+    "R4-07"
+   ],
+   [
+    "R4-05",
+    "R4-07"
+   ],
+   [
+    "R4-06",
+    "R4-07"
+   ],
+   [
+    "R5-01",
+    "R5-03"
+   ],
+   [
+    "R5-02",
+    "R5-03"
+   ],
+   [
+    "R3-05",
+    "R5-03"
+   ],
+   [
+    "R7-03",
+    "R5-03"
+   ],
+   [
+    "R5-01",
+    "R5-04"
+   ],
+   [
+    "R5-02",
+    "R5-04"
+   ],
+   [
+    "R5-03",
+    "R5-05"
+   ],
+   [
+    "R5-04",
+    "R5-05"
+   ],
+   [
+    "R6-01",
+    "R6-02"
+   ],
+   [
+    "R6-02",
+    "R6-03"
+   ],
+   [
+    "R6-02",
+    "R6-04"
+   ],
+   [
+    "R6-03",
+    "R6-05"
+   ],
+   [
+    "R6-04",
+    "R6-05"
+   ],
+   [
+    "R1-01",
+    "R7-01"
+   ],
+   [
+    "R7-01",
+    "R7-02"
+   ],
+   [
+    "R1-03",
+    "R7-02"
+   ],
+   [
+    "R7-01",
+    "R7-03"
+   ],
+   [
+    "R4-02",
+    "R7-03"
+   ],
+   [
+    "R3-05",
+    "R7-03"
+   ],
+   [
+    "R1-02",
+    "R7-05"
+   ],
+   [
+    "R7-02",
+    "R7-05"
+   ],
+   [
+    "R7-02",
+    "R7-06"
+   ],
+   [
+    "R7-04",
+    "R7-06"
+   ],
+   [
+    "R7-05",
+    "R7-06"
+   ],
+   [
+    "R7-02",
+    "R7-07"
+   ],
+   [
+    "R7-03",
+    "R7-07"
+   ],
+   [
+    "P8-01",
+    "P8-02"
+   ],
+   [
+    "ORG-01",
+    "ORG-02"
+   ],
+   [
+    "ORG-02",
+    "ORG-03"
+   ],
+   [
+    "R1-07",
+    "PR-01"
+   ],
+   [
+    "R2-06",
+    "PR-01"
+   ],
+   [
+    "R3-07",
+    "PR-01"
+   ],
+   [
+    "R4-07",
+    "PR-01"
+   ],
+   [
+    "R5-05",
+    "PR-01"
+   ],
+   [
+    "R6-05",
+    "PR-01"
+   ],
+   [
+    "R7-07",
+    "PR-01"
+   ],
+   [
+    "R4-04",
+    "PR-02"
+   ],
+   [
+    "R4-07",
+    "PR-02"
+   ],
+   [
+    "PR-01",
+    "PR-03"
+   ],
+   [
+    "PR-01",
+    "PR-04"
+   ],
+   [
+    "R7-01",
+    "R1-08"
+   ],
+   [
+    "R1-08",
+    "R1-07"
+   ],
+   [
+    "R3-05",
+    "R3-08"
+   ],
+   [
+    "R3-08",
+    "R3-07"
+   ]
+  ],
+  "powiazane": [
+   [
+    "A1",
+    "R1-04"
+   ],
+   [
+    "A2",
+    "R7-02"
+   ],
+   [
+    "A3",
+    "R4-03"
+   ],
+   [
+    "A3",
+    "R4-04"
+   ],
+   [
+    "A4",
+    "R4-02"
+   ],
+   [
+    "A5",
+    "R7-05"
+   ],
+   [
+    "S1",
+    "R7-05"
+   ],
+   [
+    "S2",
+    "R1-02"
+   ],
+   [
+    "S2",
+    "R1-06"
+   ],
+   [
+    "S2",
+    "R7-02"
+   ],
+   [
+    "S3",
+    "R1-02"
+   ],
+   [
+    "S3",
+    "R7-05"
+   ],
+   [
+    "S4",
+    "R4-04"
+   ],
+   [
+    "S4",
+    "R4-05"
+   ],
+   [
+    "S5",
+    "R7-01"
+   ],
+   [
+    "S5",
+    "R7-02"
+   ],
+   [
+    "U10",
+    "R1-05"
+   ],
+   [
+    "U10",
+    "R1-06"
+   ],
+   [
+    "U11",
+    "R5-04"
+   ],
+   [
+    "U11",
+    "R6-04"
+   ],
+   [
+    "U15",
+    "R7-02"
+   ],
+   [
+    "U16",
+    "R3-02"
+   ],
+   [
+    "U16",
+    "R3-03"
+   ],
+   [
+    "U16",
+    "R3-04"
+   ],
+   [
+    "U17",
+    "ORG-02"
+   ],
+   [
+    "U18",
+    "R3-01"
+   ],
+   [
+    "U3",
+    "R2-02"
+   ],
+   [
+    "U3",
+    "R2-03"
+   ],
+   [
+    "U3",
+    "R3-03"
+   ],
+   [
+    "U3",
+    "R3-05"
+   ],
+   [
+    "U3",
+    "R7-03"
+   ],
+   [
+    "U5",
+    "PR-02"
+   ],
+   [
+    "U5",
+    "R4-04"
+   ],
+   [
+    "U5",
+    "R4-05"
+   ],
+   [
+    "U5",
+    "R4-07"
+   ],
+   [
+    "U6",
+    "R7-01"
+   ],
+   [
+    "U6",
+    "R7-02"
+   ],
+   [
+    "U8",
+    "R1-03"
+   ],
+   [
+    "U8",
+    "R1-04"
+   ],
+   [
+    "U8",
+    "R7-03"
+   ],
+   [
+    "U9",
+    "R1-02"
+   ],
+   [
+    "U9",
+    "R7-01"
+   ],
+   [
+    "U9",
+    "R7-02"
+   ],
+   [
+    "Z10",
+    "R7-02"
+   ],
+   [
+    "Z10",
+    "R7-05"
+   ],
+   [
+    "Z11",
+    "R7-05"
+   ],
+   [
+    "Z12",
+    "R1-02"
+   ],
+   [
+    "Z13",
+    "R1-01"
+   ],
+   [
+    "Z13",
+    "R1-02"
+   ],
+   [
+    "Z14",
+    "R1-03"
+   ],
+   [
+    "Z14",
+    "R7-02"
+   ],
+   [
+    "Z15",
+    "R1-03"
+   ],
+   [
+    "Z15",
+    "R7-02"
+   ],
+   [
+    "Z16",
+    "R1-01"
+   ],
+   [
+    "Z16",
+    "R1-03"
+   ],
+   [
+    "Z17",
+    "R7-01"
+   ],
+   [
+    "Z17",
+    "R7-02"
+   ],
+   [
+    "Z18",
+    "R4-01"
+   ],
+   [
+    "Z18",
+    "R4-02"
+   ],
+   [
+    "Z19",
+    "R1-04"
+   ],
+   [
+    "Z19",
+    "R7-03"
+   ],
+   [
+    "Z20",
+    "R3-05"
+   ],
+   [
+    "Z20",
+    "R7-03"
+   ],
+   [
+    "Z21",
+    "R4-01"
+   ],
+   [
+    "Z21",
+    "R4-06"
+   ],
+   [
+    "Z22",
+    "R3-03"
+   ],
+   [
+    "Z23",
+    "R6-01"
+   ],
+   [
+    "Z23",
+    "R6-03"
+   ],
+   [
+    "Z24",
+    "P8-01"
+   ],
+   [
+    "Z24",
+    "P9-01"
+   ],
+   [
+    "Z24",
+    "R5-04"
+   ],
+   [
+    "Z27",
+    "R2-01"
+   ],
+   [
+    "Z27",
+    "R2-02"
+   ],
+   [
+    "Z27",
+    "R2-03"
+   ],
+   [
+    "Z27",
+    "R2-04"
+   ],
+   [
+    "Z27",
+    "R2-05"
+   ],
+   [
+    "Z27",
+    "R2-06"
+   ],
+   [
+    "Z28",
+    "R2-01"
+   ],
+   [
+    "Z28",
+    "R2-03"
+   ],
+   [
+    "Z28",
+    "R3-02"
+   ],
+   [
+    "Z30",
+    "R2-01"
+   ],
+   [
+    "Z30",
+    "R2-03"
+   ],
+   [
+    "Z30",
+    "R3-01"
+   ],
+   [
+    "Z31",
+    "R4-02"
+   ],
+   [
+    "Z31",
+    "R7-01"
+   ],
+   [
+    "Z31",
+    "R7-03"
+   ],
+   [
+    "Z32",
+    "R7-02"
+   ],
+   [
+    "Z32",
+    "R7-05"
+   ],
+   [
+    "Z33",
+    "R2-05"
+   ],
+   [
+    "Z33",
+    "R3-03"
+   ],
+   [
+    "Z33",
+    "R3-04"
+   ],
+   [
+    "Z33",
+    "R5-04"
+   ],
+   [
+    "Z33",
+    "R6-04"
+   ],
+   [
+    "Z33",
+    "R7-04"
+   ],
+   [
+    "Z34",
+    "R1-02"
+   ],
+   [
+    "Z34",
+    "R1-06"
+   ],
+   [
+    "Z6",
+    "R2-05"
+   ],
+   [
+    "Z6",
+    "R4-04"
+   ],
+   [
+    "Z6",
+    "R5-01"
+   ],
+   [
+    "Z6",
+    "R6-01"
+   ],
+   [
+    "Z6",
+    "R6-02"
+   ],
+   [
+    "Z6",
+    "R7-04"
+   ],
+   [
+    "Z7",
+    "R4-01"
+   ],
+   [
+    "Z7",
+    "R4-02"
+   ],
+   [
+    "Z7",
+    "R7-01"
+   ],
+   [
+    "Z8",
+    "R2-05"
+   ],
+   [
+    "Z8",
+    "R3-04"
+   ],
+   [
+    "Z8",
+    "R5-04"
+   ],
+   [
+    "Z8",
+    "R6-04"
+   ],
+   [
+    "Z8",
+    "R7-04"
+   ],
+   [
+    "Z9",
+    "R4-06"
+   ],
+   [
+    "Z36",
+    "P8-01"
+   ],
+   [
+    "Z36",
+    "R4-06"
+   ],
+   [
+    "Z37",
+    "R7-01"
+   ],
+   [
+    "Z37",
+    "R7-03"
+   ],
+   [
+    "Z37",
+    "R2-01"
+   ],
+   [
+    "Z37",
+    "R3-01"
+   ],
+   [
+    "Z38",
+    "R1-08"
+   ],
+   [
+    "Z38",
+    "R1-03"
+   ],
+   [
+    "Z38",
+    "R7-01"
+   ],
+   [
+    "A6",
+    "R3-08"
+   ],
+   [
+    "A6",
+    "R3-05"
+   ],
+   [
+    "A7",
+    "R7-03"
+   ],
+   [
+    "A8",
+    "R4-01"
+   ],
+   [
+    "A8",
+    "R1-04"
+   ],
+   [
+    "A9",
+    "R7-01"
+   ],
+   [
+    "S6",
+    "R1-01"
+   ],
+   [
+    "U3",
+    "R3-08"
+   ],
+   [
+    "U8",
+    "R1-08"
+   ],
+   [
+    "A1",
+    "R1-08"
+   ],
+   [
+    "A3",
+    "ORG-07"
+   ],
+   [
+    "U19",
+    "ORG-07"
+   ],
+   [
+    "U19",
+    "R2-05"
+   ],
+   [
+    "U19",
+    "R3-04"
+   ],
+   [
+    "U19",
+    "R5-04"
+   ],
+   [
+    "U19",
+    "R6-04"
+   ],
+   [
+    "U19",
+    "R7-04"
+   ],
+   [
+    "Z39",
+    "ORG-08"
+   ],
+   [
+    "Z39",
+    "ORG-09"
+   ],
+   [
+    "Z39",
+    "R7-03"
+   ],
+   [
+    "Z40",
+    "ORG-08"
+   ],
+   [
+    "Z40",
+    "ORG-09"
+   ],
+   [
+    "Z41",
+    "ORG-08"
+   ],
+   [
+    "Z41",
+    "ORG-09"
+   ],
+   [
+    "Z41",
+    "R4-01"
+   ],
+   [
+    "Z41",
+    "R7-03"
+   ],
+   [
+    "Z42",
+    "R7-01"
+   ],
+   [
+    "Z42",
+    "R7-02"
+   ],
+   [
+    "Z44",
+    "R4-01"
+   ],
+   [
+    "Z45",
+    "R7-03"
+   ],
+   [
+    "Z45",
+    "R4-01"
+   ],
+   [
+    "Z45",
+    "R3-05"
+   ],
+   [
+    "Z46",
+    "R1-04"
+   ],
+   [
+    "Z46",
+    "R7-03"
+   ],
+   [
+    "A10",
+    "R4-01"
+   ],
+   [
+    "A11",
+    "R4-01"
+   ],
+   [
+    "A12",
+    "R7-03"
+   ],
+   [
+    "A12",
+    "ORG-09"
+   ],
+   [
+    "A13",
+    "R7-03"
+   ],
+   [
+    "A13",
+    "ORG-08"
+   ],
+   [
+    "A14",
+    "R4-01"
+   ]
+  ]
+ }
+}
