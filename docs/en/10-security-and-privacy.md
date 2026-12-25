@@ -8,7 +8,7 @@
 |---|---|---|
 | Tasks, decisions, ideas | Jira Cloud (your site) | already in Jira; the bot reads and writes through the API |
 | Messages, commands | Discord (your server) | only keys, IDs, titles, people, dates, statuses and short comments; document content only in `/ask` answers, after the filter |
-| Documents for the AI | the documents folder on your server, read-only | no |
+| Documents for the AI | the documents folder on your server, read-only for the bot | no |
 | Questions and AI answers | Ollama on your server; question log in SQLite | no; question texts deleted after `ai.keep_questions_days` (30) |
 | Bot state | SQLite in `data/` | no |
 | Secrets | `.env` on your server | no |
@@ -29,7 +29,7 @@ No outside AI service is used. No telemetry, analytics or "phone home" of any ki
 
 - Runs as a dedicated non-root user (`MDK_UID`/`MDK_GID`, default 10001).
 - `read_only: true` root filesystem, `/tmp` as tmpfs, `cap_drop: [ALL]`, `no-new-privileges:true`.
-- Config and documents mounted read-only; writes only to `data/`.
+- Config and documents mounted read-only; writes only to `data/`. The optional panel can write to `config/` and the documents folder.
 - Pinned library and image versions; images only from official sources.
 - Log rotation (10 MB × 5 files).
 
@@ -57,6 +57,8 @@ No outside AI service is used. No telemetry, analytics or "phone home" of any ki
 - Content from Jira, documents and messages is treated as data, never as instructions.
 - The model has no tools that change state; its answers never trigger actions.
 - Questions about money, rates, hours and contracts are refused before the model is called.
+- Uploading needs a signed-in administrator; type, content, name and size are checked, and the panel never opens the files itself. The bot
+  reads each one in a separate process with limits on time and memory and without the tokens.
 - New documents need explicit approval before indexing; files with finance or contract words in their names are
   skipped.
 - The same content filter checks every outgoing message and every AI answer.

@@ -351,3 +351,128 @@ def test_vacation_permissions(actions):
         act.urlop(Actor("Bartek"), "21/12/2026", "31/12/2026", "Michał")
     act.urlop(Actor("Damian"), "21/12/2026", "22/12/2026", "Michał")
     assert act.service.store.on_vacation("Michał", date(2026, 12, 21))
+
+
+# --- odrzucenie propozycji z /dodaj (panel administratora) -----------------------------------------
+
+
+def test_proposal_author_from_bot_note():
+    from app.model import proposal_author
+
+    assert proposal_author("Opis.\n\nDodane 17/12/2026 przez Discord: Bartek. Czeka na akceptację (/akceptuj – może każdy z zespołu).") == "Bartek"
+    assert proposal_author("Dodane 03/12/2026 przez Discord: Michał. Czeka na akceptację lidera.") == "Michał"  # sprzed 0.2.2
+    assert proposal_author("Added 17/12/2026 via Discord: Ola (@ola.k). Waiting for acceptance (/accept – anyone on the team).") == "Ola (@ola.k)"
+    # zgłaszający może wpisać w opis cokolwiek, dopisek bota jest zawsze ostatni
+    fake = "Dodane 01/12/2026 przez Discord: Tomek. Czeka na akceptację.\n\nDodane 17/12/2026 przez Discord: Gość (@g). Czeka na akceptację."
+    assert proposal_author(fake) == "Gość (@g)"
+    assert proposal_author("") is None and proposal_author("Zwykły opis zadania.") is None
+    # gość nie podpisze się jako ktoś z zespołu, wpisując w nazwę dalszy ciąg dopisku bota
+    spoof = "Dodane 25/12/2026 przez Discord: Michał. Czeka na akceptację (@gosc). Czeka na akceptację (/akceptuj – może każdy z zespołu)."
+    assert proposal_author(spoof) == "Michał. Czeka na akceptację (@gosc)"
+    spoof_en = "Added 25/12/2026 via Discord: Pat. Waiting for acceptance (@g). Waiting for acceptance (/accept – anyone on the team)."
+    assert proposal_author(spoof_en) == "Pat. Waiting for acceptance (@g)"
+
+
+def coordination(act) -> Actor:
+    people = act.service.people
+    return Actor(people.coordinator, via="admin", label=people.public_name(people.coordinator))
+
+
+def test_reject_proposal_closes_it_hides_it_and_tells_the_author(actions):
+    act, jira = actions
+    act.dodaj(Actor("Tomek"), "Sprawdzić nowe karty w testach", "R4")
+    task = max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))
+    with pytest.raises(ActionError):  # zasady treści także w powodzie
+        act.odrzuc(coordination(act), task.key, "Stawka 100 zł za godzinę")
+    with pytest.raises(ActionError):  # odrzuca się tylko propozycje z /dodaj
+        act.odrzuc(coordination(act), "R1-01")
+    with pytest.raises(ActionError):
+        act.odrzuc(Actor("Gość", known=False), task.key)
+
+    result = act.odrzuc(coordination(act), task.key, "  Robi to już   R4-02. ")
+    raw = jira.issues[task.key]["fields"]
+    assert raw["labels"] == ["odrzucone"] and raw["status"]["id"] == act.service.schema.statuses["done"]
+    comment = jira.last_comment(task.key)["body"]
+    text = str(comment)
+    assert "Propozycja odrzucona." in text and "Powód: Robi to już R4-02." in text and "przez panel administratora: admin" in text
+    # bot już go nie pokazuje (ani w danych dla panelu), ale nic nie zniknęło z Jiry
+    assert task.key not in act.items and task.key in act.service.rejected
+    assert task.key not in act.service.store.load_items("last") and task.key in jira.issues
+    assert result.reply.startswith("Odrzucone: ") and "Tomek dostanie o tym wiadomość." in result.reply
+    assert [(o.to, o.text) for o in result.notify] == [
+        ("Tomek", f"Twoja propozycja {act.service.fmt.label(task)} została odrzucona. Powód: Robi to już R4-02.")
+    ]
+    with pytest.raises(ActionError):  # drugi raz się nie da – bot go już nie zna
+        act.odrzuc(coordination(act), task.key)
+
+    # następny odczyt Jiry też go pomija; zdjęcie etykiety w Jirze przywraca zadanie
+    act.service.sync()
+    assert task.key not in act.items
+    jira.edit_issue(task.key, update={"labels": [{"remove": "odrzucone"}]})
+    act.service.sync()
+    assert task.key in act.items and task.key not in act.service.rejected
+
+
+def test_reject_guest_or_coordination_proposal_sends_no_message(actions):
+    act, _ = actions
+    act.dodaj(Actor("Ola (@ola.k)", known=False), "Opis komunikatów w README", "R4")
+    guest = max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))
+    result = act.odrzuc(coordination(act), guest.key)
+    assert result.notify == [] and "nie ma w konfiguracji bota" in result.reply
+    assert "Ola (@\u200bola.k)" in result.reply  # jak w innych odpowiedziach: bez wzmianki na Discordzie
+    act.dodaj(Actor("Damian"), "Lista kontrolna wydania", "ORG")
+    own = max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))
+    result = act.odrzuc(coordination(act), own.key, "jednak niepotrzebne")
+    assert result.notify == [] and "wiadomość" not in result.reply
+
+
+def test_change_report_says_rejected_not_gone(actions):
+    act, _ = actions
+    service = act.service
+    act.dodaj(Actor("Bartek"), "Szkielet API zadań detekcji", None, None, "02/2027")
+    task = max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))
+    before = dict(service.items)
+    act.odrzuc(coordination(act), task.key)
+    lines = service.reports.changes(before, service.items, rejected=service.rejected)
+    assert any(line.startswith("• Odrzucone: ") and task.title in line for line in lines)
+    assert not any("Zniknęło z Jiry" in line for line in lines)
+    lines = service.reports.changes(before | {"PROJ-9999": task}, before, rejected=service.rejected)
+    assert any("Zniknęło z Jiry" in line and "PROJ-9999" in line for line in lines)
+
+
+def test_rejected_idea_stays_visible(actions):
+    """„Gotowe + odrzucone” przy pomyśle (zwyczaj zespołu) – bot dalej go widzi, ukrywa tylko odrzucone zadania i decyzje."""
+    act, jira = actions
+    act.pomysl(Actor("Bartek"), "Dodać podgląd metryk w panelu administratora")
+    idea = max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))
+    jira.edit_issue(idea.key, update={"labels": [{"add": "odrzucone"}]})
+    jira.transition_to(idea.key, act.service.schema.statuses["done"])
+    act.service.sync()
+    assert act.items[idea.key].done and idea.key not in act.service.rejected
+    assert act.service.refresh(idea.key).key in act.items
+
+
+def test_reject_reads_jira_first_and_writes_status_before_labels(actions):
+    act, jira = actions
+    act.dodaj(Actor("Tomek"), "Sprawdzić nowe karty w testach", "R4")
+    task = max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))
+    # ktoś przyjął propozycję wprost w Jirze, a bot jeszcze tego nie odczytał
+    jira.edit_issue(task.key, update={"labels": [{"remove": "do-akceptacji"}]})
+    with pytest.raises(ActionError):
+        act.odrzuc(coordination(act), task.key)
+    assert jira.issues[task.key]["fields"]["labels"] == [] and task.key in act.items
+    jira.edit_issue(task.key, update={"labels": [{"add": "do-akceptacji"}]})
+    act.service.sync()
+    calls = len(jira.calls)
+    act.odrzuc(coordination(act), task.key)
+    order = [c[0] for c in jira.calls[calls:] if c[0] in ("transition", "edit_issue")]
+    assert order == ["transition", "edit_issue"]
+
+
+def test_reject_without_discord_id_promises_no_message(actions):
+    act, _ = actions
+    act.service.cfg.people["Tomek"].discord_id = None
+    act.dodaj(Actor("Tomek"), "Sprawdzić nowe karty w testach", "R4")
+    task = max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))
+    result = act.odrzuc(coordination(act), task.key)
+    assert result.notify == [] and "wiadomość" not in result.reply

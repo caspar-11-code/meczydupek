@@ -101,6 +101,7 @@ EN: dict[str, str] = {
     "• {ref}: status {old} → {new}": "• {ref}: status {old} → {new}",
     "• Prośba o przesunięcie: {item} (komentarz w Jirze)": "• Request for a new deadline: {item} (comment in Jira)",
     "• Zniknęło z Jiry: {ref} ({key})": "• Gone from Jira: {ref} ({key})",
+    "• Odrzucone: {item}": "• Rejected: {item}",
     # --- przegląd tygodnia, miesiąc, brief, podsumowanie -------------------------------
     "Do końca etapu {stage} ({date}): {days} dni.": "Days to the end of stage {stage} ({date}): {days}.",
     "Etap {stage} startuje {date} (za {days} dni).": "Stage {stage} starts on {date} (days to go: {days}).",
@@ -224,6 +225,14 @@ EN: dict[str, str] = {
     "Zaakceptowane: {name}, okno {start}–{end}": "Accepted: {name}, window {start}–{end}",
     "Nowe zadanie dla Ciebie: {item}, okno {start}–{end}.": "A new task for you: {item}, window {start}–{end}.",
     "Zaakceptowane: {item} – {name}, {start}–{end}.": "Accepted: {item} – {name}, {start}–{end}.",
+    "Odrzucać mogą osoby z zespołu wpisane w konfiguracji bota.": "Only team members listed in the bot configuration can reject.",
+    "Propozycja odrzucona.": "Proposal rejected.",
+    "Powód: {reason}": "Reason: {reason}",
+    "Odrzucone: {item}. Zadanie zamknięte z etykietą „odrzucone”: zostaje w Jirze, bot go nie pokazuje.":
+        "Rejected: {item}. The task is closed with the label “odrzucone”: it stays in Jira, the bot no longer shows it.",
+    "Twoja propozycja {item} została odrzucona.": "Your proposal {item} was rejected.",
+    "{name} dostanie o tym wiadomość.": "{name} will get a message about it.",
+    "{name} nie ma w konfiguracji bota, więc wiadomości nie będzie.": "{name} is not in the bot configuration, so no message is sent.",
     "Urlop mogą zgłaszać osoby z zespołu wpisane w konfiguracji bota.": "Time away can be set by team members listed in the bot's configuration.",
     "Nie znam tej osoby.": "I don't know that person.",
     "Urlop dla innej osoby może ustawić tylko koordynacja.": "Only the coordinator can set time away for someone else.",
@@ -376,6 +385,7 @@ EN: dict[str, str] = {
     "Nowych dokumentów do zatwierdzenia nie było.": "There were no new documents to approve.",
     "Indeks gotowy: {count} fragmentów.": "Index ready: {count} fragments.",
     "Nie udało się odczytać ({count}):": "Couldn't be read ({count}):",
+    "Bez tekstu do użycia: skan albo tematy, którymi bot się nie zajmuje ({count}):": "No usable text: a scan or topics the bot stays out of ({count}):",
     "Nowych dokumentów czekających na akceptację: {count}": "New documents waiting for approval: {count}",
     "{task}\n\nFragmenty:\n{context}": "{task}\n\nFragments:\n{context}",
     "\nŹródła: {refs}\n{suffix}": "\nSources: {refs}\n{suffix}",
@@ -435,6 +445,8 @@ EN: dict[str, str] = {
     "Nieznana akcja zadania: {action}": "Unknown task action: {action}",
     "Nieznana ikona: {name}": "Unknown icon: {name}",
     "Awatar na Discordzie zmieniony.": "The avatar on Discord has been changed.",
+    "Usunięte z bazy wiedzy: {names}. Fragmentów usuniętych z indeksu: {count}.":
+        "Removed from the knowledge base: {names}. Fragments removed from the index: {count}.",
     "Bot nie jest jeszcze połączony z Discordem – spróbuj za chwilę.": "The bot is not connected to Discord yet – try again in a moment.",
     "Discord nie przyjął nowego awatara – spróbuj później ({reason}).": "Discord did not accept the new avatar – try again later ({reason}).",
 }

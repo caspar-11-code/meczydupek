@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -10,7 +11,7 @@ from typing import Any
 
 import httpx
 
-from ..ai.documents import list_documents
+from ..ai.documents import APPROVED_KEY, INDEXED_KEY, REINDEX_ERROR_KEY, file_stamp, list_documents, relative_name
 from ..bridge import REQUEST_KINDS, STATUS_KEY
 from ..calendar_pl import WorkCalendar
 from ..config import ROOT, Config
@@ -18,12 +19,14 @@ from ..model import Item
 from ..plan import Plan
 from ..store import Store
 from .configfile import ConfigFile, Conflict, SaveError, diff
+from .docfiles import writable
 from .db import PanelDB
 from .settings import PanelSettings
 
 BOT_STALE = timedelta(minutes=3)  # bot zapisuje stan co 30 s
-APPROVED_KEY = "ai_documents_approved"  # jak w app.ai.assistant
 REINDEX_KEY = "ai_last_reindex"
+# Kolejność na ekranie Baza wiedzy: najpierw pliki, z którymi trzeba coś zrobić.
+DOC_STATES = ("new", "changed", "waiting", "unreadable", "empty", "indexed", "skipped")
 
 
 @dataclass
@@ -31,6 +34,18 @@ class Saved:
     changed: bool
     digest: str
     diff: str
+
+
+def document_state(stamp: dict, entry: dict | None) -> tuple[str, int | None]:
+    """Stan zatwierdzonego pliku względem ostatniej przebudowy indeksu i liczba jego fragmentów."""
+    if entry is None:
+        return "waiting", None
+    # Dysk Windows w kontenerze zaokrągla czas zapisu, więc drobna różnica to dalej ten sam plik.
+    if entry["size"] != stamp["size"] or abs(entry["mtime"] - stamp["mtime"]) > 2e9:
+        return "changed", None
+    if entry["fragments"] is None:
+        return "unreadable", None
+    return ("indexed" if entry["fragments"] else "empty"), entry["fragments"]
 
 
 class PanelState:
@@ -161,28 +176,57 @@ class PanelState:
 
     # --- baza wiedzy ----------------------------------------------------------------------
 
+    def docs_root(self, cfg: Config) -> Path:
+        return self.settings.docs_path or Path(cfg.ai.docs_path)
+
     def documents(self, cfg: Config) -> dict:
-        root = self.settings.docs_path or Path(cfg.ai.docs_path)
+        root = self.docs_root(cfg)
         included, skipped = list_documents(root, cfg.ai.exclude_name_patterns)
         approved = set(self.bot_store.get_json(APPROVED_KEY, []) or [])
-        name = lambda p: str(p.relative_to(root)).replace("\\", "/")  # noqa: E731
+        fragments = self.index_counts()
+        indexed = self.bot_store.get_json(INDEXED_KEY)
+        built = self.bot_store.get(REINDEX_KEY)
+        files = []
+        for path, why in [*((p, None) for p in included), *skipped]:
+            name = relative_name(path, root)
+            try:
+                stamp = file_stamp(path)
+            except OSError:  # usunięty między odczytem listy a tą chwilą
+                continue
+            if why:
+                state, count = "skipped", None
+            elif name not in approved:
+                state, count = "new", None
+            elif indexed is None:  # indeks zbudował bot sprzed 0.7.0: wiadomo tylko, które pliki w nim są
+                count = (fragments or {}).get(name)
+                newer = built is not None and stamp["mtime"] / 1e9 > datetime.fromisoformat(built).timestamp()
+                state = "waiting" if not count else "changed" if newer else "indexed"
+            else:
+                state, count = document_state(stamp, indexed.get(name))
+            files.append({
+                "name": name, "size": stamp["size"], "state": state, "fragments": count, "why": why,
+                "modified": datetime.fromtimestamp(stamp["mtime"] / 1e9, self.now().tzinfo),
+            })
+        files.sort(key=lambda f: (DOC_STATES.index(f["state"]), f["name"].casefold()))
         return {
             "root": str(root),
             "exists": root.is_dir(),
-            "indexed": [name(p) for p in included if name(p) in approved],
-            "new": [name(p) for p in included if name(p) not in approved],
-            "skipped": [(name(p), why) for p, why in skipped],
-            "fragments": self.index_size(),
-            "last_reindex": self.bot_store.get(REINDEX_KEY),
+            "writable": writable(root),
+            "files": files,
+            "new": [f["name"] for f in files if f["state"] == "new"],
+            "fragments": None if fragments is None else sum(fragments.values()),
+            "last_reindex": built,
+            "error": self.bot_store.get(REINDEX_ERROR_KEY),
         }
 
-    def index_size(self) -> int | None:
+    def index_counts(self) -> dict[str, int] | None:
+        """Liczba fragmentów z każdego źródła w indeksie bota (zadania z Jiry i pliki); None = indeksu nie ma."""
         path = self.settings.index_db
         if not path.exists():
             return None
         try:
-            with sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=5) as db:
-                return int(db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0])
+            with closing(sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=5)) as db:
+                return dict(db.execute("SELECT ref, COUNT(*) FROM chunks GROUP BY ref").fetchall())
         except sqlite3.Error:
             return None
 

@@ -13,7 +13,7 @@ from .config import parse_date_pl
 from .content_filter import REFUSAL, is_forbidden
 from .i18n import N_, tr
 from .messages import KIND_NAMES, STATUS_NAMES, escape, fmt_date, fmt_month, shorten
-from .model import Item, epic_code
+from .model import ACCEPT_LABEL, REJECTED_LABEL, Item, epic_code, proposal_author
 from .reports import code_name
 from .service import CHANNEL, Outgoing, Service
 
@@ -348,6 +348,46 @@ class Actions:
             tr("Zaakceptowane: {item} – {name}, {start}–{end}.").format(item=label, name=name, **window_text),
             self._notify(actor, [name], info),
         )
+
+    def odrzuc(self, actor: Actor, ref: str, reason: str | None = None) -> Result:
+        """Odrzucenie propozycji z /dodaj (z panelu administratora): etykieta „odrzucone”, status Gotowe i komentarz.
+
+        Niczego nie usuwa: zadanie zostaje w Jirze, a bot przestaje je pokazywać. Zgłaszający z config.people (z ID konta
+        Discorda) dostaje wiadomość, z powodem, jeśli go podano. Kolejność zapisów: najpierw status, potem etykiety – gdy
+        drugi krok się nie uda, zadanie jest Gotowe i widoczne, a nie ukryte i dalej otwarte."""
+        if not actor.known:
+            raise ActionError(tr("Odrzucać mogą osoby z zespołu wpisane w konfiguracji bota."))
+        reason = " ".join((reason or "").split())[:500]
+        _check_text(reason)
+        item = self.find(ref)
+        if ACCEPT_LABEL in item.labels and not item.done:
+            item = self.service.refresh(item.key)  # świeży stan z Jiry: ktoś mógł ją już przyjąć w Jirze
+        if ACCEPT_LABEL not in item.labels or item.done:
+            raise ActionError(tr("To zadanie nie czeka na akceptację. Zmiany planu robi się w Jirze."))
+        author = proposal_author(item.description)
+        label = self.service.fmt.label(item)
+        client, schema = self._jira()
+        client.transition_to(item.key, schema.statuses["done"])
+        client.edit_issue(item.key, update={"labels": [{"remove": ACCEPT_LABEL}, {"add": REJECTED_LABEL}]})
+        note = tr("Propozycja odrzucona.")
+        if reason:
+            note += "\n" + tr("Powód: {reason}").format(reason=reason)
+        self._comment(item.key, note, actor)
+        self.service.refresh(item.key)
+        reply = tr("Odrzucone: {item}. Zadanie zamknięte z etykietą „odrzucone”: zostaje w Jirze, bot go nie pokazuje.").format(
+            item=label
+        )
+        notify: list[Outgoing] = []
+        if author in self.service.cfg.people and self.service.cfg.people[author].discord_id:
+            info = tr("Twoja propozycja {item} została odrzucona.").format(item=label)
+            if reason:
+                info += " " + tr("Powód: {reason}").format(reason=escape(reason))
+            notify = self._notify(actor, [author], info)
+            if notify:
+                reply += " " + tr("{name} dostanie o tym wiadomość.").format(name=author)
+        elif author:
+            reply += " " + tr("{name} nie ma w konfiguracji bota, więc wiadomości nie będzie.").format(name=escape(author))
+        return Result(reply, notify)
 
     def urlop(self, actor: Actor, start: str, end: str, who: str | None = None) -> Result:
         if not actor.known:

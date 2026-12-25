@@ -48,7 +48,7 @@
   </nav>
   <main id="main" tabindex="-1">
     {% for level, text in banners %}<div class="banner {{ level }}" role="{{ 'alert' if level == 'error' else 'status' }}">{{ icon({'error': 'error', 'warn': 'alert', 'info': 'info', 'ok': 'check-circle'}[level]) }}<div>{{ text }}</div></div>{% endfor %}
-    {% if errors %}<div class="banner error" role="alert">{{ icon('error') }}<div><strong>{{ t('not_saved') }}</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
+    {% if errors %}<div class="banner error" role="alert">{{ icon('error') }}<div><strong>{{ errors_title or t('not_saved') }}</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
     {% block content %}{% endblock %}
     {% if notice %}<div class="toast {{ notice_level or 'ok' }}" role="status" data-toast>{{ icon('check-circle' if (notice_level or 'ok') == 'ok' else 'info', '', 20) }}<span>{{ notice }}</span>
       <button type="button" class="toast-x" data-toast-close aria-label="{{ t('close') }}">{{ icon('close', '', 16) }}</button></div>{% endif %}

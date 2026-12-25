@@ -1,5 +1,5 @@
 // Panel administratora: motyw, menu na telefonie, powiadomienia, potwierdzenia, niezapisane zmiany, walidacja pól,
-// logowanie (pokaż hasło, Caps Lock), odświeżanie po wykonaniu prośby przez bota, filtr podglądu.
+// logowanie (pokaż hasło, Caps Lock), wgrywanie plików, odświeżanie po wykonaniu prośby przez bota, filtr podglądu.
 // Bez bibliotek i bez skryptów w HTML (CSP: script-src 'self'). Teksty bierzemy z atrybutów data-* w HTML.
 (function () {
   "use strict";
@@ -96,18 +96,20 @@
     dialog.showModal();
     cancel.focus();
   }
-  document.querySelectorAll("form[data-confirm]").forEach(function (form) {
-    form.addEventListener("submit", function (event) {
-      if (form.getAttribute("data-confirmed") === "1") { form.removeAttribute("data-confirmed"); return; }
-      event.preventDefault();
-      var submitter = event.submitter || null;
-      confirmBox(form.getAttribute("data-confirm"), form.hasAttribute("data-danger"), function (yes) {
-        if (!yes) { return; }
-        form.setAttribute("data-confirmed", "1");
-        if (form.requestSubmit) { form.requestSubmit(submitter); } else { form.submit(); }
-      });
+  document.addEventListener("submit", function (event) { // na dokumencie: także formularze dołożone po wczytaniu strony
+    var form = event.target;
+    if (!form.hasAttribute("data-confirm")) { return; }
+    if (form.getAttribute("data-confirmed") === "1") { form.removeAttribute("data-confirmed"); return; }
+    event.preventDefault();
+    var submitter = event.submitter || null;
+    confirmBox(form.getAttribute("data-confirm"), form.hasAttribute("data-danger"), function (yes) {
+      if (!yes) { return; }
+      form.setAttribute("data-confirmed", "1");
+      var agreed = form.querySelector("input[name=confirmed]"); // serwer też sprawdza, czy było potwierdzenie
+      if (agreed) { agreed.value = "1"; }
+      if (form.requestSubmit) { form.requestSubmit(submitter); } else { form.submit(); }
     });
-  });
+  }, true);
 
   // --- niezapisane zmiany ------------------------------------------------------------------------
   var dirtyForms = [];
@@ -164,7 +166,8 @@
     if (el.closest("[data-no-validate]")) { return; }
     // błąd dopiero po wpisaniu czegoś albo po próbie wysłania – samo przejście przez puste pole nic nie pokazuje
     el.addEventListener("change", function () { el.setAttribute("data-touched", "1"); check(el); });
-    el.addEventListener("blur", function () { if (el.getAttribute("data-touched")) { check(el); } });
+    // pole plików wysyła tylko część wybranych; co jest nie tak, mówi lista pod nim, a błąd przy wyjściu z pola przesuwałby stronę
+    if (el.type !== "file") { el.addEventListener("blur", function () { if (el.getAttribute("data-touched")) { check(el); } }); }
     el.addEventListener("input", function () { if (el.getAttribute("data-touched")) { check(el); } });
     el.addEventListener("invalid", function () { el.setAttribute("data-touched", "1"); check(el); });
   });
@@ -193,7 +196,97 @@
     input.addEventListener("blur", function () { warning.hidden = true; });
   });
 
+  // --- baza wiedzy: wybrane pliki z oceną przed wysłaniem; to samo sprawdza potem serwer ---------------------
+  var upload = document.querySelector("form[data-upload]");
+  if (upload) {
+    var field = upload.querySelector("input[type=file]");
+    var picked = upload.querySelector("[data-picked]");
+    var again = upload.querySelector("input[name=replace]");
+    var send = upload.querySelector("button[type=submit]");
+    var busy = upload.querySelector("[data-busy]");
+    var chosen = [];
+    var say = function (key) { return upload.getAttribute("data-say-" + key); };
+    var limit = function (key) { return Number(upload.getAttribute("data-" + key)); };
+    var plainName = function (name) { return name.normalize("NFC").toLowerCase(); };
+    var fileSize = function (bytes) {
+      if (bytes < 1024) { return bytes + " B"; }
+      if (bytes < 1048576) { return Math.round(bytes / 1024) + " KB"; }
+      var text = (bytes / 1048576).toFixed(1) + " MB";
+      return root.lang === "pl" ? text.replace(".", ",") : text;
+    };
+    var judge = function (file) { // powód, dla którego plik nie zostanie wysłany, albo „replace”, albo nic
+      var type = (/\.[^.]*$/.exec(file.name.toLowerCase()) || [""])[0];
+      if (upload.getAttribute("data-types").split(" ").indexOf(type) < 0) { return "type"; }
+      if (!file.size) { return "empty"; }
+      if (file.size > limit("max")) { return "big"; }
+      var same = Array.prototype.some.call(document.querySelectorAll("[data-doc]"), function (row) {
+        return plainName(row.getAttribute("data-doc")) === plainName(file.name);
+      });
+      return same ? (again.checked ? "replace" : "exists") : "";
+    };
+    var drawPicked = function () {
+      var ready = [], bytes = 0, lines = [];
+      picked.textContent = "";
+      chosen.forEach(function (file) {
+        var verdict = judge(file);
+        var line = document.createElement("li");
+        line.appendChild(document.createElement("strong")).textContent = file.name;
+        line.appendChild(document.createElement("span")).textContent = fileSize(file.size);
+        line.lastChild.className = "dim";
+        if (verdict) {
+          line.appendChild(document.createElement("span")).textContent = say(verdict);
+          line.lastChild.className = "small " + (verdict === "replace" ? "warn-text" : "error-text");
+        }
+        picked.appendChild(line);
+        if (verdict && verdict !== "replace") { return; }
+        ready.push(file);
+        bytes += file.size;
+        lines.push("• " + file.name + (verdict ? " (" + say(verdict) + ")" : ""));
+      });
+      var many = ready.length > limit("count") || bytes > limit("total");
+      if (many) {
+        picked.appendChild(document.createElement("li")).textContent = say("many");
+        picked.lastChild.className = "error-text";
+      }
+      picked.hidden = !chosen.length;
+      send.disabled = many || (chosen.length > 0 && !ready.length);
+      upload.setAttribute("data-confirm", [say("confirm")].concat(lines).join("\n"));
+      var kept = new DataTransfer(); // przeglądarka wyśle tylko to, co serwer może przyjąć
+      ready.forEach(function (file) { kept.items.add(file); });
+      field.files = kept.files;
+    };
+    field.addEventListener("change", function () { chosen = Array.prototype.slice.call(field.files); drawPicked(); });
+    again.addEventListener("change", drawPicked);
+    upload.addEventListener("reset", function () { chosen = []; window.setTimeout(drawPicked, 0); });
+    upload.addEventListener("submit", function (event) {
+      if (event.defaultPrevented) { return; } // najpierw okno potwierdzenia
+      busy.hidden = false;
+      send.disabled = true;
+    });
+    window.addEventListener("pageshow", function () { busy.hidden = true; send.disabled = false; });
+    ["dragenter", "dragleave", "drop"].forEach(function (name) {
+      field.addEventListener(name, function () { field.parentNode.classList.toggle("over", name === "dragenter"); });
+    });
+    ["dragover", "drop"].forEach(function (name) { // plik upuszczony obok ramki nie otwiera się zamiast panelu
+      document.addEventListener(name, function (event) { if (event.target !== field) { event.preventDefault(); } });
+    });
+  }
+
   // --- prośba w toku: co 2 s pytamy o stan, po zakończeniu przeładowujemy stronę z wynikiem ----------
+  // Przeładowanie skasowałoby wybrane pliki, trwające wgrywanie, otwarte pytanie i niezapisane zmiany, więc wtedy czeka.
+  function occupied() {
+    return !!(dialog && dialog.open) || !!document.querySelector("[data-picked]:not([hidden]), [data-busy]:not([hidden])") ||
+      dirtyForms.some(function (s) { return s.dirty; });
+  }
+  function showResult(el) {
+    if (!occupied()) { window.location.reload(); return; }
+    if (el.className !== "muted") {
+      el.className = "muted";
+      el.textContent = el.getAttribute("data-done");
+      el.parentNode.querySelector(".chip").hidden = true; // „czeka” obok „Gotowe” już nie pasuje
+    }
+    window.setTimeout(function () { showResult(el); }, 1000);
+  }
   document.querySelectorAll("[data-poll]").forEach(function (el) {
     var id = el.getAttribute("data-poll");
     var tries = 0;
@@ -202,7 +295,7 @@
       fetch("/prosba/" + encodeURIComponent(id), { credentials: "same-origin", cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
-          if (data && data.done) { window.location.reload(); }
+          if (data && data.done) { showResult(el); }
           else if (tries < 900) { window.setTimeout(poll, 2000); }
         })
         .catch(function () { if (tries < 900) { window.setTimeout(poll, 5000); } });

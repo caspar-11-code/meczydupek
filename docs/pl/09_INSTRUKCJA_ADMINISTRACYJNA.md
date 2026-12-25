@@ -1,6 +1,6 @@
 # Męczydupek (MTB) – instrukcja administracyjna
 
-Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.6.1 · stan na 25/12/2026.
+Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.7.0 · stan na 25/12/2026.
 Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 
 ## Gdzie i jak działa
@@ -40,12 +40,12 @@ Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 | Ekran | Do czego |
 |---|---|
 | Przegląd | czy bot działa, ostatni odczyt Jiry, najbliższe wysyłki, ostatnie błędy |
-| Zadania | przegląd zadań z filtrami, akceptacja propozycji z `/dodaj`, szybkie zmiany statusu |
+| Zadania | przegląd zadań z filtrami, akceptacja albo odrzucenie propozycji z `/dodaj` (widać, kto ją zgłosił), szybkie zmiany statusu |
 | Podgląd | co bot wyśle w najbliższych 1–31 dniach |
 | Tryb | próbny albo live, język bota |
 | Harmonogram, Przypomnienia | pory wiadomości, dni przed terminem, progi eskalacji |
 | Osoby i liderzy | konta w Jirze, ID na Discordzie, kto prowadzi który obszar; przycisk sprawdzenia |
-| Baza wiedzy, AI | nowe i pominięte dokumenty, przebudowa bazy, ustawienia modelu |
+| Baza wiedzy, AI | wgrywanie, zastępowanie i usuwanie dokumentów, przebudowa bazy, ustawienia modelu |
 | Wygląd | ikona bota (zegar, dzwonek, kalendarz, dzięcioł), także jako awatar na Discordzie |
 | Połączenie z Jirą | test połączenia, data ważności tokenu |
 | Historia i dziennik | kto, co i kiedy zmienił; przywracanie |
@@ -93,20 +93,16 @@ Widoczne dla administratorów serwera Discord; działają dla administratora bot
 ## Baza wiedzy AI – aktualizacja dokumentów
 
 - **Jira** odświeża się w bazie sama co noc o 02:00; od razu – `/mdk-reindeks`.
-- **Dokumenty** leżą w `C:\meczydupek_EXE\dokumenty` (pliki .md, .txt, .docx, .xlsx, .pdf). OneDrive nie jest
-  podpięty – pliki kopiuje się ręcznie.
-- **Zmieniony plik** (ta sama nazwa): wystarczy `/mdk-reindeks` albo noc.
-- **Nowy plik** trzeba raz zatwierdzić w panelu (ekran Baza wiedzy) albo na Discordzie:
-  1. `/mdk-reindeks` – bot wypisze nowe pliki czekające na zatwierdzenie i pliki pominięte (z powodem);
-  2. `/mdk-reindeks nowe:zatwierdz` – zatwierdzenie i przebudowa bazy; bot wypisze, co zatwierdził.
-
-  To samo w systemie bota: `docker compose exec bot python -m app.ai.assistant --lista`, potem
-  `docker compose exec bot python -m app.ai.assistant --indeksuj`.
-- **Usunięty plik** znika z bazy przy najbliższej przebudowie.
+- **Dokumentami** (.md, .txt, .docx, .xlsx, .pdf) najwygodniej zarządzać w panelu, ekran **Baza wiedzy**:
+  1. **nowy plik:** przeciągnij go na pole albo wybierz z dysku, **Wgraj**, potem **Zatwierdź nowe i przebuduj**
+     (do 25 MB na plik, najwyżej 20 plików naraz);
+  2. **nowa wersja** pliku o tej samej nazwie: zaznacz „Zastąp…”, **Wgraj**, potem **Przebuduj teraz** (albo noc);
+  3. **usunięcie:** przycisk przy pliku i potwierdzenie; bot zapomina plik od razu, kosza nie ma.
+- Przy każdym pliku widać stan: w indeksie, nowy, nowa wersja, pominięty albo nieczytelny, z powodem.
+- **Bez panelu:** pliki leżą w `C:\meczydupek_EXE\dokumenty` (OneDrive nie jest podpięty). Po skopiowaniu na Discordzie
+  `/mdk-reindeks` (lista nowych i pominiętych), potem `/mdk-reindeks nowe:zatwierdz`.
 - Pomijane: pliki z nazwą o finansach i umowach (`ai.exclude_name_patterns` w config), fragmenty
   o pieniądzach, godzinach i umowach oraz skróty internetowe (.url).
-- Wskazówka: po skopiowaniu do `dokumenty` instrukcji dla zespołu (PDF albo DOCX) i zatwierdzeniu
-  `/zapytaj` odpowie też na pytania o komendy bota.
 
 ## Zmiany w zespole
 

@@ -12,14 +12,14 @@ Windows <konto-bota>), krok po kroku: `START_STOP_GUIDE--pl.txt`.
 |---|---|
 | Autostart | Harmonogram zadań → „Meczydupek - autostart”: konto <konto-bota> bez zapisanego hasła; przy starcie systemu i co 5 min uruchamia dystrybucję „meczydupek” i trzyma ją włączoną |
 | System bota | dystrybucja WSL „meczydupek” (konta <konto-bota>), dysk `C:\meczydupek_EXE\wsl\ext4.vhdx`; systemd uruchamia Dockera, Docker – kontenery (`restart: unless-stopped`) |
-| Bot | kontener `meczydupek` (obraz `meczydupek-bot:0.6.1` budowany z tego katalogu; numer w `docker-compose.yml`) |
+| Bot | kontener `meczydupek` (obraz `meczydupek-bot:0.7.0` budowany z tego katalogu; numer w `docker-compose.yml`) |
 | Panel administratora | kontener `meczydupek-panel` (ten sam obraz, profil `panel`), tylko `127.0.0.1:8780`, a z wybranych komputerów także przez ZeroTier; działa dopiero po założeniu konta i starcie, rozdział „Panel administratora” |
 | AI | kontener `meczydupek-ollama` (`ollama/ollama:0.40.19`), karta GPU 0, tylko `127.0.0.1:11435` |
 | Ustawienia | `config\config.yaml`; tokeny: `.env` (dostęp: <konto-bota>, administratorzy, SYSTEM) |
 | Ustawienia tego serwera | `docker-compose.override.yml` (sieć, miejsce danych, port i karta AI) |
 | Dane bota | `/var/lib/meczydupek/data` (z Windows: `\\wsl.localhost\meczydupek\var\lib\meczydupek\data`): baza `meczydupek.db`, indeks AI `ai_index.db`, `backups/`, `exports/`, `logs/` |
 | Modele AI | `/var/lib/meczydupek/models` (ok. 13 GB) |
-| Dokumenty dla AI | `C:\meczydupek_EXE\dokumenty` (bot czyta je tylko do odczytu) |
+| Dokumenty dla AI | `C:\meczydupek_EXE\dokumenty`: bot je tylko czyta, dodaje i usuwa je panel (ekran „Baza wiedzy”, od 0.7.0) albo ręcznie |
 
 Sieć: sieć WSL jest wspólna dla wszystkich dystrybucji na serwerze, więc Docker w systemie bota ma
 wyłączoną własną sieć (bez mostka, bez zmian w zaporze i przekazywaniu pakietów), a kontenery korzystają
@@ -78,6 +78,7 @@ i zabezpieczeń: `docs/pl/10_PANEL_ADMINISTRATORA.md`. Polecenia w systemie bota
 | Co | Polecenie (w systemie bota) |
 |---|---|
 | raz: czy panel może zapisać config | `docker compose --profile panel run --rm panel sh -c "touch config/.proba && rm config/.proba && echo OK"` – ma być `OK`; inaczej katalog `C:\meczydupek_EXE\config` musi być do zapisu dla `MDK_UID` |
+| raz: czy panel może wgrywać pliki | `docker compose --profile panel run --rm panel sh -c "touch /docs/.proba && rm /docs/.proba && echo OK"` – ma być `OK`; inaczej ekran „Baza wiedzy” tylko pokazuje pliki |
 | konto administratora | `docker compose --profile panel run --rm panel python -m app.panel.konto dodaj admin` (hasło dwa razy, min. 12 znaków; wpisuje je administrator, nie zapisujemy go nigdzie) |
 | inne polecenia konta | `… app.panel.konto haslo LOGIN` (nowe hasło), `usun LOGIN`, `lista`, `odblokuj LOGIN` (po 5 nieudanych logowaniach) |
 | start / stop panelu | `docker compose --profile panel up -d panel` / `docker compose --profile panel stop panel` |
@@ -96,10 +97,15 @@ Cofnięcie: ta sama komenda z samym `-Usun`, potem `docker compose --profile pan
 - Panel nie widzi tokenów (kontener panelu nie dostaje `.env`). Każda zmiana jest w „Historia i dziennik”,
   z przywróceniem dowolnej wcześniejszej wersji `config.yaml`.
 - Przyciski, które wymagają bota (odczyt Jiry, podgląd, baza wiedzy, tryb, sprawdzenie osób, test Jiry, awatar na
-  Discordzie z ekranu „Wygląd”, akcje na ekranie „Zadania”: akceptacja, Gotowe, W toku, blokada, odblokowanie,
-  prośba o przesunięcie), trafiają do kolejki w bazie bota; bot wykonuje je w ciągu kilku sekund. Gdy bot nie działa,
+  Discordzie z ekranu „Wygląd”, akcje na ekranie „Zadania”: akceptacja, odrzucenie propozycji, Gotowe, W toku,
+  blokada, odblokowanie, prośba o przesunięcie), trafiają do kolejki w bazie bota; bot wykonuje je w ciągu kilku sekund. Gdy bot nie działa,
   panel to pokazuje, a prośby czekają.
-  Akcje na zadaniach bot robi w imieniu koordynacji, z loginem panelu w komentarzu w Jirze; nic się nie usuwa.
+  Akcje na zadaniach bot robi w imieniu koordynacji, z loginem panelu w komentarzu w Jirze; nic się nie usuwa
+  (odrzucona propozycja zostaje w Jirze jako Gotowe z etykietą `odrzucone`; powrót: zdjąć `odrzucone`, dodać
+  `do-akceptacji` i przenieść zadanie do Do zrobienia).
+- Pliki na ekranie „Baza wiedzy” panel zapisuje i usuwa wprost w `C:\meczydupek_EXE\dokumenty`, bez kosza, więc oryginał warto mieć u siebie.
+  Jeśli panel ma ten katalog tylko czytać: w `docker-compose.override.yml`, w usłudze `panel`, dopisz w `volumes` wiersz `- ./dokumenty:/docs:ro`
+  i uruchom `docker compose --profile panel up -d panel`.
 - Tryb demo (`MDK_PANEL_DEMO`, podpowiedź logowania na ekranie) – tylko na fikcyjnych danych poza serwerem. Na serwerze
   tych zmiennych nie ustawiamy; konto zakłada się zawsze poleceniem `konto dodaj`.
 - Panel wstaje razem z botem: po restarcie serwera i po plikach STOP i START. Zatrzymany poleceniem `stop panel` zostaje
@@ -168,12 +174,14 @@ Dane zadań są w Jirze; baza bota to tylko wysłane przypomnienia, urlopy, tryb
 - Wiedza: zadania, decyzje, pomysły i epiki z Jiry (indeks odświeża się sam o 02:00) oraz zatwierdzone
   dokumenty z `C:\meczydupek_EXE\dokumenty`.
 - **Dokumenty** (opcjonalnie): pliki .md, .txt, .docx, .xlsx, .pdf, np. opis projektu albo notatki ze
-  spotkań. Pliki, których nazwa wskazuje na finanse albo umowy (`ai.exclude_name_patterns` w config),
-  są pomijane, tak samo fragmenty o pieniądzach, godzinach i umowach. Po dodaniu plików na Discordzie:
-  `/mdk-reindeks` (lista nowych i pominiętych plików), a gdy lista jest dobra: `/mdk-reindeks nowe:zatwierdz`.
-  To samo w systemie bota: `docker compose exec bot python -m app.ai.assistant --lista`, potem
+  spotkań. Najprościej w panelu, ekran „Baza wiedzy”: „Wgraj”, potem „Zatwierdź nowe i przebuduj”; tam też wgrywa się
+  nową wersję pliku, usuwa go i widać, z których plików bot korzysta. Pliki, których nazwa wskazuje na finanse albo umowy
+  (`ai.exclude_name_patterns` w config), są pomijane, tak samo fragmenty o pieniądzach, godzinach i umowach.
+  Plik skopiowany do katalogu ręcznie zatwierdza się w panelu albo na Discordzie: `/mdk-reindeks` (lista nowych
+  i pominiętych plików), a gdy lista jest dobra: `/mdk-reindeks nowe:zatwierdz`. To samo w systemie bota: `docker compose exec bot python -m app.ai.assistant --lista`, potem
   `docker compose exec bot python -m app.ai.assistant --indeksuj`. Bez zatwierdzenia nowe pliki nie trafiają
-  do indeksu.
+  do indeksu. Każdy plik bot czyta w osobnym procesie, z limitem czasu i pamięci: uszkodzony albo za duży dostaje stan
+  „nie udało się odczytać”, a reszta działa dalej.
 - Wyłączenie AI: w `config.yaml` `ai.enabled: false`, `docker compose restart bot`, potem
   `docker compose stop ollama`. Przypomnienia działają dalej.
 
@@ -189,6 +197,8 @@ Dane zadań są w Jirze; baza bota to tylko wysłane przypomnienia, urlopy, tryb
 | Ktoś nie dostaje DM | ma zablokowane wiadomości od członków serwera; bot zgłasza to koordynacji |
 | `unhealthy` | `docker compose logs bot`; bot sam się restartuje po 10 min zawieszenia |
 | Panel: „Nie mogę zapisać config.yaml” | katalog `config` musi być do zapisu dla `MDK_UID` (test w rozdziale „Panel administratora”); plik zostaje bez zmian |
+| Panel: „Panel może ten katalog tylko czytać” | katalog `dokumenty` musi być do zapisu dla `MDK_UID` (test w rozdziale „Panel administratora”) |
+| Panel: „Ostatnia przebudowa się nie udała” | bot korzysta z poprzedniego indeksu; zwykle AI było niedostępne: sprawdź je jak niżej, potem „Przebuduj teraz” |
 | Panel: „bot nie odpowiada” | bot nie zapisał stanu od ponad 3 min – sprawdź bota jak wyżej |
 | panel nie otwiera się pod adresem ZeroTier | czy ZeroTier jest włączony i czy adres tego komputera jest w regule zapory „Meczydupek - panel przez ZeroTier”; potem w Harmonogramie zadań uruchomić zadanie o tej samej nazwie (zakłada przekierowanie od nowa) |
 | AI odpowiada minutami zamiast kilkunastu sekund | `docker exec meczydupek-ollama nvidia-smi`; gdy zamiast karty jest błąd: `docker restart meczydupek-ollama` i sprawdzić, czy w `docker-compose.override.yml` jest `/dev/dxg` |
@@ -197,7 +207,7 @@ Dane zadań są w Jirze; baza bota to tylko wysłane przypomnienia, urlopy, tryb
 ## Sieć skanuje HTTPS (proxy, antywirus)
 Objaw: `CERTIFICATE_VERIFY_FAILED` przy budowie albo w logach. Weryfikacji certyfikatów nie wyłączamy.
 1. Zdobądź certyfikat główny proxy (PEM) od administratora sieci i zapisz jako `config\proxy.pem`.
-2. Budowa w systemie bota: `docker build --network host --secret id=ca,src=config/proxy.pem -t meczydupek-bot:0.6.1 .`
+2. Budowa w systemie bota: `docker build --network host --secret id=ca,src=config/proxy.pem -t meczydupek-bot:0.7.0 .`
    (numer jak w `docker-compose.yml`; bez `--network host` budowa na tym serwerze nie ma sieci), potem `docker compose --profile ai up -d`.
 3. Działanie: w systemie bota `bash -c "cat /etc/ssl/certs/ca-certificates.crt config/proxy.pem > config/ca.pem"`
    (przekierowanie `>` musi być w cudzysłowie, inaczej wykona je PowerShell), w `.env` dopisz

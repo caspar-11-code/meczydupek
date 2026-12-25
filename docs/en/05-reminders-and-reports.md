@@ -25,7 +25,7 @@ show the English texts (`language: en`); with `language: pl` the bot writes the 
 | weekly (Mon 08:30), optional | week overview | channel | `weekly_overview` |
 | first working day of the month, with the digest | the person's tasks active this month | private | `daily_digest` |
 | on switching to `live` | one-time list of each person's open items | private | `/admin-mode live`, `live_from` |
-| when something concerns you | a block in your area, a date request, a new task for you or to accept | private | – |
+| when something concerns you | a block in your area, a date request, a new task for you or to accept, your proposal rejected in the admin panel | private | – |
 | before the Jira token expires | 30, 14, 7 days before | coordinator | `reminders.token_expiry_days` |
 
 ## The meeting brief
@@ -98,7 +98,7 @@ coordinator on the first working day of the month before the due month.
   (`public_overdue_details: false`).
 - **Coordinator, Friday:** the same plus details of overdue and blocked items.
 - **Coordinator, daily, only when something changed:** changed start and due dates, assignees and Support, new and
-  closed items, decision status changes. `/admin-announce` posts a short version on the channel.
+  closed items, rejected proposals (since 0.7.0), decision status changes. `/admin-announce` posts a short version on the channel.
 - **XLSX, Friday:** `data/exports/plan_YYYY-MM-DD.xlsx` (ID, key, title, epic, responsible, support, start, due,
   status; decisions on a second sheet). No hours, ever.
 

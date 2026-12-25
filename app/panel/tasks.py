@@ -2,7 +2,8 @@
 
 Panel niczego w Jirze nie zmienia sam: akcje idą prośbą `task` do bota (te same funkcje co /zrobione, /wtoku,
 /blokada, /odblokuj, /przesun, /akceptuj), w imieniu koordynacji, z loginem w komentarzu Jiry i wpisem w dzienniku.
-Nic się nie usuwa. Bez godzin, estymacji i budżetu – tylko kto, co i w jakim oknie.
+Propozycję z /dodaj można też odrzucić (osobna strona potwierdzenia): bot zamyka ją z etykietą „odrzucone” i przestaje
+ją pokazywać. Nic się nie usuwa. Bez godzin, estymacji i budżetu – tylko kto, co i w jakim oknie.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from ..actions import ActionError, parse_month, parse_window
 from ..bridge import TASK_ACTIONS
 from ..config import Config
 from ..content_filter import is_forbidden
-from ..model import Item
+from ..model import ACCEPT_LABEL, Item, proposal_author
 from ..people import People
 from .common import checked_form, client_ip, lang, panel, render, require_user
 from .i18n import translator
@@ -26,7 +27,6 @@ from .web_helpers import request_box
 router = APIRouter()
 
 KINDS = ("task", "subtask", "decision")
-ACCEPT_LABEL = "do-akceptacji"
 SHIFT_LABEL = "prosba-o-przesuniecie"
 STATUS_ORDER = ("todo", "in_progress", "blocked", "done")
 MAX_TEXT = 500
@@ -43,6 +43,8 @@ class Row:
     to_accept: bool
     shift_requested: bool
     people: list[str] = field(default_factory=list)  # imiona z config (do filtra), bez nazw publicznych
+    author: str | None = None  # kto dodał propozycję przez /dodaj (imię z config po ID Discorda albo nazwa gościa)
+    proposer: str | None = None  # to samo do wyświetlenia (koordynacja jako „koordynacja”)
 
     @property
     def key(self) -> str:
@@ -56,6 +58,8 @@ def build_rows(people: People, items: dict[str, Item], today: date, coordination
     for item in items.values():
         if item.kind not in KINDS:
             continue
+        to_accept = ACCEPT_LABEL in item.labels and not item.done
+        author = proposal_author(item.description) if to_accept else None
         owners = people.decision_people(item, items) if item.kind == "decision" else people.responsible(item, items)
         support = people.support(item)
         # przy decyzjach decision_people zawiera też „Wsparcie” – w panelu każda osoba tylko w jednej kolumnie
@@ -67,9 +71,11 @@ def build_rows(people: People, items: dict[str, Item], today: date, coordination
             leader=name(people.leader(item, items)),
             area=people.code_of(item, items),
             overdue=bool(item.due and item.due < today and not item.done),
-            to_accept=ACCEPT_LABEL in item.labels and not item.done,
+            to_accept=to_accept,
             shift_requested=SHIFT_LABEL in item.labels and not item.done,
             people=list(dict.fromkeys(owners + support)),
+            author=author,
+            proposer=name(author) if author else None,
         ))
     rows.sort(key=lambda r: (r.item.done, r.item.due or date.max, r.item.ref))
     return rows
@@ -202,9 +208,45 @@ async def tasks_page(request: Request, user: dict = Depends(require_user)):
     return list_page(request)
 
 
+def reject_note(people: People, cfg: Config, row: Row, t) -> str:
+    """Kto dostanie wiadomość o odrzuceniu – tak samo liczy bot (Actions.odrzuc)."""
+    author = row.author
+    if not author:
+        return t("reject_who_unknown")
+    if author not in cfg.people:
+        return t("reject_guest", name=author)
+    if people.is_coordinator(author):  # odrzuca koordynacja (panel), a sobie samej bot nie pisze
+        return t("reject_quiet")
+    if not cfg.people[author].discord_id:
+        return t("reject_no_discord", name=author)
+    return t("reject_notify", name=author)
+
+
+def reject_page(request: Request, key: str, errors: list[str] | None = None, reason: str = ""):
+    """Potwierdzenie odrzucenia propozycji z /dodaj: co się stanie, kto dostanie wiadomość, pole „Powód”."""
+    st = panel(request)
+    cfg = st.config()[0]
+    people, rows = context(request, cfg)
+    row = next((r for r in rows if r.key.lower() == key.lower()), None)
+    if row is None or people is None or cfg is None:
+        return render(request, "message.html", status_code=404, level="warn", key="task_missing", back="/zadania", back_key="nav_tasks")
+    if not row.to_accept:
+        return render(request, "message.html", status_code=409, level="warn", key="err_not_accept", back="/zadania", back_key="nav_tasks")
+    t = translator(lang(request))
+    return render(
+        request, "task_reject.html", status_code=400 if errors else 200,
+        row=row, item=row.item, note=reject_note(people, cfg, row, t), reason=reason, errors=errors,
+    )
+
+
 @router.get("/zadania/{key}", response_class=HTMLResponse)
 async def task_page(key: str, request: Request, user: dict = Depends(require_user)):
     return detail_page(request, key)
+
+
+@router.get("/zadania/{key}/odrzuc", response_class=HTMLResponse)
+async def task_reject_page(key: str, request: Request, user: dict = Depends(require_user)):
+    return reject_page(request, key)
 
 
 # --- akcje -----------------------------------------------------------------------------------
@@ -254,6 +296,10 @@ def validate(action: str, form, row: Row, team: list[str], t) -> tuple[dict, lis
             errors.append(t("err_month"))
         if not args["reason"]:
             errors.append(t("err_reason"))
+    elif action == "reject":
+        args["reason"] = text("reason")
+        if not row.to_accept:
+            errors.append(t("err_not_accept"))
     elif action == "accept":
         args["person"], args["window"] = text("person"), text("window")
         if not row.to_accept:
@@ -277,12 +323,18 @@ async def task_action(request: Request, user: dict = Depends(require_user)):
     t = translator(lang(request))
     people, rows = context(request, cfg)
     key = str(form.get("key", ""))
-    back = "/zadania" if form.get("back") == "list" else f"/zadania/{key}"
+    action = str(form.get("action", ""))
+    # po odrzuceniu karty zadania już nie ma (bot przestaje je pokazywać), więc wynik widać na liście
+    back = "/zadania" if form.get("back") == "list" or action == "reject" else f"/zadania/{key}"
     row = next((r for r in rows if r.key == key), None)
     if row is None or people is None:
         return RedirectResponse("/zadania", status_code=303)
-    args, errors = validate(str(form.get("action", "")), form, row, people.team(), t)
+    if action == "reject" and form.get("confirmed") != "1":  # bez potwierdzenia: najpierw strona potwierdzenia
+        return reject_page(request, key)
+    args, errors = validate(action, form, row, people.team(), t)
     if errors:
+        if action == "reject":
+            return reject_page(request, key, errors, reason=args.get("reason", ""))
         return list_page(request, errors) if back == "/zadania" else detail_page(request, key, errors)
     request_id = st.ask_bot("task", args, login=user["login"], ip=client_ip(request))
     return RedirectResponse(f"{back}?prosba={request_id}", status_code=303)

@@ -10,7 +10,7 @@ import pytest
 from app.config import parse_config
 from app.panel.common import NAV_LINKS
 
-from panel_helpers import logged_in, make_client, panel_config
+from panel_helpers import logged_in, make_client, panel_config, some_docs
 
 VOID = {"input", "br", "img", "meta", "link", "hr", "source", "use", "path"}
 
@@ -116,7 +116,7 @@ def test_forms_saved_unchanged_keep_every_setting(tmp_path, switches):
 
 
 def test_every_field_link_and_button_has_a_name(tmp_path):
-    client, _, _ = logged_in(tmp_path)
+    client, _, _ = logged_in(tmp_path, docs=some_docs(tmp_path))
     for code in ("pl", "en"):
         client.get(f"/jezyk/{code}")
         for path in screens(client):
@@ -131,7 +131,7 @@ HOSTILE = "\"'><x-obcy></x-obcy><script>1</script>{{7*7}}\x07"
 
 def test_hostile_text_in_any_field_never_becomes_code(tmp_path):
     """Każde pole każdego formularza po kolei: żadnego błędu serwera, żadnego kodu na ekranach, plik ustawień zawsze poprawny."""
-    client, _, settings = logged_in(tmp_path)
+    client, _, settings = logged_in(tmp_path, docs=some_docs(tmp_path))
     client.app.state.panel.ollama = lambda cfg: {"available": True, "models": [cfg.ai.llm_model], "loaded": []}  # bez czekania na sieć
     good, paths, seen = settings.config_file.read_bytes(), screens(client), set()
     for path in paths:

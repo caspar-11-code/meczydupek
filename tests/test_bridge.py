@@ -168,7 +168,7 @@ def request(service, kind, args=None):
 
 def test_requests_match_admin_commands(tmp_path, plan, work, items):
     service_ref = {}
-    assistant = SimpleNamespace(reindex=lambda: "Indeks gotowy: 3 fragmentów.", approve_and_reindex=lambda: "Zatwierdzone")
+    assistant = SimpleNamespace(reindex=lambda: "Indeks gotowy: 3 fragmentów.", approve_and_reindex=lambda names: "Zatwierdzone")
 
     async def check(h):
         service = h.bot.service
@@ -309,3 +309,53 @@ def test_task_actions_from_panel(tmp_path, plan, work):
     assert any("zgłasza koordynacja" in text for text in texts)
     assert any(name == "Tomek" and "Nowe zadanie dla Ciebie" in text for name, text in delivered)
     assert not any("Damian" in text for text in texts), delivered
+
+
+def test_reject_proposal_from_panel(tmp_path, plan, work):
+    """Prośba `task` z akcją reject: etykieta „odrzucone”, Gotowe, bot przestaje pokazywać, zgłaszający dostaje wiadomość."""
+    from app.seed_items import FAKE_SCHEMA
+    from tools.jira_seed import Seeder
+
+    config_file = tmp_path / "config.yaml"
+    write(config_file, people_with_accounts())
+    watcher = ConfigWatcher(config_file)
+    cfg = watcher.load()
+    jira = FakeJira()
+    seeder = Seeder(jira, FAKE_SCHEMA, plan.data, cfg, tmp_path / "jira_map.json", out=lambda _: None)
+    seeder.load()
+    assert seeder.run_create()
+    service = Service(cfg, plan, Store(":memory:"), work, client=jira, schema=FAKE_SCHEMA, now=fixed(date(2026, 12, 7)))
+    service.sync()
+    service.store.set("mode", "live")
+
+    async def main():
+        bot = RecordingBot(service, Actions(service))
+        try:
+            jobs = Jobs(bot, tmp_path)
+            bridge = PanelBridge(bot, jobs, build_scheduler(jobs), watcher)
+            from app.actions import Actor
+
+            bot.actions.dodaj(Actor("Tomek"), "Sprawdzić nowe karty w testach")
+            proposal = max(service.items.values(), key=lambda i: int(i.key.split("-")[1])).key
+            add = lambda args: service.store.add_panel_request("task", args, "admin", service.now())  # noqa: E731
+            ids = {
+                "reject": add({"action": "reject", "ref": proposal, "reason": "dubel R4-02"}),
+                "again": add({"action": "reject", "ref": proposal}),
+            }
+            await bridge.process(limit=20)
+            return proposal, ids, list(bot.delivered)
+        finally:
+            await bot.close()
+
+    proposal, ids, delivered = asyncio.run(main())
+    first, again = (service.store.panel_request(ids[k]) for k in ("reject", "again"))
+    assert first["status"] == "done" and first["result"]["text"].startswith("Odrzucone:")
+    assert first["result"]["action"] == "reject" and "Tomek dostanie o tym wiadomość." in first["result"]["text"]
+    assert again["status"] == "error"  # drugi raz – bot już go nie pokazuje
+    assert proposal not in service.items and proposal not in (service.store.load_items("last") or {})
+    assert jira.issues[proposal]["fields"]["labels"] == ["odrzucone"]
+    assert [(name, text) for name, text in delivered if "odrzucona" in text] == [
+        ("Tomek", next(text for _, text in delivered if "odrzucona" in text))
+    ]
+    assert any("Powód: dubel R4-02" in text for _, text in delivered)
+    assert not any("Damian" in text for _, text in delivered), delivered

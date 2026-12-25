@@ -303,8 +303,12 @@ class Reports:
 
     # --- zmiany w planie ----------------------------------------------------
 
-    def changes(self, old: dict[str, Item], new: dict[str, Item], *, public: bool = False) -> list[str]:
-        """Zmiany dat, osób, „Wsparcia”, nowe i zamknięte elementy, statusy decyzji."""
+    def changes(
+        self, old: dict[str, Item], new: dict[str, Item], *, public: bool = False, rejected: set[str] | None = None
+    ) -> list[str]:
+        """Zmiany dat, osób, „Wsparcia”, nowe i zamknięte elementy, statusy decyzji.
+
+        rejected = klucze propozycji odrzuconych w panelu (zostają w Jirze, bot ich nie pokazuje)."""
 
         def person(account_id: str | None) -> str:
             name = self.people.by_jira(account_id)
@@ -348,7 +352,11 @@ class Reports:
             if "prosba-o-przesuniecie" in item.labels and "prosba-o-przesuniecie" not in before.labels:
                 lines.append(tr("• Prośba o przesunięcie: {item} (komentarz w Jirze)").format(item=label))
         for key, item in old.items():
-            if key not in new:
+            if key in new:
+                continue
+            if key in (rejected or ()):
+                lines.append(tr("• Odrzucone: {item}").format(item=self.fmt.label(item, 60)))
+            else:
                 lines.append(tr("• Zniknęło z Jiry: {ref} ({key})").format(ref=escape(item.ref), key=key))
         return lines
 

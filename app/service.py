@@ -16,7 +16,7 @@ from .content_filter import is_forbidden
 from .discovery import Schema
 from .i18n import N_, bot_name, set_language, tr
 from .messages import Formatter, escape, fmt_date, fmt_month, in_days, shorten, workdays
-from .model import Item, build_items, issue_fields, parse_plan_id
+from .model import Item, build_items, hidden_as_rejected, issue_fields, parse_plan_id
 from .people import People
 from .plan import Plan
 from .reports import Reports, code_name
@@ -71,6 +71,8 @@ class Service:
         self.fmt = Formatter(cfg.jira.site)
         self.reports = Reports(self.rules, plan, self.fmt)
         self.items: dict[str, Item] = items if items is not None else (store.load_items("last") or {})
+        # Propozycje odrzucone w panelu (etykieta „odrzucone”): w Jirze zostają, bot ich nie pokazuje (raport: „Odrzucone”).
+        self.rejected: set[str] = set(store.get_json("rejected", []) or [])
         # Etap AI: opcjonalny komentarz do piątkowego podsumowania.
         self.commentator: Callable[[str], str | None] | None = None
 
@@ -135,8 +137,11 @@ class Service:
         client, schema = self._require_jira()
         jql = f'project = "{schema.project_key}" ORDER BY created ASC'
         items = build_items(client.search(jql, issue_fields(schema)), schema)
+        rejected = {k for k, i in items.items() if hidden_as_rejected(i)}
+        items = {k: i for k, i in items.items() if k not in rejected}
         first = self.store.get("first_sync") is None
         self.items = items
+        self._set_rejected(rejected)
         self.store.save_items("last", items)
         if first:
             # Stan wyjściowy: bez raportu zmian i bez „zrobione w tym tygodniu” po imporcie.
@@ -155,9 +160,19 @@ class Service:
             if parent and parent.plan_id:
                 merged.plan_id = parse_plan_id(merged.summary, "subtask", parent.plan_id)
         # Kopia zamiast zmiany w miejscu: inne wątki mogą właśnie przeglądać słownik.
-        self.items = {**self.items, merged.key: merged}
+        if hidden_as_rejected(merged):
+            self.items = {k: i for k, i in self.items.items() if k != merged.key}
+            self._set_rejected(self.rejected | {merged.key})
+        else:
+            self.items = {**self.items, merged.key: merged}
+            self._set_rejected(self.rejected - {merged.key})
         self.store.save_items("last", self.items)
         return merged
+
+    def _set_rejected(self, keys: set[str]) -> None:
+        if keys != self.rejected:
+            self.rejected = set(keys)
+            self.store.set_json("rejected", sorted(self.rejected))
 
     def block_reason(self, item: Item) -> str:
         if self.client is None:
@@ -351,13 +366,14 @@ class Service:
         if previous is None:
             self.store.save_items("report", current)
             return []
-        lines = self.reports.changes(previous, current)
+        rejected = set(self.rejected)
+        lines = self.reports.changes(previous, current, rejected=rejected)
         if not lines:
             return []
 
         def remember() -> None:
             self.store.save_items("report", current)
-            self.store.set_json("last_changes", self.reports.changes(previous, current, public=True))
+            self.store.set_json("last_changes", self.reports.changes(previous, current, public=True, rejected=rejected))
 
         since = self.store.get("report_date") or tr("poprzedniego raportu")
         text = "\n".join([tr("Zmiany w planie od {since}:").format(since=since), *lines])

@@ -9,10 +9,10 @@ AssPainer is two containers in one Docker Compose project, plus an optional thir
 |---|---|---|
 | `bot` | `meczydupek-bot:<version>`, built from this repository (`python:3.12-slim`) | non-root user (`MDK_UID`/`MDK_GID`, default 10001), read-only root filesystem, all capabilities dropped, `no-new-privileges`, `restart: unless-stopped`, healthcheck on a heartbeat file |
 | `ollama` | `ollama/ollama` (pinned version), Compose profile `ai` | one GPU (`OLLAMA_GPU`), `OLLAMA_KEEP_ALIVE=20m`, one generation at a time, port not published |
-| `panel` (optional) | same image as `bot`, Compose profile `panel` | [admin panel](11-admin-panel.md): hardened like the bot, no `.env`, `./config` read-write, port `127.0.0.1:8780` only |
+| `panel` (optional) | same image as `bot`, Compose profile `panel` | [admin panel](11-admin-panel.md): hardened like the bot, no `.env`, `./config` and the documents folder read-write, port `127.0.0.1:8780` only |
 
 Volumes: `./config` (read-only), `./data` (database, backups, exports, logs), the documents folder `MDK_DOCS`
-(read-only, default `./dokumenty`), `./models` (Ollama models). No ports are published: the bot only makes outgoing
+(default `./dokumenty`, read-only for the bot), `./models` (Ollama models). No ports are published: the bot only makes outgoing
 connections to `api.atlassian.com` and Discord. The optional panel publishes `127.0.0.1:8780` only.
 
 Two installation paths are included: plain **Linux**, and **Windows with WSL2** (which is how we run it ourselves).

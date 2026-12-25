@@ -65,7 +65,7 @@ custom names (Decision, Idea, Ideas, Blocked, Support) are configured in `jira.c
 | `do-akceptacji` | a new task from `/add`, waiting for `/accept` |
 | `prosba-o-przesuniecie` | a date change request from `/reschedule` |
 | `ustalone`, `do-potwierdzenia`, `do-ustalenia`, `do-sprawdzenia`, `partner` | decision state and kind |
-| `odrzucone` | an idea that was closed without becoming a task |
+| `odrzucone` | an idea that was closed without becoming a task, or (since 0.7.0) a proposal from `/add` rejected in the admin panel – the bot no longer shows that task |
 | `etap-…`, `przedluzenie` | plan stages the window falls into |
 
 `tools/etykiety.py` sets the bot labels in Jira according to the plan (dry run by default, `--zapisz` to write).
@@ -75,7 +75,9 @@ custom names (Decision, Idea, Ideas, Blocked, Support) are configured in `jira.c
 - The responsible person changes the status of their item – in Jira or with a bot command.
 - Start date, due date and assignee are changed by the area lead or the coordinator. The bot reports every such change.
 - New task: a lead adds it in Jira, or anyone uses `/add` – it then waits with `do-akceptacji` until someone in the
-  team uses `/accept`.
+  team uses `/accept`. A proposal the team does not take is rejected by an administrator in the admin panel: the bot
+  closes it (Done + `odrzucone`, a comment with the login and the reason if one is given), deletes nothing and sends a
+  message to the person who proposed it if they are in the bot configuration with a Discord ID. To bring a proposal back: in Jira, remove `odrzucone`, add `do-akceptacji` and move the task to To Do.
 - Ideas go to the Ideas column; a lead turns an idea into a task or closes it (Done + `odrzucone`).
 - Decisions: write the outcome in a comment and move to Done. A new agreement is a new Decision with the next number.
 

@@ -33,6 +33,7 @@
     <dt>{{ t('support') }}</dt><dd>{{ row.support | join(', ') or '–' }}</dd>
     <dt>{{ t('leader') }}</dt><dd>{{ row.leader }}{% if row.area %} <span class="dim">({{ row.area }})</span>{% endif %}</dd>
     <dt>{{ t('col_window') }}</dt><dd>{{ item.start | d if item.start else '…' }} – {{ item.due | d if item.due else '…' }}</dd>
+    {% if row.proposer %}<dt>{{ t('proposed_by_title') }}</dt><dd>{{ row.proposer }}</dd>{% endif %}
     {% if parent %}<dt>{{ t('parent') }}</dt><dd>{% if parent.kind in ('task', 'subtask', 'decision') %}<a href="/zadania/{{ parent.key }}">{{ parent.ref }} {{ parent.title }}</a>{% else %}{{ parent.summary }}{% endif %}</dd>{% endif %}
     {% if links.blocked_by %}<dt>{{ t('blocked_by') }}</dt><dd>{% for b in links.blocked_by %}<a href="/zadania/{{ b.key }}">{{ b.ref }}</a> <span class="ts ts-{{ b.status }}">{{ t('ts_' ~ b.status) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
     {% if links.blocks %}<dt>{{ t('blocks') }}</dt><dd>{% for b in links.blocks %}<a href="/zadania/{{ b.key }}">{{ b.ref }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
@@ -63,6 +64,11 @@
         data-error="{{ t('err_window_month') }}">
       <button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('accept_btn') }}</button>
     {% endcall %}
+  </section>
+  <section class="card" aria-labelledby="a-reject">
+    <h3 id="a-reject">{{ icon('close') }}{{ t('reject_btn') }}</h3>
+    <p class="dim">{{ t('reject_one_help') }}</p>
+    <p><a class="btn danger" href="/zadania/{{ item.key }}/odrzuc">{{ icon('close', '', 16) }}{{ t('reject_btn') }}</a></p>
   </section>
   {% endif %}
 

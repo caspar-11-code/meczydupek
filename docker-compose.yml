@@ -7,7 +7,7 @@ name: meczydupek
 services:
   bot:
     build: .
-    image: meczydupek-bot:0.6.1
+    image: meczydupek-bot:0.7.0
     container_name: meczydupek
     restart: unless-stopped
     user: "${MDK_UID:-10001}:${MDK_GID:-10001}"
@@ -33,7 +33,7 @@ services:
 
   panel:
     build: .
-    image: meczydupek-bot:0.6.1
+    image: meczydupek-bot:0.7.0
     container_name: meczydupek-panel
     profiles: [panel]
     restart: unless-stopped
@@ -49,7 +49,7 @@ services:
     volumes:
       - ./config:/app/config        # do zapisu: panel zmienia config.yaml (bot czyta tylko do odczytu)
       - ./data:/app/data
-      - ${MDK_DOCS:-./dokumenty}:/docs:ro
+      - ${MDK_DOCS:-./dokumenty}:/docs   # do zapisu: wgrywanie i usuwanie plików na ekranie Baza wiedzy (bot tylko czyta)
     healthcheck:
       test: ["CMD", "python", "-m", "app.panel.healthcheck"]
       interval: 60s

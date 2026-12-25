@@ -61,7 +61,7 @@ flowchart LR
   subgraph Serwer["Twój serwer (Docker Compose)"]
     Bot["Męczydupek<br/>Python 3.12 · APScheduler · SQLite"]
     Ollama["Ollama (opcjonalnie)<br/>LLM + embeddingi"]
-    Docs[("Katalog dokumentów<br/>tylko do odczytu")]
+    Docs[("Katalog dokumentów<br/>bot tylko czyta")]
     Bot -- "lokalnie, bez publicznego portu" --> Ollama
     Docs -. "indeks po zatwierdzeniu" .-> Bot
   end
@@ -108,9 +108,9 @@ Pełna dokumentacja po angielsku (obszerniejsza): [docs/en/](docs/README.md).
 ## Panel administratora
 
 Opcjonalny panel w przeglądarce na serwerze (`docker compose --profile panel up -d panel`, tylko `127.0.0.1:8780`):
-stan bota oraz harmonogram, przypomnienia, osoby i liderzy, baza wiedzy, AI i tryb – bez edycji YAML; przegląd zadań
-z Jiry i akceptacja propozycji z `/dodaj` (zmiany wykonuje bot, jak komendy Discorda). Motyw jasny i ciemny. Każda
-zmiana sprawdzana jak w bocie, zapisana w dzienniku i do cofnięcia. Opis: [docs/pl/10_PANEL_ADMINISTRATORA.md](docs/pl/10_PANEL_ADMINISTRATORA.md).
+stan bota oraz harmonogram, przypomnienia, osoby i liderzy, AI i tryb – bez edycji YAML; wgrywanie i usuwanie dokumentów bazy
+wiedzy; przegląd zadań z Jiry, akceptacja i odrzucanie propozycji z `/dodaj` (zmiany wykonuje bot, jak komendy Discorda). Motyw jasny i ciemny. Każda
+zmiana ustawień sprawdzana jak w bocie, zapisana w dzienniku i do cofnięcia. Opis: [docs/pl/10_PANEL_ADMINISTRATORA.md](docs/pl/10_PANEL_ADMINISTRATORA.md).
 
 ## Wdrożenie w Twoim zespole
 

@@ -84,11 +84,11 @@ ai:
   llm_model: "SpeakLeash/bielik-11b-v3.1-instruct:Q8_0"
   embed_model: "bge-m3"
   gpu_device: "……"                      # numer karty z nvidia-smi
-  docs_path: /docs
+  docs_path: /docs                      # katalog dokumentów; pliki dodaje i usuwa panel („Baza wiedzy”) albo ręcznie
   keep_alive: "20m"                     # po 20 min bez pytań model zwalnia pamięć GPU; potem wczytuje się od nowa
   questions_per_user_per_day: 20
   keep_questions_days: 30
-  # exclude_name_patterns: pliki z tymi fragmentami nazwy nie trafiają do bazy wiedzy. Bez tego klucza lista domyślna:
+  # exclude_name_patterns: pliki z tymi fragmentami nazwy nie trafiają do bazy wiedzy (zmiana działa od razu). Bez tego klucza lista domyślna:
   # language: pl – polskie i angielskie słowa (budżet, stawk, wynagrodz, umow, faktur … budget, salar, invoice …),
   # language: en – angielskie (budget, salar, payroll, invoice, contract, cost, estimat, timesheet …).
   # exclude_name_patterns: [budżet, budzet, stawk, wynagrodz, roboczogodzin, umow, kosztorys, faktur, rachun, wniosek, finans]

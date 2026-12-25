@@ -1,4 +1,4 @@
-"""Ekrany panelu: Przegląd, prośby do bota, Podgląd, Baza wiedzy, Tryb, Historia i dziennik."""
+"""Ekrany panelu: Przegląd, prośby do bota, Podgląd, Tryb, Historia i dziennik."""
 
 from __future__ import annotations
 
@@ -52,6 +52,8 @@ async def ask(request: Request, user: dict = Depends(require_user)):
     args: dict = {}
     if kind == "reindex":
         args["approve"] = form.get("approve") == "1"
+        if args["approve"]:  # tylko pliki, które były w pytaniu; wgrane później poczekają na swoje
+            args["names"] = [str(name) for name in form.getlist("names")]
     if kind == "preview":
         try:
             args["days"] = max(1, min(31, int(str(form.get("days", "7")))))
@@ -80,21 +82,6 @@ async def preview(request: Request, user: dict = Depends(require_user)):
         days[-1][1].append(entry)
     recipients = sorted({e["to"] for e in entries}, key=lambda r: (r != CHANNEL, r))
     return render(request, "preview.html", box=box, days=days, recipients=recipients, channel=CHANNEL)
-
-
-# --- Baza wiedzy ----------------------------------------------------------------------------------
-
-
-@router.get("/baza-wiedzy", response_class=HTMLResponse)
-async def knowledge(request: Request, user: dict = Depends(require_user)):
-    st = panel(request)
-    cfg = st.config()[0]
-    status = st.bot_status() or {}
-    return render(
-        request, "knowledge.html", cfg=cfg, docs=st.documents(cfg) if cfg else None,
-        ai_enabled=bool((status.get("ai") or {}).get("enabled")) or bool(cfg and cfg.ai.enabled),
-        box=request_box(st, request, "reindex"),
-    )
 
 
 # --- Tryb -------------------------------------------------------------------------------------------

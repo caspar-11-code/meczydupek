@@ -1,6 +1,6 @@
 # Męczydupek (MTB) – instrukcja dla zespołu
 
-Bot zadań i terminów zespołu PROJ · wersja 0.6.0 · stan na 25/12/2026
+Bot zadań i terminów zespołu PROJ · wersja 0.7.0 · stan na 25/12/2026
 
 ## W skrócie
 
@@ -67,7 +67,9 @@ Zmienić może: osoba odpowiedzialna, wsparcie, lider rezultatu albo koordynacja
   można zostawić puste, termin – DD/MM/RRRR albo MM/RRRR;
   lider epiku i koordynacja dostają informację.
 - **`/akceptuj <klucz> <osoba> [MM/RRRR–MM/RRRR]`** – każdy z zespołu: ustawia osobę i okno nowego zadania (bez okna:
-  od dziś do terminu z `/dodaj`), zdejmuje `do-akceptacji`; osoba dostaje informację.
+  od dziś do terminu z `/dodaj`), zdejmuje `do-akceptacji`; osoba dostaje informację. Propozycję może też odrzucić
+  administrator w panelu – wtedy zgłaszający z konfiguracji bota dostaje wiadomość (z powodem, jeśli go podano),
+  a zadanie zostaje w Jirze zamknięte z etykietą `odrzucone`.
   Przykład: `/akceptuj klucz:PROJ-170 osoba:Michał okno:02/2027–03/2027`
 
 ### Decyzje i podsumowania

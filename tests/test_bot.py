@@ -76,7 +76,7 @@ def test_reindex_command_approves_documents(service):
     calls = []
     assistant = SimpleNamespace(
         reindex=lambda: calls.append("pokaz") or "Indeks gotowy",
-        approve_and_reindex=lambda: calls.append("zatwierdz") or "Zatwierdzone",
+        approve_and_reindex=lambda names: calls.append("zatwierdz") or "Zatwierdzone",
     )
     coordinator, member = FakeInteraction(100), FakeInteraction(101)
 

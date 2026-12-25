@@ -55,6 +55,15 @@ def make_client(tmp_path, data=None, docs=None, **extra) -> tuple[TestClient, Cl
     return TestClient(app, follow_redirects=False), clock, settings
 
 
+def some_docs(tmp_path):
+    """Katalog dokumentów z plikiem nowym, z nieobsługiwanym i w podkatalogu: ekran Baza wiedzy ma wtedy wszystkie formularze."""
+    folder = tmp_path / "dokumenty"
+    (folder / "podkatalog").mkdir(parents=True)
+    for name in ("notatki.md", "program.exe", "podkatalog/lista.txt"):
+        (folder / name).write_text("tekst", encoding="utf-8")
+    return folder
+
+
 def csrf_of(html: str) -> str:
     return re.search(r'name="csrf" value="([^"]+)"', html).group(1)
 

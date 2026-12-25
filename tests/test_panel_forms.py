@@ -278,21 +278,6 @@ def test_preview_messages_formatted_like_discord():
     assert str(discord_html("[x](javascript:alert(1))")) == "[x](javascript:alert(1))"
 
 
-def test_knowledge_base_screen(tmp_path):
-    docs = tmp_path / "dokumenty"
-    docs.mkdir()
-    for name in ("notatki.md", "nowy.txt", "budżet 2027.xlsx", "program.exe"):
-        (docs / name).write_text("x", encoding="utf-8")
-    client, _, _ = logged_in(tmp_path, docs=docs)
-    client.app.state.panel.bot_store.set_json("ai_documents_approved", ["notatki.md"])
-    page = client.get("/baza-wiedzy").text
-    assert "Nowe – czekają na zatwierdzenie (1)" in page and "<code>nowy.txt</code>" in page
-    assert "W indeksie (1)" in page and "nazwa zawiera „budzet”" in page and "nieobsługiwany typ" in page
-    token = page_csrf(client, "/baza-wiedzy")
-    client.post("/prosba", data={"kind": "reindex", "approve": "1", "csrf": token, "next": "/baza-wiedzy"})
-    assert client.app.state.panel.requests()[0]["args"] == {"approve": True}
-
-
 def test_panel_and_bot_share_queue(tmp_path, plan, work, items):
     """Prośba z panelu → bot (most) ją wykonuje → panel pokazuje ten sam wynik co /mdk-podglad."""
     client, _, settings = logged_in(tmp_path)

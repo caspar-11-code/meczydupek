@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ t('reject_title') }} – {{ t('tasks_title') }}{% endblock %}
+{% block content %}
+<a class="back" href="/zadania">{{ icon('arrow-left', '', 16) }}{{ t('back_to_tasks') }}</a>
+<h1>{{ t('reject_title') }}</h1>
+<section class="card reject" aria-labelledby="rej-{{ item.key }}">
+  <div class="task-title" id="rej-{{ item.key }}"><span class="ref">{{ item.key }}</span> <a href="/zadania/{{ item.key }}">{{ item.title or item.summary }}</a></div>
+  <div class="task-meta">
+    {% if row.area %}<span class="flag accept">{{ row.area }}</span>{% endif %}
+    <span class="dim">{{ t('due') }}: {{ item.due | d if item.due else t('due_none') }}</span>
+    {% if item.created %}<span class="dim"><span class="wide-only" aria-hidden="true">· </span>{{ t('added') }}: {{ item.created | dt }}</span>{% endif %}
+    {% if row.proposer %}<span class="dim"><span class="wide-only" aria-hidden="true">· </span>{{ t('proposed_by') }}: <strong>{{ row.proposer }}</strong></span>{% endif %}
+  </div>
+  <p>{{ t('reject_intro') }}</p>
+  <p class="muted">{{ icon('send', '', 14) }} {{ note }}</p>
+  <form method="post" action="/zadania/akcja">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="reject">
+    <input type="hidden" name="key" value="{{ item.key }}">
+    <input type="hidden" name="back" value="list">
+    <input type="hidden" name="confirmed" value="1">
+    <label for="reason">{{ t('reason_opt') }}</label>
+    <textarea id="reason" name="reason" maxlength="500" rows="3">{{ reason }}</textarea>
+    <div class="formbar">
+      <button type="submit" class="danger">{{ icon('close', '', 16) }}{{ t('reject_confirm_btn') }}</button>
+      <a class="btn" href="/zadania">{{ t('cancel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

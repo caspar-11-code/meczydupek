@@ -78,18 +78,23 @@ class PanelDB:
 
     # --- dziennik ------------------------------------------------------------------
 
-    def log(self, when: datetime, login: str | None, ip: str | None, action: str, details: Any = None) -> None:
-        self.insert(
+    def log(self, when: datetime, login: str | None, ip: str | None, action: str, details: Any = None) -> int:
+        return self.insert(
             "INSERT INTO audit (ts, login, ip, action, details) VALUES (?, ?, ?, ?, ?)",
             (iso(when), login, ip, action, json.dumps(details, ensure_ascii=False) if details is not None else None),
         )
 
+    @staticmethod
+    def _entry(r: tuple) -> dict:
+        return {"id": r[0], "ts": r[1], "login": r[2], "ip": r[3], "action": r[4], "details": json.loads(r[5]) if r[5] else None}
+
     def audit(self, limit: int = 100) -> list[dict]:
         rows = self.execute("SELECT id, ts, login, ip, action, details FROM audit ORDER BY id DESC LIMIT ?", (limit,))
-        return [
-            {"id": r[0], "ts": r[1], "login": r[2], "ip": r[3], "action": r[4], "details": json.loads(r[5]) if r[5] else None}
-            for r in rows
-        ]
+        return [self._entry(r) for r in rows]
+
+    def audit_entry(self, entry_id: int) -> dict | None:
+        rows = self.execute("SELECT id, ts, login, ip, action, details FROM audit WHERE id = ?", (entry_id,))
+        return self._entry(rows[0]) if rows else None
 
     # --- wersje config ---------------------------------------------------------------
 

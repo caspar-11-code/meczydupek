@@ -50,6 +50,33 @@ def title_without_id(summary: str) -> str:
     return summary
 
 
+# Etykiety w Jirze (te same przy każdym języku bota).
+ACCEPT_LABEL = "do-akceptacji"  # propozycja z /dodaj, czeka na /akceptuj
+# „Gotowe + odrzucone”: pomysł zamknięty bez zadania (zwyczaj zespołu, docs/pl/02) albo propozycja z /dodaj odrzucona w panelu.
+REJECTED_LABEL = "odrzucone"
+
+# Dopisek /dodaj w opisie zadania, w obu językach bota i w starszym brzmieniu sprzed 0.2.2
+# („Dodane 17/12/2026 przez Discord: Bartek. Czeka na akceptację …”). Imię pochodzi z ID konta Discorda (config.people),
+# a u gościa z rolą zespołu to nazwa i konto: „Ola (@ola.k)”. Imię bierzemy zachłannie do OSTATNIEGO „. Czeka na akceptacj…”
+# w wierszu: gość z nazwą „Michał. Czeka na akceptację” zostaje gościem („… (@konto)”), a nie Michałem z zespołu.
+PROPOSAL_NOTE_RE = re.compile(
+    r"(?:Dodane|Added)(?: (\d{2}/\d{2}/\d{4}))? (?:przez|via) Discord: (.+)\. (?:Czeka na akceptacj|Waiting for acceptance)"
+)
+
+
+def hidden_as_rejected(item: "Item") -> bool:
+    """Odrzucone zadanie, podzadanie albo decyzja: zostaje w Jirze, ale bot go nie pokazuje. Powrót propozycji: w Jirze
+    zdjąć „odrzucone”, dodać „do-akceptacji” i przenieść do Do zrobienia.
+    Odrzucone pomysły bot widzi jak dotąd (zamknięte pomysły w indeksie AI i w podpowiedziach do nowych pomysłów)."""
+    return REJECTED_LABEL in item.labels and item.kind in ("task", "subtask", "decision")
+
+
+def proposal_author(description: str) -> str | None:
+    """Kto dodał propozycję przez /dodaj – z dopisku bota na końcu opisu (ostatni pasujący, bo opis pisze zgłaszający)."""
+    found = PROPOSAL_NOTE_RE.findall(description or "")
+    return found[-1][1].strip() if found else None
+
+
 @dataclass
 class Item:
     key: str

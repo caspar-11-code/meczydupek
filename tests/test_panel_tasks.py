@@ -175,3 +175,71 @@ def test_rows_show_each_person_once(cfg, plan, items):
     for row in with_support:
         assert not set(row.owners) & set(row.support) or row.owners == row.support, row.item.ref
     assert all("Damian" not in r.owners + r.support + [r.leader] for r in rows)
+
+
+# --- odrzucenie propozycji i kto ją zgłosił --------------------------------------------------------
+
+
+def test_proposer_shown_and_reject_needs_confirmation(tmp_path, items):
+    client, _, settings = logged_in(tmp_path)
+    with_items(settings, items)
+    page = client.get("/zadania").text
+    assert "zgłasza: <strong>Tomek</strong>" in page
+    assert f'href="/zadania/{ACCEPT_KEY}/odrzuc"' in page and ">Odrzuć<" in page.replace("</svg>", ">")
+    detail = client.get(f"/zadania/{ACCEPT_KEY}").text
+    assert "<dt>Zgłasza</dt><dd>Tomek</dd>" in detail and f'href="/zadania/{ACCEPT_KEY}/odrzuc"' in detail
+
+    confirm = client.get(f"/zadania/{ACCEPT_KEY}/odrzuc")
+    assert confirm.status_code == 200
+    text = confirm.text
+    assert "Odrzucić propozycję?" in text and "etykietą „odrzucone”" in text and "nic się nie usuwa" in text
+    assert "Tomek dostanie wiadomość na Discordzie" in text and 'name="confirmed" value="1"' in text
+    r101 = next(k for k, i in items.items() if i.plan_id == "R1-01")
+    assert client.get(f"/zadania/{r101}/odrzuc").status_code == 409  # to nie jest propozycja
+    assert client.get("/zadania/PROJ-99999/odrzuc").status_code == 404
+
+    csrf = page_csrf(client, f"/zadania/{ACCEPT_KEY}/odrzuc")
+    base = {"csrf": csrf, "key": ACCEPT_KEY, "action": "reject", "back": "list"}
+    # bez potwierdzenia (np. bez JavaScriptu albo sklejony formularz) – tylko strona potwierdzenia
+    unconfirmed = client.post("/zadania/akcja", data=base | {"reason": "dubel"})
+    assert unconfirmed.status_code == 200 and "Odrzucić propozycję?" in unconfirmed.text
+    forbidden = client.post("/zadania/akcja", data=base | {"confirmed": "1", "reason": "za 300 zł"})
+    assert forbidden.status_code == 400 and "Tym się nie zajmuję" in forbidden.text and "za 300 zł" in forbidden.text
+    not_proposal = client.post("/zadania/akcja", data={"csrf": csrf, "key": r101, "action": "reject", "confirmed": "1"})
+    assert not_proposal.status_code == 409 and "nie czeka na akceptację" in not_proposal.text
+    assert requests(settings) == []
+
+    ok = client.post("/zadania/akcja", data=base | {"confirmed": "1", "reason": "  Robi to już R4-02. "})
+    assert ok.status_code == 303 and ok.headers["location"].startswith("/zadania?prosba=")
+    queued = requests(settings)
+    assert [(r["kind"], r["who"], r["args"]) for r in queued] == [
+        ("task", "admin", {"action": "reject", "ref": ACCEPT_KEY, "reason": "Robi to już R4-02."})
+    ]
+    assert f"zadanie #{queued[0]['id']} · Odrzuć · {ACCEPT_KEY}" in client.get("/historia").text
+
+    client.get("/jezyk/en")
+    page = client.get("/zadania").text
+    assert "proposed by: <strong>Tomek</strong>" in page
+    text = client.get(f"/zadania/{ACCEPT_KEY}/odrzuc").text
+    assert "Reject this proposal?" in text and "Tomek gets a Discord message" in text
+
+
+def test_reject_note_for_guest_coordination_and_unknown(tmp_path, items):
+    client, _, settings = logged_in(tmp_path)
+    data = bot_items(items)
+    notes = {
+        "PROJ-901": "Dodane 18/12/2026 przez Discord: Ola (@ola.k). Czeka na akceptację (/akceptuj – może każdy z zespołu).",
+        "PROJ-902": "Added 18/12/2026 via Discord: Damian. Waiting for acceptance (/accept – anyone on the team).",
+        "PROJ-903": "Opis bez dopisku bota.",
+    }
+    for key, note in notes.items():
+        data[key] = replace(data[ACCEPT_KEY], key=key, description=note)
+    store = Store(settings.bot_db)
+    store.save_items("last", data)
+    store.close()
+    page = client.get("/zadania").text
+    assert "zgłasza: <strong>Ola (@ola.k)</strong>" in page and "zgłasza: <strong>koordynacja</strong>" in page
+    assert ">Damian<" not in page
+    assert "Ola (@ola.k) nie ma w konfiguracji bota" in client.get("/zadania/PROJ-901/odrzuc").text
+    assert "Propozycję dodała koordynacja, więc wiadomości nie będzie." in client.get("/zadania/PROJ-902/odrzuc").text
+    assert "Nie wiadomo, kto dodał tę propozycję" in client.get("/zadania/PROJ-903/odrzuc").text

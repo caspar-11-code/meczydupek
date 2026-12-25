@@ -11,12 +11,14 @@ import asyncio
 import copy
 import hashlib
 import logging
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from . import __version__
 from .actions import ActionError, Actor
+from .ai.documents import REINDEX_ERROR_KEY, forget_documents
 from .config import ICONS, Config, ConfigError, parse_config
 from .discovery import Schema, discover
 from .i18n import set_language, tr
@@ -28,11 +30,12 @@ from .service import sanitize
 log = logging.getLogger(__name__)
 
 STATUS_KEY = "panel_status"
-REQUEST_KINDS = ("sync", "preview", "reindex", "mode", "check_people", "jira_test", "task", "avatar")
+REQUEST_KINDS = ("sync", "preview", "reindex", "forget", "mode", "check_people", "jira_test", "task", "avatar")
 AVATARS = Path(__file__).parent / "panel" / "static"  # awatar-<wariant>.png, wszystkie w obrazie bota
 # Zmiany zadań z panelu – te same funkcje co komendy Discorda (/zrobione, /wtoku, /blokada, /odblokuj, /przesun,
-# /akceptuj). Z panelu nic się w Jirze nie usuwa.
-TASK_ACTIONS = ("done", "in_progress", "blocked", "unblock", "move", "accept")
+# /akceptuj) oraz odrzucenie propozycji (tylko w panelu: zamknięcie z etykietą „odrzucone”). Z panelu nic się w Jirze
+# nie usuwa.
+TASK_ACTIONS = ("done", "in_progress", "blocked", "unblock", "move", "accept", "reject")
 
 # Te ustawienia działają dopiero po restarcie bota (połączenia i wykrywanie schematu Jiry robione przy starcie).
 RESTART_KEYS: tuple[tuple[str, ...], ...] = (
@@ -250,6 +253,7 @@ class PanelBridge:
             request = store.claim_panel_request(self.service.now())
             if request is None:
                 break
+            await self.reload()  # prośba wysłana zaraz po zapisie ustawień działa już według nich
             try:
                 result, status = await self.handle(request["kind"], request["args"], request.get("who")), "done"
             except Exception as exc:
@@ -287,7 +291,12 @@ class PanelBridge:
             days = max(1, min(31, int(args.get("days", 7))))
             return await asyncio.to_thread(self.preview, days)
         if kind == "reindex":
-            return {"text": await asyncio.to_thread(bot.reindex_text, bool(args.get("approve")))}
+            text = await asyncio.to_thread(bot.reindex_text, bool(args.get("approve")), args.get("names"))
+            if bot.assistant is None or service.store.get(REINDEX_ERROR_KEY):
+                raise ValueError(text)  # w panelu „błąd”, nie „gotowe”
+            return {"text": text}
+        if kind == "forget":
+            return {"text": await asyncio.to_thread(self.forget, [str(n) for n in args.get("names") or []])}
         if kind == "mode":
             mode = args.get("mode")
             if mode not in ("shadow", "live"):
@@ -307,6 +316,14 @@ class PanelBridge:
         if kind == "avatar":
             return await self.set_avatar(str(args.get("icon") or service.cfg.icon))
         raise ValueError(tr("Nieznana prośba panelu: {kind}").format(kind=kind))
+
+    def forget(self, names: list[str]) -> str:
+        """Pliki usunięte w panelu: bot od razu przestaje z nich korzystać, także gdy AI jest teraz wyłączone."""
+        assistant = self.bot.assistant
+        with assistant.indexing if assistant is not None else nullcontext():
+            count = forget_documents(self.service.store, self.jobs.data / "ai_index.db", names)
+        return tr("Usunięte z bazy wiedzy: {names}. Fragmentów usuniętych z indeksu: {count}.").format(
+            names=", ".join(names), count=count)
 
     async def set_avatar(self, name: str) -> dict:
         """Awatar bota na Discordzie = ikona z panelu. Obraz jest w plikach bota, więc z panelu nie przychodzi żaden plik."""
@@ -333,6 +350,7 @@ class PanelBridge:
             "unblock": lambda: acts.odblokuj(actor, ref),
             "move": lambda: acts.przesun(actor, ref, text("month"), text("reason")),
             "accept": lambda: acts.akceptuj(actor, ref, text("person"), text("window") or None),
+            "reject": lambda: acts.odrzuc(actor, ref, text("reason") or None),
         }
         try:
             async with self.bot.write_lock:

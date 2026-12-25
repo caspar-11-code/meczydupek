@@ -32,7 +32,7 @@ SECURITY_HEADERS = {
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
 }
-MAX_BODY = 1_000_000  # bajtów; największy formularz panelu ma kilkanaście kB, większe żądanie → 413
+MAX_BODY = 1_000_000  # bajtów; największy formularz panelu ma kilkanaście kB, większe żądanie → 413 (wgrywanie plików: knowledge.py)
 
 
 def create_app(settings: PanelSettings | None = None) -> FastAPI:
@@ -159,10 +159,11 @@ def create_app(settings: PanelSettings | None = None) -> FastAPI:
             return JSONResponse({"error": "brak"}, status_code=404)
         return {"status": found["status"], "done": found["status"] in ("done", "error")}
 
-    from . import forms, look, tasks, views
+    from . import forms, knowledge, look, tasks, views
 
     app.include_router(views.router)
     app.include_router(forms.router)
     app.include_router(tasks.router)
     app.include_router(look.router)
+    app.include_router(knowledge.router)
     return app

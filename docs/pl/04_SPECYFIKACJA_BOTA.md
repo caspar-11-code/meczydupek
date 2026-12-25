@@ -94,6 +94,7 @@ Każdy zapis w Jirze idzie z konta usługowego z komentarzem „przez Discord: <
 | `/pomysl <tekst>` | nowy Pomysł w Jirze (status Pomysły) z autorem i datą; w etapie AI – propozycja epiku | każdy |
 | `/dodaj <tytuł> [epik] [opis] [termin]` | nowe Zadanie z etykietą `do-akceptacji`, bez osoby; termin (DD/MM/RRRR albo MM/RRRR) opcjonalny; info dla lidera epiku i koordynacji | każdy |
 | `/akceptuj <klucz> <osoba> [<MM/RRRR>–<MM/RRRR>]` | ustawia osobę i okno (bez okna: od dziś do terminu z `/dodaj`), zdejmuje `do-akceptacji` | każdy z zespołu (od 0.2.2) |
+| (panel, od 0.7.0) odrzucenie propozycji z `/dodaj` | zdejmuje `do-akceptacji`, dodaje `odrzucone`, status Gotowe, komentarz z loginem panelu i powodem (opcjonalnym); wiadomość dla zgłaszającego z config z ID Discorda (imię z dopisku „Dodane … przez Discord: …” w opisie); odrzucone zadania, podzadania i decyzje bot pomija w danych, przypomnieniach i raportach (raport zmian: „Odrzucone”); pomysły z `odrzucone` widzi jak dotąd; komendy na Discordzie nie ma | administratorzy panelu |
 | `/ustalenia` | otwarte decyzje (U, A, S i ustalenia do potwierdzenia) z terminami i osobami | każdy |
 | `/ustalone [szukaj]` | ustalenia Z (wyszukiwanie w tytułach i opisach) | każdy |
 | `/podsumowanie [tydzien\|miesiac]` | podsumowanie na żądanie (rozdz. 5) | każdy |
@@ -143,7 +144,8 @@ Podgląd po angielsku: `python scripts/preview.py --jezyk en`. `/mdk-status` pok
   zablokowane – liczba, nowe pomysły, nowe zadania do akceptacji, decyzje z terminem w przyszłym tygodniu.
 - **Raport dla Damiana (prywatnie, piątek):** jak wyżej, plus szczegóły spóźnień i blokad.
 - **Raport zmian w planie (prywatnie dla Damiana, codziennie 08:00, tylko jeśli były zmiany):** zmienione
-  daty startu i terminy, osoby przypisane i „Wsparcie”, nowe i zamknięte elementy, zmiany statusów decyzji.
+  daty startu i terminy, osoby przypisane i „Wsparcie”, nowe i zamknięte elementy, odrzucone propozycje (od 0.7.0),
+  zmiany statusów decyzji.
   `/mdk-oglos` publikuje skrót na kanale.
 - **Kopia planu do raportów (Z35):** co piątek `data/exports/plan_RRRR-MM-DD.xlsx` – ID, klucz, tytuł,
   epik, odpowiedzialny, wsparcie, start, termin, status; osobny arkusz z decyzjami. Bez żadnych godzin.
@@ -201,8 +203,11 @@ danych poza serwer. Przełącznik `ai.enabled: false` wyłącza całe AI bez wp�
     („zł”, „PLN”, „brutto”, „netto”, „stawka”, „wynagrodzenie”, „roboczogodzin”, „osobomiesi”, „estymac”).
     Ten sam filtr sprawdza odpowiedzi modelu przed wysłaniem – gdy zadziała, idzie zdanie z „Zasad treści”.
   - Indeks: SQLite + numpy; fragmenty ok. 800–1200 znaków z zakładką; reindeksacja w nocy i `/mdk-reindeks`.
-    Nowe pliki trafiają do indeksu dopiero po zatwierdzeniu przez koordynację: `/mdk-reindeks nowe:zatwierdz`
-    albo poleceniem `--indeksuj` w systemie bota.
+    Nowe pliki trafiają do indeksu dopiero po zatwierdzeniu przez koordynację: w panelu (ekran „Baza wiedzy”, od 0.7.0
+    także wgrywanie, zastępowanie i usuwanie plików), komendą `/mdk-reindeks nowe:zatwierdz` albo poleceniem
+    `--indeksuj` w systemie bota. O usuniętym pliku bot zapomina od razu, bez przebudowy.
+  - Każdy dokument czyta osobny proces (`app/ai/reader.py`) z limitem czasu, pamięci i długości tekstu i bez tokenów,
+    więc uszkodzony albo spreparowany plik nie zatrzyma bota.
 - **Komendy AI:**
   - `/zapytaj <pytanie>` – odpowiedź po polsku (do ok. 1200 znaków) wyłącznie na podstawie znalezionych
     fragmentów, ze źródłami [klucz Jiry / plik]. Brak w źródłach → „Nie znalazłem tego w Jirze ani
@@ -217,7 +222,8 @@ danych poza serwer. Przełącznik `ai.enabled: false` wyłącza całe AI bez wp�
   i umowy – odmowa bez wywołania modelu.
 
 ## 8. Bezpieczeństwo
-- Kontener bota jako użytkownik bez uprawnień root; katalog dokumentów tylko do odczytu; zapis tylko do `data/`.
+- Kontener bota jako użytkownik bez uprawnień root; katalog dokumentów tylko do odczytu (pliki zapisuje
+  w nim wyłącznie panel); zapis tylko do `data/`.
 - Brak portów otwartych na zewnątrz; Ollama tylko lokalnie: w wewnętrznej sieci Compose (port 11434 nie
   słucha na hoście), a na serwerze z WSL2 (docker-compose.override.yml) – tylko na 127.0.0.1:11435.
 - Sekrety tylko w `.env` (uprawnienia 600); nigdy w repozytorium, logach, raportach ani wiadomościach.

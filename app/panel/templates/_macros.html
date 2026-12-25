@@ -7,7 +7,7 @@
 <section class="card request">
   <h2 class="sub">{{ t('rk_' ~ box.kind) }} · #{{ box.id }} {{ status_chip(box.status, t) }} <small>{{ box.created | dt }}{% if box.who %} · {{ box.who }}{% endif %}</small></h2>
   {% if box.status in ('pending', 'running') %}
-  <p class="waiting" data-poll="{{ box.id }}">{{ t('waiting') }}</p>
+  <p class="waiting" data-poll="{{ box.id }}" data-done="{{ t('request_ready') }}">{{ t('waiting') }}</p>
   {% elif box.result and box.result.text %}
   <pre class="result">{{ box.result.text | plain }}</pre>
   {% endif %}
@@ -15,12 +15,12 @@
 {% endif %}
 {%- endmacro %}
 
-{% macro ask(kind, label, csrf, next, extra={}, cls='') -%}
-<form method="post" action="/prosba" class="inline">
+{% macro ask(kind, label, csrf, next, extra={}, cls='', confirm='') -%}
+<form method="post" action="/prosba" class="inline"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="kind" value="{{ kind }}">
   <input type="hidden" name="next" value="{{ next }}">
-  {% for k, v in extra.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  {% for k, v in extra.items() %}{% for one in ([v] if v is string else v) %}<input type="hidden" name="{{ k }}" value="{{ one }}">{% endfor %}{% endfor %}
   <button type="submit" class="{{ cls }}">{{ label }}</button>
 </form>
 {%- endmacro %}

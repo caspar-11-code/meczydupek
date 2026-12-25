@@ -271,7 +271,7 @@ button:active, .btn:active { transform: translateY(1px); }
 button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.primary:hover, .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
 button.danger, .btn.danger { border-color: var(--err-line); color: var(--err); background: var(--surface); }
-button.danger:hover { background: var(--err-soft); border-color: var(--err); color: var(--err); }
+button.danger:hover, .btn.danger:hover { background: var(--err-soft); border-color: var(--err); color: var(--err); }
 button.small, .btn.small { min-height: 34px; padding: .3rem .75rem; font-size: .88rem; }
 button.block { width: 100%; }
 button.link { background: none; border: 0; padding: 0; min-height: 0; text-decoration: underline; color: var(--accent-text); font-weight: 500; }
@@ -308,7 +308,10 @@ details summary { cursor: pointer; color: var(--accent-text); font-weight: 650; 
 .accept-list { display: grid; gap: .8rem; }
 .accept-item { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .85rem 1rem; background: var(--surface-2); }
 .accept-item form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-start; margin-top: .6rem; }
-.accept-item form > button { margin-top: 1.45rem; }
+.accept-item form > button, .accept-item form > .reject-link { margin-top: 1.45rem; }
+.accept-item form > .reject-link { margin-left: auto; }
+.card.reject form { display: flex; flex-direction: column; gap: .35rem; margin-top: .8rem; max-width: 42rem; }
+.card.reject form label { font-weight: 650; }
 .accept-item form > div { display: flex; flex-direction: column; gap: .2rem; }
 .accept-item form label { font-size: .8rem; font-weight: 700; color: var(--dim); }
 dl.facts { display: grid; grid-template-columns: minmax(140px, 30%) minmax(0, 1fr); gap: .5rem 1rem; margin: 0; }
@@ -321,6 +324,22 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .back { display: inline-flex; align-items: center; gap: .35rem; font-weight: 650; text-decoration: none; margin-bottom: .6rem; }
 .empty { text-align: center; padding: 2rem 1rem; color: var(--muted); }
 .empty .ic { color: var(--dim); }
+
+/* --- baza wiedzy: wgrywanie i lista plików ------------------------------------------------------ */
+.drop { position: relative; display: grid; justify-items: center; gap: .45rem; padding: 1.7rem 1rem; text-align: center; cursor: pointer;
+  background: var(--surface-2); border: 2px dashed var(--field-line); border-radius: var(--radius); transition: border-color .15s, background .15s; }
+.drop .ic { color: var(--accent-text); }
+.drop:hover, .drop.over { border-color: var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* pole pliku leży niewidoczne na całej ramce: kliknięcie i upuszczenie obsługuje sama przeglądarka */
+.js .drop input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
+.picked { list-style: none; display: grid; gap: .3rem; margin: .8rem 0 0; padding: 0; }
+.picked li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; }
+.picked strong { font-weight: 650; overflow-wrap: anywhere; }
+.doc-name strong { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.docs-facts { overflow-wrap: anywhere; } /* długa ścieżka katalogu nie rozpycha strony na telefonie */
+.doc-name .ic { margin-right: .5rem; color: var(--dim); }
+.doc-act { text-align: right; }
 
 /* --- wygląd: ikona bota --------------------------------------------------------------------- */
 .picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
@@ -438,6 +457,7 @@ main.narrow { max-width: 480px; margin: 10vh auto; padding: 1rem; }
   table.list.stack, table.list.stack tbody, table.list.stack tr, table.list.stack td { display: block; width: 100%; }
   table.list.stack tr { border-bottom: 1px solid var(--line); padding: .5rem 0; }
   table.list.stack td { border: 0; padding: .15rem .2rem; }
+  .docs .doc-act { text-align: left; padding-top: .45rem; }
   table.list.stack td[data-label]::before { content: attr(data-label) ": "; color: var(--dim); font-size: .8rem; font-weight: 700; }
   .toast { left: 1rem; right: 1rem; top: calc(var(--top-h) + .75rem); max-width: none; }
 }

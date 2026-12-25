@@ -75,7 +75,8 @@ were not enough and nobody wanted to chase people by hand.
 
 **Project knowledge base (local RAG)**
 - Indexes Jira (tasks, decisions with their outcomes, ideas, epics) and the documents you put in one folder
-  (`.md`, `.txt`, `.docx`, `.xlsx`, `.pdf`). New files enter the index only after an admin approves them.
+  (`.md`, `.txt`, `.docx`, `.xlsx`, `.pdf`). You upload, replace and delete the documents in the admin
+  panel; new files enter the index only after an admin approves them.
 - `/ask <question>` answers only from what it found and lists the sources (Jira key or file name). If nothing
   matches, it says so instead of guessing. `/suggest <task>` suggests next steps for a task.
 - Runs on [Ollama](https://ollama.com) on your server. Default models: Bielik 11B v3.1 (a Polish LLM) and `bge-m3`
@@ -104,7 +105,7 @@ flowchart LR
   subgraph Server["Your server (Docker Compose)"]
     Bot["AssPainer bot<br/>Python 3.12 · APScheduler · SQLite"]
     Ollama["Ollama (optional)<br/>LLM + embeddings"]
-    Docs[("Documents folder<br/>read-only")]
+    Docs[("Documents folder<br/>read-only for the bot")]
     Bot -- "local HTTP, no public port" --> Ollama
     Docs -. "indexed after approval" .-> Bot
   end
@@ -158,9 +159,9 @@ Step-by-step guide: [docs/en/02-getting-started.md](docs/en/02-getting-started.m
 ## Admin panel
 
 An optional web panel on the server (`docker compose --profile panel up -d panel`, `127.0.0.1:8780` only) to see the
-bot's state and change schedules, reminders, people and leads, the knowledge base, the AI and the mode without
-editing YAML, review the tasks from Jira and accept proposals from `/add` (the bot carries the changes out, like the
-Discord commands). Light and dark themes. Every change is validated like the bot does it, logged and reversible. Details:
+bot's state and change schedules, reminders, people and leads, the AI and the mode without editing YAML, upload and delete
+the documents of the knowledge base, review the tasks from Jira and accept or reject proposals from `/add` (the bot carries the changes out, like the
+Discord commands). Light and dark themes. Every settings change is validated like the bot does it, logged and reversible. Details:
 [docs/en/11-admin-panel.md](docs/en/11-admin-panel.md).
 
 ## Using it in your team or company

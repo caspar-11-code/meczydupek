@@ -53,6 +53,7 @@ Works for tasks, subtasks and decisions. Ideas are closed by a lead in Jira, not
 | `/idea <text>` | `/pomysl` | New Idea (status Ideas) with author and date. With AI on, a comment with a suggested epic and similar ideas. | – |
 | `/add <title> [epic] [description] [deadline]` | `/dodaj` | New Task with label `do-akceptacji` (waiting for acceptance), no assignee. `epic`: area prefix (e.g. `R3`, `ORG`) or empty. `deadline`: `DD/MM/YYYY` or `MM/YYYY` (end of month); dates in the past are rejected. | lead of the epic, coordinator |
 | `/accept <key> <person> [window]` | `/akceptuj` | Sets the assignee and the window, removes `do-akceptacji`. `window`: `MM/YYYY–MM/YYYY`; empty = from today to the deadline given in `/add`. Anyone in the team may accept. | the new assignee |
+| (admin panel only, since 0.7.0) reject a proposal | – | Sets Done, removes `do-akceptacji`, adds `odrzucone`, comments with the panel login and the optional reason. The bot then leaves the task out of its data, reminders and reports (change report: "Rejected"); ideas labelled `odrzucone` stay visible. No Discord command. | the person who proposed it, if in the config with a Discord ID |
 
 Jira labels the bot uses (`do-akceptacji`, `prosba-o-przesuniecie`, `przypomnij-raz`, `zespol`) keep their names in
 both languages – they are identifiers, not text for people.

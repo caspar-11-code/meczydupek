@@ -1,7 +1,8 @@
 """Obchód działającego panelu po wdrożeniu: logowanie, każdy ekran i odnośnik (PL i EN), każdy formularz zapisany bez zmian.
 
 Sama strona logowania nie wystarcza: 25/12/2026 działała, a zaraz po zalogowaniu był błąd 500. Skrypt czyta te same pliki
-i zmienne co panel, ale pracuje na kopii w katalogu tymczasowym; konto próbne istnieje tylko w tej kopii.
+i zmienne co panel, ale pracuje na kopii w katalogu tymczasowym; konto próbne istnieje tylko w tej kopii. Dokumentów nie kopiuje:
+ekran „Baza wiedzy” sprawdza na własnym małym pliku w pustym katalogu.
 W systemie bota: sh -c "docker exec -i meczydupek-panel python - < scripts/obchod_panelu.py"   (na końcu ma być „błędy: 0”)
 """
 
@@ -71,6 +72,21 @@ class Forms(HTMLParser):
             self.area = None
 
 
+def check_files(client: TestClient, docs: Path) -> list[str]:
+    """Wgranie i usunięcie własnego pliku w katalogu obchodu."""
+    name, screen = "plik-probny-obchodu.txt", "/baza-wiedzy"
+    page = client.get(screen)
+    csrf = next(({"csrf": f[2]["csrf"][0]} for f in Forms(page.text).forms if f[0] == f"{screen}/wgraj"), None)
+    if csrf is None:
+        return [f"pliki bazy wiedzy: na ekranie nie ma wgrywania (odpowiedź {page.status_code})"]
+    sent = client.post(f"{screen}/wgraj", data=csrf, files={"files": (name, b"Plik probny obchodu panelu.")}).status_code
+    saved = (docs / name).exists() and f'data-doc="{name}"' in client.get(screen).text
+    asked = client.post(f"{screen}/usun", data={**csrf, "name": name}).status_code == 200 and (docs / name).exists()
+    gone = client.post(f"{screen}/usun", data={**csrf, "name": name, "confirmed": "1"}).status_code
+    good = (sent, saved, asked, gone, (docs / name).exists()) == (303, True, True, 303, False)
+    return [] if good else [f"pliki bazy wiedzy: wgranie {sent}, na liście {saved}, pytanie {asked}, usunięcie {gone}"]
+
+
 def main() -> int:
     st = PanelSettings.from_env()
     copy = Path(tempfile.mkdtemp())
@@ -87,7 +103,9 @@ def main() -> int:
             shutil.copy(st.data / "plan_seed.json", copy)
         shutil.copy(st.config_file, copy / "config.yaml")
         host = st.allowed_hosts[-1]  # adres dodatkowy (np. ZeroTier), gdy jest ustawiony
-        st.data, st.config_file = copy, copy / "config.yaml"
+        st.data, st.config_file, st.docs_path = copy, copy / "config.yaml", copy / "dokumenty"
+        st.docs_path.mkdir()
+        (st.docs_path / "istniejacy.txt").write_text("Plik próbny obchodu.", encoding="utf-8")
         app, password = create_app(st), secrets.token_urlsafe(18)
         konto.main(["dodaj", "proba"], db=app.state.panel.db, password=password)
         client = TestClient(app, base_url=f"http://{host if host != '::1' else 'localhost'}:{st.port}",
@@ -119,12 +137,13 @@ def main() -> int:
         before, saved = parse_config(st.config_file.read_text(encoding="utf-8")), 0
         for action, path in forms.items():
             fields = next((f[2] for f in Forms(client.get(path).text).forms if f[0] == action), None)
-            if fields is None or "password" in fields or action in ("/wyloguj", "/tryb/plan") or action.startswith("/zadania"):
-                continue  # wylogowanie, data startu, zmiany potwierdzane hasłem i działania na zadaniach: poza obchodem
+            if fields is None or "password" in fields or action in ("/wyloguj", "/tryb/plan") or action.startswith(("/zadania", "/baza-wiedzy/")):
+                continue  # wylogowanie, data startu, zmiany potwierdzane hasłem i działania na zadaniach: poza obchodem; pliki: niżej
             answer, saved = client.post(action, data=fields).status_code, saved + 1
             if answer != 303 or parse_config(st.config_file.read_text(encoding="utf-8")) != before:
                 errors.append(f"zapis {action} → {answer}, ustawienia te same: "
                               f"{parse_config(st.config_file.read_text(encoding='utf-8')) == before}")
+        errors += check_files(client, st.docs_path)
         print(f"Panel {__version__}: otwartych stron {opened}, zapisanych formularzy {saved}, błędy: {len(errors)}")
         for line in errors:
             print("  BŁĄD", line)

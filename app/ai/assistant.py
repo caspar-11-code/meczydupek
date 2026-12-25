@@ -22,9 +22,12 @@ from ..content_filter import REFUSAL, is_forbidden
 from ..i18n import N_, tr
 from ..messages import STATUS_NAMES, fmt_date
 from ..model import Item
-from .documents import chunk_text, extract_text, list_documents
+from .documents import (
+    APPROVED_KEY, INDEXED_KEY, REINDEX_ERROR_KEY, SUPPORTED, chunk_text, excluded_by, file_stamp, list_documents, relative_name,
+)
 from .index import Fragment, Index
 from .ollama import OllamaClient, OllamaError
+from .reader import read_document
 
 log = logging.getLogger(__name__)
 
@@ -46,7 +49,6 @@ def loading_notice(keep_alive: str) -> str:
         "jej na stałe, i przy następnym pytaniu wczytuje się od nowa."
     ).format(after=after)
 ANSWER_LIMIT = 1200
-APPROVED_KEY = "ai_documents_approved"
 LIST_LIMIT = 15  # najwyżej tyle nazw plików w jednej odpowiedzi
 APPROVE_HINT = N_("Zatwierdzenie: /mdk-reindeks nowe:zatwierdz")
 
@@ -72,6 +74,7 @@ class Assistant:
         self.docs_path = docs_path
         self.min_score = min_score
         self._generation = threading.Lock()  # jedna generacja naraz
+        self.indexing = threading.Lock()  # przebudowa i usuwanie plików z indeksu nie wchodzą sobie w drogę
 
     @classmethod
     def create(cls, service: Any, data: Path) -> "Assistant":
@@ -101,7 +104,7 @@ class Assistant:
         return list_documents(self.docs_path, self.cfg.exclude_name_patterns)
 
     def _name(self, path: Path) -> str:
-        return str(path.relative_to(self.docs_path))
+        return relative_name(path, self.docs_path)
 
     def _approved(self) -> set[str]:
         return set(self.service.store.get_json(APPROVED_KEY, []))
@@ -115,16 +118,17 @@ class Assistant:
         lines += [f"  {self._name(p)} – {why}" for p, why in skipped]
         return "\n".join(lines)
 
-    def approve_documents(self) -> list[str]:
-        """Zatwierdza obecną listę plików; zwraca te, których dotąd na niej nie było."""
-        names = [self._name(p) for p in self.plan_documents()[0]]
+    def approve_documents(self, names: list[str] | None = None) -> list[str]:
+        """Zatwierdza nowe pliki: wszystkie albo tylko wskazane (te, które panel pokazał w pytaniu). Zwraca zatwierdzone teraz."""
+        listed = [self._name(p) for p in self.plan_documents()[0]]
         approved = self._approved()
-        self.service.store.set_json(APPROVED_KEY, names)
-        return [n for n in names if n not in approved]
+        new = [n for n in listed if n not in approved and (names is None or n in names)]
+        self.service.store.set_json(APPROVED_KEY, [n for n in listed if n in approved or n in new])
+        return new
 
-    def approve_and_reindex(self) -> str:
-        """--indeksuj i /mdk-reindeks nowe:zatwierdz: zatwierdzenie listy, potem przebudowa indeksu."""
-        new = self.approve_documents()
+    def approve_and_reindex(self, names: list[str] | None = None) -> str:
+        """--indeksuj, /mdk-reindeks nowe:zatwierdz i przycisk w panelu: zatwierdzenie, potem przebudowa indeksu."""
+        new = self.approve_documents(names)
         if new:
             head = [tr("Zatwierdzone nowe dokumenty ({count}):").format(count=len(new)), *bullets(new)]
         else:
@@ -133,32 +137,45 @@ class Assistant:
 
     def reindex(self) -> str:
         """Jira zawsze; dokumenty tylko z zatwierdzonej listy. Odpowiedź wymienia nowe i pominięte pliki."""
+        with self.indexing:
+            return self._reindex()
+
+    def _reindex(self) -> str:
         fragments = self.jira_fragments()
         approved = self._approved()
         included, skipped = self.plan_documents()
         waiting: list[str] = []
         unreadable: list[str] = []
+        indexed: dict[str, dict] = {}  # dla panelu: co z którego pliku jest w indeksie
         for path in included:
             name = self._name(path)
             if name not in approved:
                 waiting.append(name)
                 continue
             try:
-                text = extract_text(path)
-            except Exception:
-                log.warning("Nie udało się odczytać %s", name)
+                indexed[name] = {**file_stamp(path), "fragments": None}  # przed czytaniem: podmiana w trakcie to już nowa wersja
+                chunks = [c for c in chunk_text(read_document(path)) if not is_forbidden(c)]
+            except Exception as exc:
+                log.warning("Nie udało się odczytać %s: %s", name, exc)
                 unreadable.append(name)
                 continue
-            fragments += [Fragment(path.name, c) for c in chunk_text(text) if not is_forbidden(c)]
+            indexed[name]["fragments"] = len(chunks)
+            fragments += [Fragment(name, c) for c in chunks]
         try:
             vectors = self.llm.embed(self.cfg.embed_model, [f.text for f in fragments]) if fragments else []
         except OllamaError as exc:
+            self.service.store.set(REINDEX_ERROR_KEY, str(exc))  # panel pokazuje to także po nieudanej przebudowie w nocy
             return str(exc)
         self.index.replace(fragments, vectors)
+        self.service.store.set(REINDEX_ERROR_KEY, "")
+        self.service.store.set_json(INDEXED_KEY, indexed)
         self.service.store.set("ai_last_reindex", self.service.now().isoformat(timespec="seconds"))  # dla panelu
         lines = [tr("Indeks gotowy: {count} fragmentów.").format(count=len(fragments))]
         if unreadable:
             lines += [tr("Nie udało się odczytać ({count}):").format(count=len(unreadable)), *bullets(unreadable)]
+        empty = [name for name, entry in indexed.items() if entry["fragments"] == 0]
+        if empty:
+            lines += [tr("Bez tekstu do użycia: skan albo tematy, którymi bot się nie zajmuje ({count}):").format(count=len(empty)), *bullets(empty)]
         if waiting:
             lines += [
                 tr("Nowych dokumentów czekających na akceptację: {count}").format(count=len(waiting)),
@@ -178,7 +195,11 @@ class Assistant:
 
     def _retrieve(self, query: str) -> list[Fragment]:
         vector = self.llm.embed(self.cfg.embed_model, [query])[0]
-        return [fragment for score, fragment in self.index.search(vector) if score >= self.min_score]
+        return [f for score, f in self.index.search(vector) if score >= self.min_score and not self._left_out(f.ref)]
+
+    def _left_out(self, ref: str) -> bool:
+        """Plik, którego nazwę dopisano do pomijanych już po przebudowie indeksu."""
+        return Path(ref).suffix.lower() in SUPPORTED and excluded_by(ref, self.cfg.exclude_name_patterns) is not None
 
     def _announce_loading(self, progress: Progress | None) -> None:
         if progress is None or not hasattr(self.llm, "is_loaded"):

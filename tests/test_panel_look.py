@@ -41,6 +41,15 @@ def test_every_variant_has_its_files_and_texts():
             assert texts[f"mark_{name}"] and texts[f"mark_{name}_help"]
 
 
+def test_every_text_used_on_the_screens_exists():
+    panel = STATIC.parent
+    sources = "\n".join(p.read_text(encoding="utf-8") for p in [*panel.glob("*.py"), *panel.glob("templates/*.html")])
+    used = set(re.findall(r"""(?<![\w.])t\(\s*['"]([a-z0-9_]+)['"]\s*[,)]""", sources))
+    assert len(used) > 200
+    for texts in TEXTS.values():
+        assert not used - set(texts)
+
+
 def test_screen_shows_all_icons_with_the_current_one_checked(tmp_path):
     client, _, _ = logged_in(tmp_path)
     page = client.get("/wyglad").text

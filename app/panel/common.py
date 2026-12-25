@@ -64,8 +64,19 @@ def fmt_d(value: Any) -> str:
     return f"{day:%d/%m/%Y}"
 
 
+def fmt_size(value: int, language: str) -> str:
+    """Rozmiar pliku jak w Eksploratorze Windows (tak samo liczy panel.js przy wybranych plikach)."""
+    if value < 1024:
+        return f"{value} B"
+    if value < 1024 * 1024:
+        return f"{round(value / 1024)} KB"
+    text = f"{value / 1024 / 1024:.1f} MB"
+    return text.replace(".", ",") if language == "pl" else text
+
+
 templates.env.filters["dt"] = fmt_dt
 templates.env.filters["d"] = fmt_d
+templates.env.filters["size"] = fmt_size
 
 _MD_LINK = re.compile(r"\[([^\]]+)\]\(<?[^)>]+>?\)")
 
@@ -205,7 +216,8 @@ def render(request: Request, template: str, *, status_code: int = 200, **context
         "user": user,
         "csrf": user["csrf"] if user else "",
         "nav": NAV,
-        "path": request.url.path,
+        # strona pokazana po wysłaniu formularza ma jego adres, a tego nie da się otworzyć: liczy się adres ekranu
+        "path": request.url.path if request.method == "GET" else "/" + request.url.path.split("/")[1],
         "version": __version__,
         "banners": banners(st, t, status) if user else [],
         "bot_mode": (status or {}).get("mode"),

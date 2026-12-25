@@ -79,6 +79,9 @@ ICONS: dict[str, str] = {
     "palette": '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.1-1.2 1.6-2.4-.6-1.5.3-2.9 2-2.9H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/>'
                '<path d="M7.4 12.2h.01M9.4 7.9h.01M14.4 7.5h.01"/>',
     "download": '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/>',
+    "upload": '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>',
+    "trash": '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    "file": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
     "close": '<path d="M18 6 6 18M6 6l12 12"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2'
            'M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',

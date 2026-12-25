@@ -132,11 +132,11 @@ Technical messages (start, Jira errors, token expiry) always go to the coordinat
 | `llm_model` | `SpeakLeash/bielik-11b-v3.1-instruct:Q8_0` | Chat model. Smaller quantizations (`Q6_K`, `Q4_K_M`) need less GPU memory. |
 | `embed_model` | `bge-m3` | Embedding model for retrieval (multilingual). |
 | `gpu_device` | – | GPU number (from `nvidia-smi`); in Compose set `OLLAMA_GPU` in `.env`. |
-| `docs_path` | `/docs` | Documents folder inside the container (mounted read-only from `MDK_DOCS`, default `./dokumenty`). |
+| `docs_path` | `/docs` | Documents folder inside the container (from `MDK_DOCS`, default `./dokumenty`; the bot only reads it, the admin panel can add and delete files). |
 | `keep_alive` | `20m` | How long the model stays in GPU memory after the last question. |
 | `questions_per_user_per_day` | `20` | Daily limit per person. |
 | `keep_questions_days` | `30` | How long question texts are kept in the log. |
-| `exclude_name_patterns` | English finance/contract words (`language: pl`: Polish and English) | Files whose names contain any of these (case and Polish letters ignored) are never indexed. |
+| `exclude_name_patterns` | English finance/contract words (`language: pl`: Polish and English) | Files whose names contain any of these (case and Polish letters ignored) are never indexed; a new pattern works at once. |
 
 ## Language
 
@@ -167,7 +167,7 @@ Plan IDs, Jira labels used by the bot (`do-akceptacji`, `zespol`, …) and log m
 |---|---|---|
 | `JIRA_TOKEN`, `DISCORD_TOKEN` | – | Secrets (required). |
 | `MDK_UID`, `MDK_GID` | `10001` | User the bot container runs as. |
-| `MDK_DOCS` | `./dokumenty` | Host folder with documents for the AI (mounted read-only). |
+| `MDK_DOCS` | `./dokumenty` | Host folder with documents for the AI (read-only for the bot, writable for the admin panel). |
 | `OLLAMA_GPU` | `0` | GPU for the Ollama container. |
 | `SSL_CERT_FILE` | – | CA bundle when your network inspects HTTPS (see [deployment](09-deployment.md#networks-that-inspect-https)). |
 | `MECZYDUPEK_CONFIG`, `MECZYDUPEK_DATA`, `MECZYDUPEK_ENV` | – | Override paths of the config, the data folder and `.env` (outside Docker). |

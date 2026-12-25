@@ -40,6 +40,9 @@ ustaw MDK_DOCS "./dokumenty"
 chown -R "${KONTO}:${KONTO}" data
 chmod -R o-rwx data
 chmod -R a+rX config dokumenty
+chgrp -R "${KONTO}" dokumenty       # panel administratora wgrywa tu i usuwa pliki; właściciel plików zostaje bez zmian
+chmod -R g+rwX dokumenty
+find dokumenty -type d -exec chmod g+s {} +
 chown "${KONTO}:${KONTO}" .env
 chmod 600 .env
 

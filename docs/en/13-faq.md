@@ -10,8 +10,9 @@ Not out of the box: the bot uses the Jira Cloud REST API v3 through `api.atlassi
 Adapting the client is possible but not done.
 
 **Slack or Microsoft Teams instead of Discord?**
-Not today. The command logic lives in `app/actions.py`, independent of Discord, so another chat front-end is a
-contained piece of work, but it does not exist yet.
+The code here speaks to Discord. The command logic lives in `app/actions.py`, independent of Discord, so another chat
+front-end is a contained piece of work. We connect the bot to Slack, Microsoft Teams or another company tool as an individual
+deployment: [write to us](https://gamestheory.org/meczydupek/en/#contact).
 
 **Is the bot in English?**
 Yes. Set `language: en` in `config/config.yaml` and the bot speaks English: command names (`/my-tasks`, `/done`,
@@ -31,7 +32,8 @@ No. The model loads on the first question and is released after `ai.keep_alive` 
 questions. Overnight the GPU is free – except for the short Jira reindex at 02:00.
 
 **Can it read our documents?**
-Yes – `.md`, `.txt`, `.docx`, `.xlsx`, `.pdf` from one folder, after an admin approves each new file. Files with
+Yes – `.md`, `.txt`, `.docx`, `.xlsx`, `.pdf` from one folder, after an admin approves each new file. You upload and delete them in the
+[admin panel](11-admin-panel.md) or copy them to the folder yourself. Files with
 finance or contract words in the name are skipped, and so are fragments about money or working hours.
 
 **Will it spam the team?**

@@ -1,0 +1,44 @@
+{% import "_macros.html" as m %}
+
+{% macro state(file, t) -%}
+<span class="state {{ {'indexed': 'ok', 'skipped': 'neutral', 'unreadable': 'error', 'empty': 'error'}.get(file.state, 'warn') }}">{{ t('ds_' ~ file.state) }}</span>
+{%- if file.why %} <span class="dim">{{ file.why }}</span>{% elif file.state in ('empty', 'unreadable') %} <span class="dim">{{ t('ds_' ~ file.state ~ '_why') }}</span>{% elif file.fragments %} <span class="dim">{{ t('doc_fragments', count=file.fragments) }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro row(file, t, lang, csrf, writable) -%}
+<tr data-doc="{{ file.name }}">
+  <td class="doc-name"><strong>{{ icon('file', '', 16) }}{{ file.name }}</strong> <span class="dim">{{ file.size | size(lang) }} · {{ file.modified | dt }}</span></td>
+  <td data-label="{{ t('state') }}" data-doc-state>{{ state(file, t) }}</td>
+  <td class="doc-act">{% if writable %}
+    <form method="post" action="/baza-wiedzy/usun" class="inline" data-confirm="{{ t('doc_delete_confirm', name=file.name) }}" data-danger>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="name" value="{{ file.name }}">
+      <input type="hidden" name="confirmed" value="">
+      <button type="submit" class="danger small" aria-label="{{ t('doc_delete_btn') }}: {{ file.name }}">{{ icon('trash', '', 16) }}{{ t('doc_delete_btn') }}</button>
+    </form>{% endif %}</td>
+</tr>
+{%- endmacro %}
+
+{% macro approve(new, t, csrf) -%}
+{{ m.ask('reindex', t('approve_btn'), csrf, '/baza-wiedzy', extra={'approve': '1', 'names': new}, cls='primary',
+  confirm=t('approve_confirm', names='• ' ~ new[:10] | join('\n• ') ~ ('\n…' if new | length > 10 else ''))) }}
+{%- endmacro %}
+
+{% macro rebuild(t, csrf, cls='') -%}
+{{ m.ask('reindex', t('reindex_btn'), csrf, '/baza-wiedzy', cls=cls, confirm=t('reindex_confirm')) }}
+{%- endmacro %}
+
+{% macro upload_result(result, new, t, csrf) -%}
+<section class="card request" data-upload-result>
+  <h2 class="sub">{{ t('up_result') }}</h2>
+  {% for key, names in [('up_saved', result.saved), ('up_replaced', result.replaced)] if names %}
+  <p><span class="state ok">{{ t(key) }}</span> {{ names | join(', ') }}</p>
+  {% endfor %}
+  {% for name, why in result.refused %}
+  <p><span class="state error">{{ t('up_refused') }}</span> {{ name }}: {{ why }}</p>
+  {% endfor %}
+  {% if result.next %}<p class="muted">{{ t('up_next_' ~ result.next) }}</p>{% endif %}
+  {% if result.next == 'new' %}<div class="formbar">{{ approve(new, t, csrf) }}</div>
+  {% elif result.next == 'again' %}<div class="formbar">{{ rebuild(t, csrf, 'primary') }}</div>{% endif %}
+</section>
+{%- endmacro %}

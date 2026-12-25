@@ -48,7 +48,8 @@
     koordynacji w pierwszy dzień roboczy miesiąca przed miesiącem terminu (ORG-05);
   - decyzje: `ustalone`, `do-potwierdzenia`, `do-ustalenia`, `partner`, `do-sprawdzenia`;
   - lista a–t: `kolejnosc-1` (najpierw), `kolejnosc-2` (potem);
-  - z bota: `do-akceptacji` (nowe zadanie czeka na `/akceptuj`), `prosba-o-przesuniecie`, `odrzucone` (pomysł zamknięty).
+  - z bota: `do-akceptacji` (nowe zadanie czeka na `/akceptuj`), `prosba-o-przesuniecie`, `odrzucone` (pomysł zamknięty
+    bez zadania; od 0.7.0 także propozycja z `/dodaj` odrzucona w panelu – takiego zadania bot już nie pokazuje).
 - **Opis** – treść z planu i linijka „Z planu z 27/11/2026: …” (stan wyjściowy, do porównań).
 - **Powiązania** – „blokuje”: zależności z planu (poprzednik blokuje następnika); „powiązane”: decyzja ↔ zadanie.
 - **Nie używamy**: szacowania, story pointów, śledzenia czasu. Priorytet zostaje domyślny.
@@ -81,7 +82,9 @@ Daty epików = od najwcześniejszego startu do najpóźniejszego terminu ich zad
 - Datę startu, termin i osobę przypisaną zmienia lider rezultatu albo koordynacja. Bot raportuje każdą
   taką zmianę koordynacji.
 - Nowe zadanie: lider dodaje je w Jirze albo ktokolwiek przez bota (`/dodaj`) – wtedy trafia z etykietą
-  `do-akceptacji`, a osobę i okno ustala ktoś z zespołu (`/akceptuj`).
+  `do-akceptacji`, a osobę i okno ustala ktoś z zespołu (`/akceptuj`). Propozycję, której nie bierzemy, administrator
+  odrzuca w panelu: bot zamyka ją (Gotowe + `odrzucone`, komentarz z loginem i powodem, jeśli go podano), nic nie usuwa,
+  a zgłaszający z konfiguracji bota (z ID konta Discorda) dostaje wiadomość. Powrót propozycji: w Jirze zdjąć `odrzucone`, dodać `do-akceptacji` i przenieść zadanie do Do zrobienia.
 - Pomysły trafiają do kolumny Pomysły; lider albo koordynacja zamienia pomysł na zadanie albo zamyka go
   (Gotowe + `odrzucone`).
 - Decyzje: wynik zapisujemy w komentarzu i przenosimy do Gotowe. Nowe ustalenie = nowa Decyzja

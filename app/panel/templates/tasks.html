@@ -27,6 +27,7 @@
         {% if r.area %}<span class="flag accept">{{ r.area }}</span>{% endif %}
         <span class="dim">{{ t('due') }}: {{ r.item.due | d if r.item.due else t('due_none') }}</span>
         {% if r.item.created %}<span class="dim"><span class="wide-only" aria-hidden="true">· </span>{{ t('added') }}: {{ r.item.created | dt }}</span>{% endif %}
+        {% if r.proposer %}<span class="dim"><span class="wide-only" aria-hidden="true">· </span>{{ t('proposed_by') }}: <strong>{{ r.proposer }}</strong></span>{% endif %}
       </div>
       <form method="post" action="/zadania/akcja" data-confirm="{{ t('confirm_accept', ref=r.item.key) }}">
         <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -42,6 +43,7 @@
             pattern="\s*(0?[1-9]|1[0-2])/20\d\d\s*([–—\-]\s*(0?[1-9]|1[0-2])/20\d\d\s*)?" {% if not r.item.due %}required{% endif %}
             data-error="{{ t('err_window_month') }}"></div>
         <button type="submit" class="primary">{{ icon('check', '', 16) }}{{ t('accept_btn') }}</button>
+        <a class="btn danger reject-link" href="/zadania/{{ r.key }}/odrzuc" aria-label="{{ t('reject_btn_for', ref=r.item.key) }}">{{ icon('close', '', 16) }}{{ t('reject_btn') }}</a>
       </form>
     </article>
     {% endfor %}

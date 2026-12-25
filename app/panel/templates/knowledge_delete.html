@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ t('doc_delete_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('doc_delete_title') }}</h1>
+<section class="card">
+  {% for line in t('doc_delete_confirm', name=name).split('\n') %}<p>{{ line }}</p>{% endfor %}
+  <form method="post" action="/baza-wiedzy/usun" class="formbar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="name" value="{{ name }}">
+    <input type="hidden" name="confirmed" value="1">
+    <button type="submit" class="danger">{{ icon('trash', '', 16) }}{{ t('doc_delete_btn') }}</button>
+    <a class="btn" href="/baza-wiedzy">{{ t('cancel') }}</a>
+  </form>
+</section>
+{% endblock %}

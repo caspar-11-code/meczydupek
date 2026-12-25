@@ -287,10 +287,10 @@ class MeczydupekBot(discord.Client):
         extra = tr(" Wysyłam jednorazowe listy zadań: {count}.").format(count=len(notify)) if notify else ""
         return Result(tr("Tryb: {mode}.").format(mode=tryb) + extra, notify)
 
-    def reindex_text(self, approve: bool = False) -> str:
+    def reindex_text(self, approve: bool = False, names: list[str] | None = None) -> str:
         if self.assistant is None:
             return tr("AI jest wyłączone (ai.enabled: false).")
-        return self.assistant.approve_and_reindex() if approve else self.assistant.reindex()
+        return self.assistant.approve_and_reindex(names) if approve else self.assistant.reindex()
 
     async def member_status(self, discord_id: int | None) -> str:
         """Czy osoba jest na serwerze zespołu: ok | missing | not_set | unknown (bez uprzywilejowanych intencji)."""

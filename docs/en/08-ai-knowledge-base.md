@@ -47,9 +47,12 @@ flowchart LR
 | Source | When it is refreshed |
 |---|---|
 | Jira | every night at 02:00, or now with `/admin-reindex` |
-| A changed document (same file name) | at the next rebuild (night or `/admin-reindex`) |
-| A new document | only after approval: `/admin-reindex` lists new and skipped files, `/admin-reindex new:approve` approves and rebuilds |
-| A deleted document | removed at the next rebuild |
+| A changed document (same file name) | at the next rebuild (night, "Rebuild now" in the panel or `/admin-reindex`) |
+| A new document | only after approval: "Approve new and rebuild" in the panel, or `/admin-reindex` (lists new and skipped files) and `/admin-reindex new:approve` |
+| A deleted document | at once when you delete it in the panel, otherwise at the next rebuild |
+
+The easiest way to manage the files is the [admin panel](11-admin-panel.md) (0.7.0+): the Knowledge base screen uploads, replaces and
+deletes them and shows which ones the bot is using. You can also copy files to the documents folder yourself.
 
 The same from the shell: `docker compose exec bot python -m app.ai.assistant --lista` (list) and
 `docker compose exec bot python -m app.ai.assistant --indeksuj` (approve and index).
@@ -63,7 +66,10 @@ What is never indexed:
 - fragments that mention money, rates, salaries or working hours (the content filter);
 - internet shortcuts (`.url`) and unsupported formats.
 
-Tip: put the team guide (PDF or DOCX) in the documents folder, and `/ask` will answer questions about the bot's own
+Each file is read in a separate process with limits on time, memory and text length, so a damaged or malicious document cannot stop
+the bot: it is marked "couldn't be read" and the rest works as usual.
+
+Tip: upload the team guide (PDF or DOCX), and `/ask` will answer questions about the bot's own
 commands too.
 
 ## It does not burn GPU all day
