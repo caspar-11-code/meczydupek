@@ -8,16 +8,18 @@ rem    1. Enables autostart: the "Meczydupek - autostart" task in Task Scheduler
 rem       (the bot comes back by itself after every server restart).
 rem    2. Starts the bot's system: the "meczydupek" WSL distribution (Linux + Docker).
 rem    3. Starts the containers: "meczydupek" (bot) and "meczydupek-ollama" (AI on the GPU).
+rem    4. If the admin panel is running, puts a shortcut to it on the desktop (once; it finds the port itself).
 rem
 rem  How to run: double-click, on the Windows account the bot runs under. No administrator needed.
 rem  Other WSL distributions and programs on the server are left alone.
 rem  Step by step: START_STOP_GUIDE--en.txt          Wersja polska: START_BOT--pl.bat
 rem ==================================================================================================
 
-rem  Settings: change them if your names are different. Without AI: set "PROFILE="
+rem  Settings: change them if your names are different. Without AI: set "PROFILE="   No panel shortcut: set "SHORTCUT="
 set "DISTRO=meczydupek"
 set "TASK=Meczydupek - autostart"
 set "PROFILE=--profile ai"
+set "SHORTCUT=1"
 
 set "WSL=%ProgramFiles%\WSL\wsl.exe"
 if not exist "%WSL%" set "WSL=%SystemRoot%\System32\wsl.exe"
@@ -45,6 +47,10 @@ if errorlevel 1 goto failed
 echo.
 "%WSL%" -d %DISTRO% -u root --cd "%FOLDER%" -- docker compose %PROFILE% ps
 echo.
+set "SCRIPT=%FOLDER%\deploy\skrot_panelu.ps1"
+if defined SHORTCUT if exist "%SCRIPT%" (
+    "%WSL%" -d %DISTRO% -u root -- docker inspect meczydupek-panel >nul 2>&1 && powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT%" -Auto
+)
 echo   DONE. The bot is running.
 echo   It shows as healthy after about 2 minutes. Check on Discord: /admin-status
 if defined NO_AUTOSTART echo   WARNING: autostart is not working. See RUNBOOK.md, Troubleshooting.

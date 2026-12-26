@@ -91,6 +91,9 @@ W trybie `shadow` wszystko trafia tylko do koordynacji, z dopiskiem, do kogo by 
   `docker compose --profile panel run --rm panel python -m app.panel.konto dodaj admin`, a panel uruchamiasz poleceniem
   `docker compose --profile panel up -d panel`. Potem otwórz `http://localhost:8780` (zdalnie przez tunel SSH).
   Szczegóły: [10 Panel administratora](docs/pl/10_PANEL_ADMINISTRATORA.md).
+- **Skrót do panelu na pulpicie Windows.** Na serwerze z WSL2 robi go sam `START_BOT--pl.bat`, gdy panel już działa. Bez tego pliku wpisz
+  w PowerShellu, w katalogu bota: `powershell -ExecutionPolicy Bypass -File deploy\skrot_panelu.ps1`. Skrypt sam znajdzie port,
+  sprawdzi, czy panel odpowiada, i położy na pulpicie „Panel Męczydupka” z ikoną bota.
 
 ## Gotowe, gdy
 

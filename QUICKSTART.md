@@ -85,6 +85,9 @@ In `shadow` mode everything goes only to the coordinator, marked with who it is 
   `docker compose --profile panel run --rm panel python -m app.panel.konto dodaj admin`, start it with
   `docker compose --profile panel up -d panel` and open `http://localhost:8780` (remotely through an SSH tunnel) –
   [admin panel](docs/en/11-admin-panel.md).
+- **A panel shortcut on the Windows desktop.** On a WSL2 server `START_BOT--en.bat` creates it once the panel is running. Without that
+  file, run this in PowerShell in the bot folder: `powershell -ExecutionPolicy Bypass -File deploy\skrot_panelu.ps1`. The script finds
+  the port itself, checks that the panel answers and puts "AssPainer panel" with the bot's icon on the desktop.
 
 ## You are done when
 

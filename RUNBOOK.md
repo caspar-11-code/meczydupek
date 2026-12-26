@@ -95,6 +95,7 @@ Optional web panel (version 0.4.0+; 0.5.0 adds the Tasks screen and light/dark t
 | other account commands | `… konto haslo LOGIN` (new password), `usun LOGIN`, `lista`, `odblokuj LOGIN` (lift a lockout after 5 failed sign-ins) |
 | start / stop | `docker compose --profile panel up -d panel` / `docker compose --profile panel stop panel` |
 | open | `http://localhost:8780` on the server; remotely `ssh -L 8780:127.0.0.1:8780 <server>`, then `http://localhost:8780`; on a Windows + WSL2 server in a ZeroTier network also `http://<server-zerotier-address>:8780`, see below |
+| Windows desktop shortcut | `START_BOT--en.bat` creates it when the panel is running and there is none yet (off: `set "SHORTCUT="` at the top of the file). By hand, no administrator needed: `powershell -ExecutionPolicy Bypass -File deploy\skrot_panelu.ps1`; it finds the port in the Compose files and checks that the panel answers. On another computer add `-Adres http://<server>:8780`, or without the bot's files: right-click the desktop → New → Shortcut and paste the address |
 | logs | `docker compose --profile panel logs --since 24h panel` |
 
 - The panel never sees the tokens: its container gets no `.env`. Everything it changes is in History and log, with

@@ -144,6 +144,9 @@ waiting for a bot restart.
    (list), `odblokuj LOGIN` (lift a lockout).
 3. Start: `docker compose --profile panel up -d panel`; stop: `docker compose --profile panel stop panel`.
 4. Open `http://localhost:8780` (remotely through the SSH tunnel).
+5. A shortcut on the Windows desktop: `START_BOT--en.bat` creates it when the panel is running, or do it by hand with
+   `powershell -ExecutionPolicy Bypass -File deploy\skrot_panelu.ps1` (it finds the port itself; on another computer add
+   `-Adres http://<server>:8780`).
 
 ## Scope
 

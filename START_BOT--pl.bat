@@ -8,16 +8,18 @@ rem    1. Wlacza autostart: zadanie "Meczydupek - autostart" w Harmonogramie zad
 rem       (bot wstaje sam po kazdym restarcie serwera).
 rem    2. Uruchamia system bota: dystrybucje WSL "meczydupek" (Linux + Docker).
 rem    3. Uruchamia kontenery: "meczydupek" (bot) i "meczydupek-ollama" (AI na karcie graficznej).
+rem    4. Jesli dziala panel administratora, robi do niego skrot na pulpicie (raz; port znajduje sam).
 rem
 rem  Jak uruchomic: dwuklik na koncie Windows, na ktorym dziala bot. Administrator nie jest potrzebny.
 rem  Innych dystrybucji WSL ani programow na serwerze ten plik nie rusza.
 rem  Krok po kroku: START_STOP_GUIDE--pl.txt         English version: START_BOT--en.bat
 rem ==================================================================================================
 
-rem  Ustawienia: zmien, jesli masz inne nazwy. Bez AI: set "PROFIL="
+rem  Ustawienia: zmien, jesli masz inne nazwy. Bez AI: set "PROFIL="   Bez skrotu do panelu: set "SKROT="
 set "DISTRO=meczydupek"
 set "ZADANIE=Meczydupek - autostart"
 set "PROFIL=--profile ai"
+set "SKROT=1"
 
 set "WSL=%ProgramFiles%\WSL\wsl.exe"
 if not exist "%WSL%" set "WSL=%SystemRoot%\System32\wsl.exe"
@@ -45,6 +47,10 @@ if errorlevel 1 goto blad
 echo.
 "%WSL%" -d %DISTRO% -u root --cd "%KATALOG%" -- docker compose %PROFIL% ps
 echo.
+set "SKRYPT=%KATALOG%\deploy\skrot_panelu.ps1"
+if defined SKROT if exist "%SKRYPT%" (
+    "%WSL%" -d %DISTRO% -u root -- docker inspect meczydupek-panel >nul 2>&1 && powershell -NoProfile -ExecutionPolicy Bypass -File "%SKRYPT%" -Auto
+)
 echo   GOTOWE. Bot dziala.
 echo   Stan healthy pojawia sie po ok. 2 minutach. Kontrola na Discordzie: /mdk-status
 if defined BEZ_AUTOSTARTU echo   UWAGA: autostart nie dziala. Zobacz RUNBOOK.pl.md, Typowe problemy.

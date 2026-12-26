@@ -8,11 +8,12 @@
 python3.12 -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest                # the whole suite, no network, no Jira, no Discord
-python -m ruff check            # common mistakes, not style (rules in ruff.toml)
+python scripts/testy.py         # everything at once, in parallel: tests, translations, common mistakes (under a minute)
 ```
 
-GitHub runs both after every change, checks the translations and builds the Docker image (`.github/workflows/tests.yml`).
+The same step by step: `python -m pytest` (no network, no Jira, no Discord), `python -m app.i18n_check` and `python -m ruff check`
+(mistakes, not style; rules in `ruff.toml`). One file: `python scripts/testy.py tests/test_core.py`. GitHub runs all of them after every
+change and builds the Docker image (`.github/workflows/tests.yml`).
 
 The tests run on fake Jira and Discord objects and on the sample plan in `data/plan_seed.json`.
 
@@ -30,6 +31,8 @@ The tests run on fake Jira and Discord objects and on the sample plan in `data/p
 - Config validation (exactly one coordinator, time formats, the sample config) and masking of secrets.
 - Jira client: pagination, retry after HTTP 429, no repeated POST after a server error, no token in error messages,
   bulk edits without e-mail notifications; discovery of types and statuses by name and category.
+- The Windows desktop shortcut to the panel (`tests/test_panel_shortcut.py`): needs PowerShell, otherwise skipped; it never touches your
+  real desktop.
 
 ## Seeing messages without sending them
 
@@ -70,7 +73,7 @@ tested without a network.
 ## Contributing
 
 Issues and pull requests are welcome. Please keep the scope rules above, add tests for behaviour changes and run
-`python -m pytest` and `python -m ruff check` before opening a pull request.
+`python scripts/testy.py` before opening a pull request.
 
 The project is published under [PolyForm Noncommercial 1.0.0](../../LICENSE), and companies get a commercial license from
 us. By opening a pull request you agree that your contribution may be distributed under both.

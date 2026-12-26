@@ -71,7 +71,8 @@ create a user. Never use `wsl --shutdown` (stops every distribution on the machi
 (deletes the bot's system with its data).
 
 Start and stop for non-technical admins: `START_BOT--en.bat` and `STOP_BOT--en.bat` (double click), with step-by-step
-notes in [START_STOP_GUIDE--en.txt](../../START_STOP_GUIDE--en.txt). The Polish versions end with `--pl`.
+notes in [START_STOP_GUIDE--en.txt](../../START_STOP_GUIDE--en.txt). The Polish versions end with `--pl`. If the
+[admin panel](11-admin-panel.md) is running, START also puts a shortcut to it on the desktop (`deploy/skrot_panelu.ps1`).
 
 ## AI models
 

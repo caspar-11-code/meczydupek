@@ -89,6 +89,12 @@ Otwieranie:
 - z komputera administratora, przy włączonym ZeroTier: `http://ADRES_SERWERA:8780` (adres serwera w sieci ZeroTier), bez hasła serwera;
 - awaryjnie przez tunel SSH: `ssh -L 8780:127.0.0.1:8780 <serwer>`, potem `http://localhost:8780` u siebie.
 
+Skrót „Panel Męczydupka” na pulpicie Windows:
+- na serwerze robi go START, gdy panel działa, a takiego skrótu jeszcze nie ma (wyłączenie: `set "SKROT="` na początku pliku START);
+- ręcznie, bez administratora: `powershell -ExecutionPolicy Bypass -File C:\meczydupek_EXE\deploy\skrot_panelu.ps1`. Port znajduje sam
+  (usługa `panel` w plikach Compose) i sprawdza, czy panel odpowiada;
+- na innym komputerze: ten sam skrypt z `-Adres http://ADRES_SERWERA:8780`. Bez plików bota: prawy przycisk na pulpicie → Nowy → Skrót i adres panelu.
+
 Wejście przez ZeroTier ustawia `deploy\panel_zerotier.ps1` (PowerShell administratora na serwerze). Zapora wpuszcza tylko wymienione
 komputery, a na pozostałych adresach serwera nic nie słucha. Kolejny komputer albo telefon: uruchom skrypt jeszcze raz
 z pełną listą adresów z programu ZeroTier, `powershell -ExecutionPolicy Bypass -File C:\meczydupek_EXE\deploy\panel_zerotier.ps1 -Adres ADRES_SERWERA -Komputery ADRES_1,ADRES_2`.
@@ -207,7 +213,7 @@ Dane zadań są w Jirze; baza bota to tylko wysłane przypomnienia, urlopy, tryb
 ## Sieć skanuje HTTPS (proxy, antywirus)
 Objaw: `CERTIFICATE_VERIFY_FAILED` przy budowie albo w logach. Weryfikacji certyfikatów nie wyłączamy.
 1. Zdobądź certyfikat główny proxy (PEM) od administratora sieci i zapisz jako `config\proxy.pem`.
-2. Budowa w systemie bota: `docker build --network host --secret id=ca,src=config/proxy.pem -t meczydupek-bot:0.7.0 .`
+2. Budowa w systemie bota: `docker build --network host --secret id=ca,src=config/proxy.pem -t meczydupek-bot:<wersja> .`
    (numer jak w `docker-compose.yml`; bez `--network host` budowa na tym serwerze nie ma sieci), potem `docker compose --profile ai up -d`.
 3. Działanie: w systemie bota `bash -c "cat /etc/ssl/certs/ca-certificates.crt config/proxy.pem > config/ca.pem"`
    (przekierowanie `>` musi być w cudzysłowie, inaczej wykona je PowerShell), w `.env` dopisz

@@ -130,6 +130,8 @@ Polecenia na serwerze (z przedrostkiem WSL) są w `RUNBOOK.pl.md`, rozdział „
    Inne polecenia: `haslo LOGIN`, `usun LOGIN`, `lista`, `odblokuj LOGIN`.
 3. Start: `docker compose --profile panel up -d panel`, stop: `docker compose --profile panel stop panel`.
 4. Przeglądarka: `http://localhost:8780` (zdalnie przez ZeroTier albo tunel SSH, tabela wyżej).
+5. Skrót na pulpicie Windows: robi go START, gdy panel działa, albo ręcznie `powershell -ExecutionPolicy Bypass -File deploy\skrot_panelu.ps1`
+   (port znajduje sam; na innym komputerze z `-Adres http://ADRES_SERWERA:8780`).
 
 ## Zakres
 **W zakresie (zrobione):** dwanaście ekranów z tabeli; PL i EN; testy bez Jiry i Discorda (`tests/test_bridge.py`,

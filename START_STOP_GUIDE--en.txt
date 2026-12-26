@@ -17,6 +17,8 @@ THE EASY WAY: DOUBLE-CLICK A FILE IN THE BOT'S FOLDER
 
   START_BOT--en.bat    Starts the bot and everything it needs, and turns autostart back on:
                        from now on the bot comes back by itself after every restart.
+                       If the admin panel is running, it also puts a shortcut to it on the
+                       desktop ("AssPainer panel"), unless there is one. It finds the port itself.
 
 Run both on the Windows account the bot runs under. You do not need an administrator.
 Other WSL distributions, containers and programs on the server are left alone.
@@ -33,6 +35,16 @@ WHAT THE BOT CONSISTS OF
           meczydupek          the bot (Jira + Discord),
           meczydupek-ollama   the AI: a local language model on the graphics card (only 127.0.0.1:11435).
   The bot opens no ports. It connects to Jira and Discord by itself.
+
+
+A DESKTOP SHORTCUT TO THE ADMIN PANEL
+-------------------------------------
+
+  START_BOT--en.bat creates it (see above). By hand, in a normal PowerShell on the server:
+       powershell -ExecutionPolicy Bypass -File C:\meczydupek_EXE\deploy\skrot_panelu.ps1
+
+  On another computer: right-click the desktop > New > Shortcut, and paste the address of the panel.
+  Don't want the shortcut? Set "SHORTCUT=" at the top of START_BOT--en.bat.
 
 
 BY HAND: STOP (THE SAME STEPS AS STOP_BOT--en.bat)

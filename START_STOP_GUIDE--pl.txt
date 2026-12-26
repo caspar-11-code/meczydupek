@@ -17,6 +17,8 @@ NAJPROŚCIEJ: DWUKLIK NA PLIKU W KATALOGU BOTA
 
   START_BOT--pl.bat    Uruchamia bota i wszystko, czego potrzebuje, oraz włącza autostart:
                        od tej chwili bot znowu wstaje sam po każdym restarcie.
+                       Gdy działa panel administratora, robi do niego skrót na pulpicie
+                       ("Panel Męczydupka"), jeśli jeszcze go nie ma. Port znajduje sam.
 
 Oba pliki uruchamiaj na koncie Windows, na którym działa bot. Administrator nie jest potrzebny.
 Innych dystrybucji WSL, kontenerów ani programów na serwerze te pliki nie ruszają.
@@ -33,6 +35,16 @@ Z CZEGO SKŁADA SIĘ BOT
           meczydupek          bot (Jira + Discord),
           meczydupek-ollama   AI: lokalny model językowy na karcie graficznej (tylko 127.0.0.1:11435).
   Bot nie otwiera żadnych portów. Sam łączy się z Jirą i Discordem.
+
+
+SKRÓT DO PANELU ADMINISTRATORA NA PULPICIE
+------------------------------------------
+
+  Robi go START_BOT--pl.bat (wyżej). Ręcznie, w zwykłym PowerShellu na serwerze:
+       powershell -ExecutionPolicy Bypass -File C:\meczydupek_EXE\deploy\skrot_panelu.ps1
+
+  Na innym komputerze: prawy przycisk na pulpicie > Nowy > Skrót i adres, pod którym otwierasz panel.
+  Nie chcesz skrótu? Ustaw "SKROT=" na początku START_BOT--pl.bat.
 
 
 RĘCZNIE: ZATRZYMANIE (TO SAMO, CO ROBI STOP_BOT--pl.bat)

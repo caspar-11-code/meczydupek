@@ -126,8 +126,7 @@ import planu i dopasowanie przypomnień do rytmu zespołu. Napisz przez
 
 ```
 pip install -r requirements-dev.txt
-python -m pytest
-python -m ruff check
+python scripts/testy.py            # testy, tłumaczenia i typowe pomyłki naraz
 python scripts/preview.py --od 01/12/2026 --dni 14
 ```
 
