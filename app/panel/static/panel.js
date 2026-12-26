@@ -339,6 +339,65 @@
     if (kept && !kept.defaultChecked) { showIcon(kept.value); }
   }
 
+  // --- skrócony wynik prośby: cała treść w okienku po najechaniu myszą -------------------------------
+  // Otwarte jest najwyżej jedno. Kliknięcie, dotknięcie albo Enter zostawia je otwarte (najechanie na inny wiersz go wtedy nie
+  // zamienia); zamyka drugie kliknięcie, kliknięcie obok, Esc i przewinięcie strony.
+  var peek = null; // otwarte <details class="peek">
+  var pinned = false;
+  var peekTimer = 0;
+  function placePeek() { // pod wierszem, a gdy tam za ciasno, nad nim – nigdy pod górnym paskiem
+    var box = peek.querySelector(".peek-box");
+    var at = peek.querySelector("summary").getBoundingClientRect();
+    var head = document.querySelector(".top");
+    var below = window.innerHeight - at.bottom - 18;
+    var above = at.top - (head ? head.getBoundingClientRect().bottom : 0) - 12;
+    box.style.maxHeight = "";
+    var up = box.offsetHeight > below && above > below;
+    box.style.maxHeight = Math.max(90, Math.min(up ? above : below, window.innerHeight * 0.7)) + "px";
+    box.style.left = Math.max(12, Math.min(at.left, window.innerWidth - box.offsetWidth - 12)) + "px";
+    box.style.top = (up ? at.top - 6 - box.offsetHeight : at.bottom + 6) + "px";
+  }
+  function hidePeek() {
+    window.clearTimeout(peekTimer);
+    if (peek) { peek.open = false; }
+    peek = null;
+    pinned = false;
+  }
+  function showPeek(el, pin) {
+    if (peek !== el) { hidePeek(); }
+    window.clearTimeout(peekTimer);
+    peek = el;
+    pinned = pin;
+    el.open = true;
+    placePeek();
+  }
+  document.querySelectorAll("details.peek").forEach(function (el) {
+    el.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "mouse" || pinned) { return; }
+      window.clearTimeout(peekTimer);
+      if (peek !== el) { peekTimer = window.setTimeout(function () { showPeek(el, false); }, 120); }
+    });
+    el.addEventListener("pointerleave", function (e) {
+      if (e.pointerType !== "mouse" || pinned) { return; }
+      window.clearTimeout(peekTimer);
+      peekTimer = window.setTimeout(hidePeek, 220); // chwila na przejście myszą do okienka
+    });
+    el.querySelector("summary").addEventListener("click", function (e) {
+      e.preventDefault();
+      if (peek === el && pinned) { hidePeek(); } else { showPeek(el, true); }
+    });
+    el.addEventListener("toggle", function () { if (el.open && peek !== el) { showPeek(el, true); } }); // szukanie na stronie
+    el.addEventListener("focusout", function (e) { if (peek === el && e.relatedTarget && !el.contains(e.relatedTarget)) { hidePeek(); } });
+  });
+  document.addEventListener("click", function (e) { if (peek && !peek.contains(e.target)) { hidePeek(); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !peek) { return; }
+    if (peek.querySelector(".peek-box").contains(document.activeElement)) { peek.querySelector("summary").focus(); }
+    hidePeek();
+  });
+  window.addEventListener("scroll", function (e) { if (peek && !peek.contains(e.target)) { hidePeek(); } }, true);
+  window.addEventListener("resize", hidePeek);
+
   // --- przełącznik „włączone” chowa pola, których nie używa ----------------------------------------
   document.querySelectorAll("[data-toggle]").forEach(function (box) {
     var target = document.getElementById(box.getAttribute("data-toggle"));

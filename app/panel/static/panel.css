@@ -212,6 +212,13 @@ table.list th { font-size: .78rem; color: var(--dim); font-weight: 750; text-tra
 table.list tr:last-child td, table.list tbody tr:last-child th { border-bottom: 0; }
 table.list tbody tr:hover td { background: var(--surface-2); }
 td.clip { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+/* Skrócony wynik prośby: całość w okienku po najechaniu, kliknięciu albo Enterze (miejsce liczy panel.js); bez JS rozwija się w wierszu. */
+.peek > summary { list-style: none; color: inherit; font-weight: inherit; text-decoration: underline dotted; text-decoration-color: var(--field-line); text-underline-offset: .28em; }
+.peek > summary::-webkit-details-marker { display: none; }
+.peek > summary:hover, .peek[open] > summary { color: var(--text); }
+.peek-box { white-space: pre-line; padding-top: .4rem; }
+.js .peek-box { position: fixed; z-index: 50; top: 0; left: 0; width: min(600px, calc(100vw - 1.5rem)); overflow: auto; overscroll-behavior: contain; padding: .8rem .95rem;
+  background: var(--surface); color: var(--text); font-size: .9rem; line-height: 1.5; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
 .chip { display: inline-flex; align-items: center; gap: .25rem; padding: .05rem .55rem; border-radius: 99px; font-size: .76rem; font-weight: 750; white-space: nowrap; }
 .req-pending, .req-running { background: var(--warn-soft); color: var(--warn); }
 .req-done { background: var(--ok-soft); color: var(--ok); } .req-error { background: var(--err-soft); color: var(--err); }

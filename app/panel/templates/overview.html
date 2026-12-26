@@ -119,7 +119,8 @@
     {% for r in requests %}
     <tr><td data-label="#">{{ r.id }}</td><td data-label="{{ t('when') }}" class="nowrap">{{ r.created | dt }}</td><td data-label="{{ t('kind') }}">{{ t('rk_' ~ r.kind) }}</td>
       <td data-label="{{ t('who') }}">{{ r.who }}</td><td data-label="{{ t('state') }}">{{ m.status_chip(r.status, t) }}</td>
-      <td class="clip">{{ (r.result or {}).get('text', '') | plain | truncate(90) }}</td></tr>
+      {% set text = (r.result or {}).get('text', '') | plain | trim %}{% set short = text | truncate(90) %}
+      <td class="clip">{% if short == text %}{{ text }}{% else %}<details class="peek"><summary>{{ short }}</summary><div class="peek-box" role="region" aria-label="{{ t('result') }}" tabindex="0">{{ text }}</div></details>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

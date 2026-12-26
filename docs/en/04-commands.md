@@ -34,10 +34,10 @@ Allowed for: the responsible person, support, the area lead, the coordinator.
 | Command | Polish | Jira effect | Who is told |
 |---|---|---|---|
 | `/in-progress <id>` | `/wtoku` | status In progress | – |
-| `/done <id> [comment]` | `/zrobione` | status Done + comment | area lead |
+| `/done <id> [comment]` | `/zrobione` | status Done + comment | area lead; for a proposal from `/add` also the person who made it (since 0.8.1) |
 | `/blocked <id> <description>` | `/blokada` | status Blocked + comment with the reason | area lead, coordinator |
 | `/unblock <id>` | `/odblokuj` | Blocked → In progress | – |
-| `/obsolete <id> <reason>` (since 0.8.0) | `/nieaktualne` | label `nieaktualne`, status Done, comment with the reason | the responsible person and the area lead, only when it closes something open |
+| `/obsolete <id> <reason>` (since 0.8.0) | `/nieaktualne` | label `nieaktualne`, status Done, comment with the reason | the responsible person and the area lead (for a proposal also the person who made it, since 0.8.1), only when it closes something open |
 
 Works for tasks, subtasks and decisions. Ideas are closed by a lead in Jira, not by `/done`.
 

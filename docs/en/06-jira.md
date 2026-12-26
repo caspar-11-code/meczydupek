@@ -78,7 +78,7 @@ custom names (Decision, Idea, Ideas, Blocked, Support) are configured in `jira.c
 - New task: a lead adds it in Jira, or anyone uses `/add` – it then waits with `do-akceptacji` until someone in the
   team uses `/accept`. A proposal the team does not take is rejected by an administrator in the admin panel: the bot
   closes it (Done + `odrzucone`, a comment with the login and the reason if one is given), deletes nothing and sends a
-  message to the person who proposed it if they are in the bot configuration with a Discord ID. To bring a proposal back: in Jira, remove `odrzucone`, add `do-akceptacji` and move the task to To Do.
+  message to the person who proposed it if they are in the bot configuration with a Discord ID. Since 0.8.1 they also get one when a proposal is closed right away as Done or obsolete. To bring a proposal back: in Jira, remove `odrzucone`, add `do-akceptacji` and move the task to To Do.
 - A task or decision that no longer makes sense (since 0.8.0): `/obsolete <id> <reason>` or "Mark as obsolete" in the admin
   panel. Directly in Jira: the label `nieaktualne`, status Done and the reason in a comment. To go back: `/in-progress <id>`,
   or in Jira remove the label and move it to In progress.

@@ -1,6 +1,6 @@
 # Męczydupek (MTB) – instrukcja dla zespołu
 
-Bot zadań i terminów zespołu PROJ · wersja 0.8.0 · stan na 26/12/2026
+Bot zadań i terminów zespołu PROJ · wersja 0.8.1 · stan na 26/12/2026
 
 ## W skrócie
 
@@ -47,7 +47,8 @@ Bot zadań i terminów zespołu PROJ · wersja 0.8.0 · stan na 26/12/2026
 Zmienić może: osoba odpowiedzialna, wsparcie, lider rezultatu albo koordynacja.
 
 - **`/wtoku <id>`** – status *W toku*.
-- **`/zrobione <id> [komentarz]`** – status *Gotowe*, komentarz trafia do Jiry; lider dostaje informację.
+- **`/zrobione <id> [komentarz]`** – status *Gotowe*, komentarz trafia do Jiry; lider dostaje informację, a przy propozycji także ten, kto
+  ją zgłosił.
   Przykład: `/zrobione id:R1-01 komentarz:tabela kart w DOKUMENTACJA ROBOCZA`
 - **`/blokada <id> <opis>`** – status *Zablokowane*, opis w komentarzu; lider i koordynacja dostają informację.
 - **`/odblokuj <id>`** – z *Zablokowane* z powrotem na *W toku*.

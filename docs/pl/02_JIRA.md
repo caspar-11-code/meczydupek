@@ -85,7 +85,7 @@ Daty epików = od najwcześniejszego startu do najpóźniejszego terminu ich zad
 - Nowe zadanie: lider dodaje je w Jirze albo ktokolwiek przez bota (`/dodaj`) – wtedy trafia z etykietą
   `do-akceptacji`, a osobę i okno ustala ktoś z zespołu (`/akceptuj`). Propozycję, której nie bierzemy, administrator
   odrzuca w panelu: bot zamyka ją (Gotowe + `odrzucone`, komentarz z loginem i powodem, jeśli go podano), nic nie usuwa,
-  a zgłaszający z konfiguracji bota (z ID konta Discorda) dostaje wiadomość. Powrót propozycji: w Jirze zdjąć `odrzucone`, dodać `do-akceptacji` i przenieść zadanie do Do zrobienia.
+  a zgłaszający z konfiguracji bota (z ID konta Discorda) dostaje wiadomość. Od 0.8.1 dostaje ją też, gdy propozycję zamknięto od razu jako Gotowe albo nieaktualną. Powrót propozycji: w Jirze zdjąć `odrzucone`, dodać `do-akceptacji` i przenieść zadanie do Do zrobienia.
 - Zadanie albo decyzja straciła sens (od 0.8.0): `/nieaktualne <ID> <powód>` albo „Oznacz jako nieaktualne” w panelu.
   Wprost w Jirze: etykieta `nieaktualne`, status Gotowe i powód w komentarzu. Powrót: `/wtoku <ID>`, a w Jirze zdjąć
   etykietę i przenieść do W toku. Na otwartym zadaniu sama etykieta nic nie zmienia.

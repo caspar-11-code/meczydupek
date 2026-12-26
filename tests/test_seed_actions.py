@@ -448,6 +448,33 @@ def test_obsolete_or_done_proposal_stops_waiting_for_acceptance(actions):
         assert act.items[task.key].done and "do-akceptacji" not in jira.issues[task.key]["fields"]["labels"]
 
 
+def test_proposer_hears_that_the_proposal_is_done(actions):
+    """Propozycja zamknięta od ręki: wiadomość dostaje ten, kto ją zgłosił. Po przyjęciu zadania już tylko lider."""
+    act, _ = actions
+    newest = lambda: max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))  # noqa: E731
+
+    def proposed(name: str, known: bool = True) -> str:
+        act.dodaj(Actor(name, known=known), "Flaga na zdezaktualizowane zadania", "R4")
+        return newest().key
+
+    result = act.zrobione(coordination(act), proposed("Bartek"), "Działa od wersji 0.8.0.")
+    assert sorted(o.to for o in result.notify) == ["Bartek", "Michał"]  # zgłaszający i lider R4
+    text = next(o.text for o in result.notify if o.to == "Bartek")
+    assert text.startswith("Info: ") and "– Gotowe (zgłasza koordynacja). Komentarz: „Działa od wersji 0.8.0.”" in text
+    assert result.reply.endswith("jest Gotowe. Bartek dostanie o tym wiadomość.")
+    result = act.nieaktualne(coordination(act), proposed("Tomek"), "robi to już inne zadanie")
+    assert sorted(o.to for o in result.notify) == ["Michał", "Tomek"]
+    first, second = result.reply.split("\n")
+    assert first.split()[-2] == "/wtoku" and second == "Tomek dostanie o tym wiadomość."
+
+    assert act.zrobione(Actor("Michał"), proposed("Michał")).notify == []  # sam sobie nie pisze
+    assert [o.to for o in act.zrobione(coordination(act), proposed("Ola (@ola.k)", known=False)).notify] == ["Michał"]
+    accepted = proposed("Bartek")
+    act.akceptuj(coordination(act), accepted, "Franek", "01/2027–02/2027")
+    result = act.zrobione(coordination(act), accepted)
+    assert [o.to for o in result.notify] == ["Michał"] and "dostanie" not in result.reply
+
+
 def test_reads(actions):
     act, _ = actions
     mine = act.moje(Actor("Franek")).reply

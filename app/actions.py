@@ -144,6 +144,16 @@ class Actions:
         unique = [t for t in dict.fromkeys(targets) if t != actor.name and self.service.rules.gets_reminders(t)]
         return [Outgoing(t, text) for t in unique]
 
+    def _proposer(self, item: Item) -> list[str]:
+        """Kto zgłosił propozycję z /dodaj, która jeszcze czeka: osoba z config z ID konta Discorda (gość – nikt)."""
+        author = proposal_author(item.description) if ACCEPT_LABEL in item.labels else None
+        return [author] if author in self.service.cfg.people and self.service.cfg.people[author].discord_id else []
+
+    @staticmethod
+    def _told(proposer: list[str], notify: list[Outgoing]) -> str:
+        """Dopisek do odpowiedzi, gdy wiadomość idzie do zgłaszającego propozycję."""
+        return tr("{name} dostanie o tym wiadomość.").format(name=proposer[0]) if any(o.to in proposer for o in notify) else ""
+
     def _transition(self, actor: Actor, item: Item, role: str, note: str) -> Item:
         client, schema = self._jira()
         # Zadanie wraca albo jednak jest zrobione: „nieaktualne” przestaje obowiązywać. Zrobiona propozycja nie czeka na akceptację.
@@ -180,14 +190,15 @@ class Actions:
             return Result(tr("{ref} już jest Gotowe.").format(ref=self.service.fmt.ref(item)))
         note = tr("Status: {status}").format(status=STATUS_NAMES["done"])
         note += f"\n{comment.strip()}" if comment and comment.strip() else ""
+        proposer = self._proposer(item)  # zanim zniknie etykieta „do-akceptacji”
         item = self._transition(actor, item, "done", note)
         leader = self.people.leader(item, self.items)
         info = tr("Info: {item} – Gotowe (zgłasza {name}).").format(item=self.service.fmt.label(item), name=actor.shown)
         if comment:
             info += tr(" Komentarz: „{comment}”").format(comment=escape(shorten(comment, 200)))
-        return Result(
-            tr("Brawo – {item} jest Gotowe.").format(item=self.service.fmt.label(item)), self._notify(actor, [leader], info)
-        )
+        notify = self._notify(actor, [leader, *proposer], info)
+        reply = tr("Brawo – {item} jest Gotowe.").format(item=self.service.fmt.label(item))
+        return Result(f"{reply} {self._told(proposer, notify)}".strip(), notify)
 
     def blokada(self, actor: Actor, ref: str, reason: str) -> Result:
         if not (reason or "").strip():
@@ -227,7 +238,7 @@ class Actions:
         if item.obsolete:
             return Result(tr("{ref} już jest oznaczone jako nieaktualne.").format(ref=self.service.fmt.ref(item)))
         client, schema = self._jira()
-        was_open = not item.done
+        was_open, proposer = not item.done, self._proposer(item)
         labels = [{"remove": ACCEPT_LABEL}] if ACCEPT_LABEL in item.labels else []
         client.edit_issue(item.key, update={"labels": [*labels, {"add": OBSOLETE_LABEL}]})
         if was_open:
@@ -241,13 +252,11 @@ class Actions:
                 item=label, name=actor.shown, reason=escape(shorten(reason, 300))
             )
             assigned = self.people.by_jira(item.assignee_id)
-            notify = self._notify(actor, [*([assigned] if assigned else []), self.people.leader(item, self.items)], info)
-        return Result(
-            tr("Zapisane: {item} – nieaktualne. Zamknięte, ale nie liczy się jako zrobione. Powrót do zadania: /wtoku {ref}").format(
-                item=label, ref=item.ref
-            ),
-            notify,
-        )
+            notify = self._notify(actor, [*([assigned] if assigned else []), self.people.leader(item, self.items), *proposer], info)
+        reply = tr(
+            "Zapisane: {item} – nieaktualne. Zamknięte, ale nie liczy się jako zrobione. Powrót do zadania: /wtoku {ref}"
+        ).format(item=label, ref=item.ref)
+        return Result(f"{reply}\n{self._told(proposer, notify)}".strip(), notify)
 
     def przesun(self, actor: Actor, ref: str, month: str, reason: str) -> Result:
         wanted = parse_month(month)
@@ -422,7 +431,7 @@ class Actions:
             item=label
         )
         notify: list[Outgoing] = []
-        if author in self.service.cfg.people and self.service.cfg.people[author].discord_id:
+        if self._proposer(item):
             info = tr("Twoja propozycja {item} została odrzucona.").format(item=label)
             if reason:
                 info += " " + tr("Powód: {reason}").format(reason=escape(reason))

@@ -2,7 +2,7 @@
 
 [Documentation index](../README.md) · Polish counterpart: [10 Panel administratora](../pl/10_PANEL_ADMINISTRATORA.md)
 
-**Status:** available since version 0.4.0; version 0.5.0 adds the new look, light and dark themes and the Tasks screen, 0.6.0 the choice of the bot's icon, 0.7.0 uploading documents and rejecting proposals, 0.8.0 marking tasks as obsolete. The panel is optional: the bot works the same without it, and
+**Status:** available since version 0.4.0; version 0.5.0 adds the new look, light and dark themes and the Tasks screen, 0.6.0 the choice of the bot's icon, 0.7.0 uploading documents and rejecting proposals, 0.8.0 marking tasks as obsolete, 0.8.1 the full text of a request's result in a pop-up on the Overview screen. The panel is optional: the bot works the same without it, and
 `config/config.yaml` and the `/admin-*` commands on Discord keep working. Day-to-day commands: [RUNBOOK](../../RUNBOOK.md#admin-panel).
 
 ## What it is for
@@ -38,7 +38,7 @@ leads, AI, Knowledge base, Appearance) and **System** (Jira connection, History 
 
 | # | Screen | What it shows | What it changes |
 |---|---|---|---|
-| 1 | **Overview** | a dashboard: tiles with an OK / attention / error state – bot (alive or not, last signal, version), mode, last Jira read, token, tasks (open, overdue, blocked, waiting for acceptance), AI; a timeline of the next messages ("in 5 days"), recent errors and requests | buttons "Read Jira now", "Rebuild knowledge base" |
+| 1 | **Overview** | a dashboard: tiles with an OK / attention / error state – bot (alive or not, last signal, version), mode, last Jira read, token, tasks (open, overdue, blocked, waiting for acceptance), AI; a timeline of the next messages ("in 5 days"), recent errors and requests (since 0.8.1 a shortened result opens in full in a pop-up: hover, click or Enter) | buttons "Read Jira now", "Rebuild knowledge base" |
 | 2 | **Tasks** (since 0.5.0) | tasks, sub-tasks and decisions from the bot's last Jira read; filters: status, person, area (ID prefix), kind, search, and quick ones: overdue, blocked, waiting for acceptance, reschedule requests; the "Waiting for acceptance" queue (proposals from `/add`, each with "proposed by: …" – the name from the bot's note in the description, matched by Discord account ID); a task card: owner, support, lead, window, parent, dependencies, labels, description, link to Jira | accept (person + window; the window is optional when there is a due date – like `/accept`), reject a proposal (since 0.7.0: a separate confirmation page with an optional reason; the bot closes the task as Done with the label `odrzucone`, deletes nothing, and the person who proposed it gets a message if they are in the config), Done (since 0.8.0 also for a proposal somebody has already done), In progress, Block, Unblock, Ask to reschedule (month + reason; the due date in Jira stays – like `/reschedule`), Mark as obsolete (since 0.8.0: the reason is required, works on a task that is already Done too – like `/obsolete`; obsolete tasks have their own status in the filter and a "Go back to this task" button); each action after a confirmation, through the bot's request queue |
 | 3 | **Schedule** | sending window, team meeting and brief, weekly summary, daily digest, weekly overview, plan changes report, holiday country (code such as PL, DE – the same days off as the bot); under each the next run ("Tue 29/12/2026 16:00") | `schedule.*` (including `holidays_country`) |
 | 4 | **Reminders** | days before start and due date, escalation thresholds, decision and token reminders, coordinator messages, overdue details on the channel | `reminders.*`, `coordinator_messages.*`, `public_overdue_details` |
@@ -100,7 +100,7 @@ waiting for a bot restart.
   coordinator, a window MM/YYYY–MM/YYYY, a month, a reason without blocked words), the bot checks it again and runs the
   action with the command functions (`/accept`, `/done`, `/in-progress`, `/blocked`, `/unblock`, `/obsolete`, `/reschedule`) on
   behalf of the coordinator. The Jira comment says "via the admin panel: LOGIN" instead of "via Discord", and
-  notifications say "coordination". Notifications (lead, assignee) go out as with the commands. Rejecting (`reject`,
+  notifications say "coordination". Notifications (lead, assignee, for a proposal also the person who made it) go out as with the commands. Rejecting (`reject`,
   since 0.7.0, no Discord command): first a confirmation page (`/zadania/<key>/odrzuc`; the server only accepts
   `confirmed=1`), then the bot reads the task from Jira again, sets Done, removes `do-akceptacji`, adds `odrzucone`,
   adds a comment with the optional reason and messages the person who proposed it – only someone in the config with a

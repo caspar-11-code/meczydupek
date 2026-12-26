@@ -7,7 +7,7 @@ name: meczydupek
 services:
   bot:
     build: .
-    image: meczydupek-bot:0.8.0
+    image: meczydupek-bot:0.8.1
     container_name: meczydupek
     restart: unless-stopped
     user: "${MDK_UID:-10001}:${MDK_GID:-10001}"
@@ -33,7 +33,7 @@ services:
 
   panel:
     build: .
-    image: meczydupek-bot:0.8.0
+    image: meczydupek-bot:0.8.1
     container_name: meczydupek-panel
     profiles: [panel]
     restart: unless-stopped

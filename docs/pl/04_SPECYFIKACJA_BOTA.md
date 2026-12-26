@@ -87,10 +87,10 @@ Każdy zapis w Jirze idzie z konta usługowego z komentarzem „przez Discord: <
 | `/moje [tydzien\|miesiac\|wszystko]` | moje zadania (osobno: odpowiadam, wspieram) i decyzje | każdy |
 | `/zadanie <ID albo klucz>` | opis, osoby, okno, status, zależności, powiązane decyzje, link do Jiry | każdy |
 | `/wtoku <ID>` | status W toku | odpowiedzialny, wsparcie, lider, koordynacja |
-| `/zrobione <ID> [komentarz]` | status Gotowe + komentarz; info dla lidera | jw. |
+| `/zrobione <ID> [komentarz]` | status Gotowe + komentarz; info dla lidera, a przy propozycji z `/dodaj` także dla tego, kto ją zgłosił (od 0.8.1) | jw. |
 | `/blokada <ID> <opis>` | status Zablokowane + komentarz; info dla lidera i koordynacji | jw. |
 | `/odblokuj <ID>` | z Zablokowane do W toku | jw. |
-| `/nieaktualne <ID> <powód>` (od 0.8.0) | zadanie albo decyzja straciła sens: etykieta `nieaktualne`, status Gotowe, komentarz z powodem (propozycja traci `do-akceptacji`). Nie liczy się jako zrobione w briefie, podsumowaniu, `/ustalone` i postępie podzadań; status pokazywany wszędzie to „Nieaktualne”. Przy już zamkniętym dochodzi sama etykieta i komentarz. Info dla odpowiedzialnego i lidera tylko wtedy, gdy zamyka coś otwartego. Powrót: `/wtoku` (zdejmuje etykietę); `/zrobione` na nieaktualnym zostawia Gotowe, już bez etykiety | jw. |
+| `/nieaktualne <ID> <powód>` (od 0.8.0) | zadanie albo decyzja straciła sens: etykieta `nieaktualne`, status Gotowe, komentarz z powodem (propozycja traci `do-akceptacji`). Nie liczy się jako zrobione w briefie, podsumowaniu, `/ustalone` i postępie podzadań; status pokazywany wszędzie to „Nieaktualne”. Przy już zamkniętym dochodzi sama etykieta i komentarz. Info dla odpowiedzialnego i lidera (przy propozycji także dla zgłaszającego, od 0.8.1) tylko wtedy, gdy zamyka coś otwartego. Powrót: `/wtoku` (zdejmuje etykietę); `/zrobione` na nieaktualnym zostawia Gotowe, już bez etykiety | jw. |
 | `/przesun <ID> <MM/RRRR> <powód>` | komentarz + etykieta `prosba-o-przesuniecie`; info dla lidera i koordynacji; terminu nie zmienia | jw. |
 | `/pomysl <tekst>` | nowy Pomysł w Jirze (status Pomysły) z autorem i datą; w etapie AI – propozycja epiku | każdy |
 | `/dodaj <tytuł> [epik] [opis] [termin]` | nowe Zadanie z etykietą `do-akceptacji`, bez osoby; termin (DD/MM/RRRR albo MM/RRRR) opcjonalny; info dla lidera epiku i koordynacji | każdy |

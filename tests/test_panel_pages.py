@@ -10,6 +10,7 @@ import pytest
 
 from app.config import parse_config
 from app.panel.common import NAV_LINKS
+from app.store import Store
 
 from panel_helpers import logged_in, make_client, panel_config, some_docs
 
@@ -151,6 +152,23 @@ def test_hostile_text_in_any_field_never_becomes_code(tmp_path):
             assert [p for p in paths if "<x-obcy" in client.get(p).text] == [], form["action"]
             settings.config_file.write_bytes(good)
     assert len(seen) > 40
+
+
+def test_long_request_result_can_be_read_in_full(tmp_path):
+    """Przegląd, „Ostatnie prośby do bota”: skrócony wynik ma obok całą treść (okienko po najechaniu), krótki jest po prostu tekstem."""
+    client, _, settings = logged_in(tmp_path)
+    long = "29/12/2026 → kanał\n" + "\n".join(f"- Punkt {n} z **briefu** <b>x</b>" for n in range(1, 15)) + "\nKoniec wyniku."
+    store = Store(settings.bot_db)
+    for text in (long, "Odczytano elementów: 184"):
+        number = store.add_panel_request("sync", {}, "admin", settings.clock())
+        store.finish_panel_request(number, "done", {"text": text}, settings.clock())
+    store.close()
+    page = client.get("/").text
+    assert page.count('<details class="peek">') == 1
+    summary, box = re.search(r'<details class="peek"><summary>(.*?)</summary><div class="peek-box"[^>]*>(.*?)</div></details>', page, re.S).groups()
+    assert len(summary) < 130 and summary.endswith("...") and "Koniec" not in summary
+    assert box.startswith("29/12/2026 → kanał\n- Punkt 1 z briefu &lt;b&gt;x&lt;/b&gt;\n") and box.endswith("Koniec wyniku.")
+    assert 'tabindex="0"' in page and '<td class="clip">Odczytano elementów: 184</td>' in page
 
 
 def test_login_page_has_names_too(tmp_path):
