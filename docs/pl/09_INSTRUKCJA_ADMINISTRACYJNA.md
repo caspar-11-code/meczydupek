@@ -1,6 +1,6 @@
 # Męczydupek (MTB) – instrukcja administracyjna
 
-Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.7.0 · stan na 25/12/2026.
+Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.7.1 · stan na 26/12/2026.
 Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 
 ## Gdzie i jak działa
@@ -30,7 +30,8 @@ Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 ## Panel administratora
 
 - **Z komputera administratora**: włącz ZeroTier i otwórz `http://ADRES_SERWERA:8780` (skrót „Panel Męczydupka” na pulpicie), bez hasła
-  serwera. Napis „Niezabezpieczona” przy adresie jest tu normalny: połączenie szyfruje ZeroTier. **Na serwerze**: `http://localhost:8780`.
+  serwera. Napis „Niezabezpieczona” przy adresie jest tu normalny: połączenie szyfruje ZeroTier. **Na serwerze**: `http://localhost:8780`
+  albo skrót „Panel Męczydupka” na pulpicie, który robi plik START.
 - Zapora wpuszcza tylko wpisane komputery. Jak dopisać kolejny albo telefon: `RUNBOOK.pl.md`, „Panel administratora”.
 - Logowanie: konto założone poleceniem na serwerze (login `admin`, hasło tylko w menedżerze haseł administratora). Po 5 nieudanych
   próbach blokada na 15 minut, po 30 minutach bezczynności panel sam wylogowuje.

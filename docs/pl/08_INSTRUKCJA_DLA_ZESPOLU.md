@@ -1,6 +1,6 @@
 # Męczydupek (MTB) – instrukcja dla zespołu
 
-Bot zadań i terminów zespołu PROJ · wersja 0.7.0 · stan na 25/12/2026
+Bot zadań i terminów zespołu PROJ · wersja 0.7.1 · stan na 26/12/2026
 
 ## W skrócie
 

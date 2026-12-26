@@ -235,7 +235,7 @@ PowerShell na koncie, na którym ma działać bot:
 
 (`deploy/instaluj.sh` służy do instalacji na serwerze z samym Linuksem – tutaj nie jest potrzebny.)
 
-## Zmiany poza katalogiem bota (stan 25/12/2026)
+## Zmiany poza katalogiem bota (stan 26/12/2026)
 - Dystrybucja WSL „meczydupek” (konta <konto-bota>; dysk w `C:\meczydupek_EXE\wsl`). W niej: Ubuntu 24.04
   z aktualizacjami, Docker Engine i Compose (download.docker.com), NVIDIA Container Toolkit
   (nvidia.github.io), sqlite3, konto systemowe `meczydupek` (uid/gid 10001), `/etc/wsl.conf`,
@@ -245,6 +245,9 @@ PowerShell na koncie, na którym ma działać bot:
 - Wejście do panelu przez ZeroTier (25/12/2026, `deploy\panel_zerotier.ps1`): reguła zapory i zadanie Harmonogramu zadań
   „Meczydupek - panel przez ZeroTier” (konto SYSTEM) oraz przekierowanie portu 8780 na adresie ZeroTier
   (`netsh interface portproxy show all`). Skrypt z `-Usun` cofa wszystkie trzy.
-- Uprawnienia pliku `C:\meczydupek_EXE\.env`: tylko <konto-bota>, SYSTEM i Administratorzy.
+- Skrót „Panel Męczydupka” na pulpicie konta <konto-bota> (od 0.7.1 robi go START; można go po prostu usunąć).
+- Uprawnienia katalogu `C:\meczydupek_EXE` (26/12/2026): tylko <konto-bota>, SYSTEM i Administratorzy, bez dziedziczenia z dysku C, więc inne konto
+  wejdzie tu tylko jako administrator. Ustawienie: `icacls C:\meczydupek_EXE /inheritance:r /grant:r "<konto-bota>:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"`,
+  cofnięcie: `icacls C:\meczydupek_EXE /reset`. Plik `.env` i dysk `wsl\ext4.vhdx` mają własne, osobno zamknięte prawa.
 - Bez zmian: `.wslconfig`, inne dystrybucje WSL i ich zadania, Docker Desktop, sterowniki NVIDIA i CUDA,
   usługi Windows, pozostałe reguły zapory i porty.
