@@ -23,6 +23,7 @@ COMMANDS = {
     "zrobione": "done",
     "blokada": "blocked",
     "odblokuj": "unblock",
+    "nieaktualne": "obsolete",
     "przesun": "reschedule",
     "pomysl": "idea",
     "dodaj": "add",

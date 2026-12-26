@@ -177,7 +177,7 @@ class Reports:
         blocked = [i for i in items.values() if i.status == "blocked" and self.rules.in_variant(i)]
         done = [
             i for i in items.values()
-            if i.done and i.kind in ("task", "subtask", "decision") and i.key not in baseline
+            if i.done and not i.obsolete and i.kind in ("task", "subtask", "decision") and i.key not in baseline
             and i.status_changed and week_ago < i.status_changed.date() <= today
         ]
         decisions_until = today + timedelta(days=14)
@@ -226,7 +226,8 @@ class Reports:
         lines.append(tr("Szczegóły: /moje · /ustalenia · /podsumowanie"))
         return "\n".join(lines)
 
-    def done_this_week(self, today: date, items: dict[str, Item], baseline: set[str]) -> list[Item]:
+    def closed_this_week(self, today: date, items: dict[str, Item], baseline: set[str]) -> list[Item]:
+        """Zamknięte w tym tygodniu: zrobione i nieaktualne razem (rozdziela je Item.obsolete)."""
         monday, _ = self.calendar.week_bounds(today)
         return [
             i for i in items.values()
@@ -244,7 +245,9 @@ class Reports:
         """(wiadomość na kanał, raport dla koordynacji)."""
         monday, _ = self.calendar.week_bounds(today)
         next_monday, next_sunday = monday + timedelta(days=7), monday + timedelta(days=13)
-        done = self.done_this_week(today, items, baseline)
+        closed = self.closed_this_week(today, items, baseline)
+        done = [i for i in closed if not i.obsolete]
+        obsolete = [i for i in closed if i.obsolete]
         blocked = [i for i in items.values() if i.status == "blocked" and self.rules.in_variant(i)]
         ideas = [
             i for i in items.values()
@@ -260,6 +263,8 @@ class Reports:
             public += [tr("**Zrobione:**"), *self._lines(done, items)]
         else:
             public.append(tr("**Zrobione:** –"))
+        if obsolete:
+            public += [tr("**Nieaktualne (zamknięte, nie zrobione):**"), *self._lines(obsolete, items)]
         public.append(tr("**Po terminie:** {counts}").format(counts=self.overdue_counts(today, items)))
         public.append(tr("**Zablokowane:** {count}").format(count=len(blocked)))
         if ideas:
@@ -339,15 +344,17 @@ class Reports:
                 lines.append(tr("• {ref}: wsparcie {old} → {new}").format(
                     ref=ref, old=persons(before.support_ids), new=persons(item.support_ids)
                 ))
-            if item.done and not before.done:
+            if item.obsolete and not before.obsolete:
+                lines.append(tr("• Nieaktualne: {item}").format(item=label))
+            elif item.done and not before.done:
                 lines.append(tr("• Zamknięte: {item}").format(item=label))
             elif before.done and not item.done:
                 lines.append(tr("• Wznowione: {item} ({status})").format(item=label, status=STATUS_NAMES[item.status]))
             elif item.status == "blocked" and before.status != "blocked":
                 lines.append(tr("• Zablokowane: {item}").format(item=label))
-            elif item.kind == "decision" and before.status != item.status:
+            elif before.obsolete != item.obsolete or (item.kind == "decision" and before.status != item.status):
                 lines.append(tr("• {ref}: status {old} → {new}").format(
-                    ref=ref, old=STATUS_NAMES[before.status], new=STATUS_NAMES[item.status]
+                    ref=ref, old=STATUS_NAMES[before.shown_status], new=STATUS_NAMES[item.shown_status]
                 ))
             if "prosba-o-przesuniecie" in item.labels and "prosba-o-przesuniecie" not in before.labels:
                 lines.append(tr("• Prośba o przesunięcie: {item} (komentarz w Jirze)").format(item=label))
@@ -383,13 +390,13 @@ class Reports:
             tasks.append([
                 item.plan_id or "", item.key, item.title, epic_of(item),
                 ", ".join(self.people.responsible(item, items)), ", ".join(self.people.support(item)),
-                item.start, item.due, STATUS_NAMES[item.status],
+                item.start, item.due, STATUS_NAMES[item.shown_status],
             ])
         decisions = book.create_sheet(tr("Decyzje"))
         decisions.append([tr(h) for h in (N_("ID"), N_("Klucz"), N_("Tytuł"), N_("Status"), N_("Osoby"), N_("Termin"))])
         for item in sorted((i for i in items.values() if i.kind == "decision"), key=lambda i: i.ref):
             decisions.append([
-                item.plan_id or "", item.key, item.title, STATUS_NAMES[item.status],
+                item.plan_id or "", item.key, item.title, STATUS_NAMES[item.shown_status],
                 ", ".join(self.people.decision_people(item, items)), item.due,
             ])
         for sheet, widths in ((tasks, [10, 11, 70, 10, 18, 18, 12, 12, 14]), (decisions, [8, 11, 70, 14, 24, 12])):

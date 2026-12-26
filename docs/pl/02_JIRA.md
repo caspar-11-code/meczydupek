@@ -49,7 +49,8 @@
   - decyzje: `ustalone`, `do-potwierdzenia`, `do-ustalenia`, `partner`, `do-sprawdzenia`;
   - lista a–t: `kolejnosc-1` (najpierw), `kolejnosc-2` (potem);
   - z bota: `do-akceptacji` (nowe zadanie czeka na `/akceptuj`), `prosba-o-przesuniecie`, `odrzucone` (pomysł zamknięty
-    bez zadania; od 0.7.0 także propozycja z `/dodaj` odrzucona w panelu – takiego zadania bot już nie pokazuje).
+    bez zadania; od 0.7.0 także propozycja z `/dodaj` odrzucona w panelu – takiego zadania bot już nie pokazuje), `nieaktualne` (od 0.8.0: zadanie albo decyzja, która
+    straciła sens: Gotowe z tą etykietą i powodem w komentarzu; bot nie liczy jej jako zrobionej).
 - **Opis** – treść z planu i linijka „Z planu z 27/11/2026: …” (stan wyjściowy, do porównań).
 - **Powiązania** – „blokuje”: zależności z planu (poprzednik blokuje następnika); „powiązane”: decyzja ↔ zadanie.
 - **Nie używamy**: szacowania, story pointów, śledzenia czasu. Priorytet zostaje domyślny.
@@ -85,6 +86,9 @@ Daty epików = od najwcześniejszego startu do najpóźniejszego terminu ich zad
   `do-akceptacji`, a osobę i okno ustala ktoś z zespołu (`/akceptuj`). Propozycję, której nie bierzemy, administrator
   odrzuca w panelu: bot zamyka ją (Gotowe + `odrzucone`, komentarz z loginem i powodem, jeśli go podano), nic nie usuwa,
   a zgłaszający z konfiguracji bota (z ID konta Discorda) dostaje wiadomość. Powrót propozycji: w Jirze zdjąć `odrzucone`, dodać `do-akceptacji` i przenieść zadanie do Do zrobienia.
+- Zadanie albo decyzja straciła sens (od 0.8.0): `/nieaktualne <ID> <powód>` albo „Oznacz jako nieaktualne” w panelu.
+  Wprost w Jirze: etykieta `nieaktualne`, status Gotowe i powód w komentarzu. Powrót: `/wtoku <ID>`, a w Jirze zdjąć
+  etykietę i przenieść do W toku. Na otwartym zadaniu sama etykieta nic nie zmienia.
 - Pomysły trafiają do kolumny Pomysły; lider albo koordynacja zamienia pomysł na zadanie albo zamyka go
   (Gotowe + `odrzucone`).
 - Decyzje: wynik zapisujemy w komentarzu i przenosimy do Gotowe. Nowe ustalenie = nowa Decyzja

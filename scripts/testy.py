@@ -18,7 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKERS = max(2, min(9, (os.cpu_count() or 2) // 2))  # najwyżej połowa rdzeni, żeby komputer dalej działał płynnie
-SLOW = ("test_landing_demo.py", "test_panel_pages.py", "test_panel_server.py", "test_panel_docs.py", "test_panel_forms.py", "test_panel_look.py", "test_panel_auth.py")
+SLOW = ("test_landing_demo.py", "test_panel_pages.py", "test_panel_server.py", "test_recovery_copy.py", "test_panel_shortcut.py", "test_panel_docs.py",
+        "test_panel_forms.py", "test_panel_look.py", "test_panel_auth.py", "test_seed_actions.py")
 ENV = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"}
 
 

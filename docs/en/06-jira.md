@@ -66,6 +66,7 @@ custom names (Decision, Idea, Ideas, Blocked, Support) are configured in `jira.c
 | `prosba-o-przesuniecie` | a date change request from `/reschedule` |
 | `ustalone`, `do-potwierdzenia`, `do-ustalenia`, `do-sprawdzenia`, `partner` | decision state and kind |
 | `odrzucone` | an idea that was closed without becoming a task, or (since 0.7.0) a proposal from `/add` rejected in the admin panel – the bot no longer shows that task |
+| `nieaktualne` | "obsolete" (since 0.8.0): a task or decision that no longer makes sense, closed with `/obsolete` or in the admin panel. Status Done with this label; the bot does not count it as done. On an open task the label alone changes nothing |
 | `etap-…`, `przedluzenie` | plan stages the window falls into |
 
 `tools/etykiety.py` sets the bot labels in Jira according to the plan (dry run by default, `--zapisz` to write).
@@ -78,6 +79,9 @@ custom names (Decision, Idea, Ideas, Blocked, Support) are configured in `jira.c
   team uses `/accept`. A proposal the team does not take is rejected by an administrator in the admin panel: the bot
   closes it (Done + `odrzucone`, a comment with the login and the reason if one is given), deletes nothing and sends a
   message to the person who proposed it if they are in the bot configuration with a Discord ID. To bring a proposal back: in Jira, remove `odrzucone`, add `do-akceptacji` and move the task to To Do.
+- A task or decision that no longer makes sense (since 0.8.0): `/obsolete <id> <reason>` or "Mark as obsolete" in the admin
+  panel. Directly in Jira: the label `nieaktualne`, status Done and the reason in a comment. To go back: `/in-progress <id>`,
+  or in Jira remove the label and move it to In progress.
 - Ideas go to the Ideas column; a lead turns an idea into a task or closes it (Done + `odrzucone`).
 - Decisions: write the outcome in a comment and move to Done. A new agreement is a new Decision with the next number.
 

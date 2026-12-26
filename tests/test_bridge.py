@@ -283,6 +283,7 @@ def test_task_actions_from_panel(tmp_path, plan, work):
                 "unblock": add({"action": "unblock", "ref": "R1-01"}),
                 "move": add({"action": "move", "ref": "R1-01", "month": "02/2027", "reason": "więcej modeli"}),
                 "done": add({"action": "done", "ref": "R1-02", "comment": "gotowe w repozytorium"}),
+                "obsolete": add({"action": "obsolete", "ref": "R1-03", "reason": "zakres odpadł"}),
                 "unknown": add({"action": "delete", "ref": "R1-01"}),
             }
             await bridge.process(limit=20)
@@ -301,6 +302,8 @@ def test_task_actions_from_panel(tmp_path, plan, work):
     assert get("block")["status"] == "done" and get("unblock")["status"] == "done"
     assert r101.status == "in_progress" and "prosba-o-przesuniecie" in r101.labels
     assert next(i for i in service.items.values() if i.plan_id == "R1-02").status == "done"
+    assert get("obsolete")["status"] == "done" and "nieaktualne" in get("obsolete")["result"]["text"]
+    assert next(i for i in service.items.values() if i.plan_id == "R1-03").obsolete
     assert get("unknown")["status"] == "error"
     comment = json.dumps(jira.last_comment(proposal), ensure_ascii=False)
     assert "przez panel administratora: admin" in comment and "przez Discord" not in comment

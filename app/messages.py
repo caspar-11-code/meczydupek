@@ -16,6 +16,7 @@ STATUS_NAMES = TrDict({
     "in_progress": N_("W toku"),
     "blocked": N_("Zablokowane"),
     "done": N_("Gotowe"),
+    "obsolete": N_("Nieaktualne"),  # Gotowe z etykietą „nieaktualne” (Item.shown_status)
 })
 
 KIND_NAMES = TrDict({

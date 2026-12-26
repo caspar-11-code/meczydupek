@@ -10,7 +10,7 @@ from app.service import CHANNEL, Outgoing
 from conftest import fixed
 
 TEAM_COMMANDS = {
-    "moje", "zadanie", "wtoku", "zrobione", "blokada", "odblokuj", "przesun", "pomysl", "dodaj", "akceptuj",
+    "moje", "zadanie", "wtoku", "zrobione", "blokada", "odblokuj", "nieaktualne", "przesun", "pomysl", "dodaj", "akceptuj",
     "ustalenia", "ustalone", "podsumowanie", "urlop", "plan", "pomoc",
 }
 ADMIN_COMMANDS = {"mdk-status", "mdk-sync", "mdk-podglad", "mdk-oglos", "mdk-tryb", "mdk-reindeks"}

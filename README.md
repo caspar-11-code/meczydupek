@@ -68,8 +68,8 @@ were not enough and nobody wanted to chase people by hand.
 [docs/en/04-commands.md](docs/en/04-commands.md))
 - Look up: `/my-tasks`, `/task` (details), `/decisions` (open decisions), `/agreed` (what was decided), `/summary`,
   `/plan` (board links).
-- Change: `/in-progress`, `/done`, `/blocked`, `/unblock`, `/reschedule` (ask for a new date – the bot does not move
-  the date itself), `/idea` (new idea), `/add` (new task, waiting for acceptance), `/accept` (accept a new task: person
+- Change: `/in-progress`, `/done`, `/blocked`, `/unblock`, `/obsolete` (close something that no longer makes sense – it is
+  not counted as done), `/reschedule` (ask for a new date – the bot does not move the date itself), `/idea` (new idea), `/add` (new task, waiting for acceptance), `/accept` (accept a new task: person
   and window), `/away` (pause reminders).
 - Admin: `/admin-status`, `/admin-sync`, `/admin-preview` (preview the next days), `/admin-announce`, `/admin-mode`
   (shadow/live), `/admin-reindex` (rebuild the knowledge base and approve new documents).

@@ -94,7 +94,7 @@ class Assistant:
                 people.decision_people(item, items) if item.kind == "decision" else people.responsible(item, items)
             )
             text = tr("{summary}\nStatus: {status}. Odpowiada: {names}. Termin: {date}.\n{description}").format(
-                summary=item.summary, status=STATUS_NAMES[item.status], names=people.public_names(owners),
+                summary=item.summary, status=STATUS_NAMES[item.shown_status], names=people.public_names(owners),
                 date=fmt_date(item.due), description=item.description,
             )
             fragments += [Fragment(item.ref, chunk) for chunk in chunk_text(text) if not is_forbidden(chunk)]

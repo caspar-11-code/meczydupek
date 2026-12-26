@@ -13,7 +13,7 @@ from .config import parse_date_pl
 from .content_filter import REFUSAL, is_forbidden
 from .i18n import N_, tr
 from .messages import KIND_NAMES, STATUS_NAMES, escape, fmt_date, fmt_month, shorten
-from .model import ACCEPT_LABEL, REJECTED_LABEL, Item, epic_code, proposal_author
+from .model import ACCEPT_LABEL, OBSOLETE_LABEL, REJECTED_LABEL, Item, epic_code, proposal_author
 from .reports import code_name
 from .service import CHANNEL, Outgoing, Service
 
@@ -146,7 +146,12 @@ class Actions:
 
     def _transition(self, actor: Actor, item: Item, role: str, note: str) -> Item:
         client, schema = self._jira()
-        client.transition_to(item.key, schema.statuses[role])
+        # Zadanie wraca albo jednak jest zrobione: „nieaktualne” przestaje obowiązywać. Zrobiona propozycja nie czeka na akceptację.
+        stale = [x for x in item.labels if x == OBSOLETE_LABEL or (x == ACCEPT_LABEL and role == "done")]
+        if stale:
+            client.edit_issue(item.key, update={"labels": [{"remove": x} for x in stale]})
+        if not (item.done and role == "done"):
+            client.transition_to(item.key, schema.statuses[role])
         self._comment(item.key, note, actor)
         return self.service.refresh(item.key)
 
@@ -169,7 +174,9 @@ class Actions:
     def zrobione(self, actor: Actor, ref: str, comment: str | None = None) -> Result:
         _check_text(comment)
         item = self._status_target(actor, ref)
-        if item.done:
+        if item.obsolete:  # oznaczone jako nieaktualne, a jednak zrobione – na świeżym stanie z Jiry
+            item = self.service.refresh(item.key)
+        if item.done and not item.obsolete:
             return Result(tr("{ref} już jest Gotowe.").format(ref=self.service.fmt.ref(item)))
         note = tr("Status: {status}").format(status=STATUS_NAMES["done"])
         note += f"\n{comment.strip()}" if comment and comment.strip() else ""
@@ -204,6 +211,43 @@ class Actions:
             ))
         item = self._transition(actor, item, "in_progress", tr("Odblokowane – status: W toku"))
         return Result(tr("{item} – znowu W toku.").format(item=self.service.fmt.label(item)))
+
+    def nieaktualne(self, actor: Actor, ref: str, reason: str) -> Result:
+        """Zadanie albo decyzja, która straciła sens: status Gotowe z etykietą „nieaktualne” i powodem w komentarzu.
+
+        Bot nie liczy jej jako zrobionej (podsumowania, brief, ustalenia, postęp podzadań). Działa też na już zamkniętej:
+        dochodzi sama etykieta. Najpierw etykieta, potem status: gdy drugi krok się nie uda, zadanie zostaje otwarte,
+        a nie „zrobione”. Powrót: /wtoku (bot zdejmuje etykietę)."""
+        reason = " ".join((reason or "").split())[:500]
+        if not reason:
+            raise ActionError(tr("Napisz krótko, dlaczego: /nieaktualne <ID> <powód>."))
+        _check_text(reason)
+        item = self._status_target(actor, ref)
+        item = self.service.refresh(item.key)  # świeży stan: czy jest już zamknięte i jakie ma etykiety
+        if item.obsolete:
+            return Result(tr("{ref} już jest oznaczone jako nieaktualne.").format(ref=self.service.fmt.ref(item)))
+        client, schema = self._jira()
+        was_open = not item.done
+        labels = [{"remove": ACCEPT_LABEL}] if ACCEPT_LABEL in item.labels else []
+        client.edit_issue(item.key, update={"labels": [*labels, {"add": OBSOLETE_LABEL}]})
+        if was_open:
+            client.transition_to(item.key, schema.statuses["done"])
+        self._comment(item.key, tr("Nieaktualne: {reason}").format(reason=reason), actor)
+        item = self.service.refresh(item.key)
+        label = self.service.fmt.label(item)
+        notify: list[Outgoing] = []
+        if was_open:  # zamyka komuś otwartą pracę; przy już zamkniętym zadaniu wystarczy wpis w raporcie zmian
+            info = tr("Info: {item} – nieaktualne (zgłasza {name}). Powód: „{reason}”").format(
+                item=label, name=actor.shown, reason=escape(shorten(reason, 300))
+            )
+            assigned = self.people.by_jira(item.assignee_id)
+            notify = self._notify(actor, [*([assigned] if assigned else []), self.people.leader(item, self.items)], info)
+        return Result(
+            tr("Zapisane: {item} – nieaktualne. Zamknięte, ale nie liczy się jako zrobione. Powrót do zadania: /wtoku {ref}").format(
+                item=label, ref=item.ref
+            ),
+            notify,
+        )
 
     def przesun(self, actor: Actor, ref: str, month: str, reason: str) -> Result:
         wanted = parse_month(month)
@@ -456,7 +500,9 @@ class Actions:
             lines.append(tr("**Odpowiadasz:**"))
             for item in sorted(own, key=order):
                 lines.append(line(item))
-                subtasks = [s for s in self.items.values() if s.parent_key == item.key and s.kind == "subtask"]
+                subtasks = [
+                    s for s in self.items.values() if s.parent_key == item.key and s.kind == "subtask" and not s.obsolete
+                ]
                 if subtasks:
                     left = [s.plan_id.split("/")[-1] if s.plan_id else s.key for s in subtasks if not s.done]
                     lines.append(tr("  podzadania: {done}/{total} gotowe; otwarte: {open}").format(
@@ -485,7 +531,7 @@ class Actions:
         fmt = self.service.fmt
         people = self.people
         lines = [f"{fmt.label(item, 150)} ({item.key}, {KIND_NAMES.get(item.kind, N_('element'))})"]
-        lines.append(tr("Status: {status}").format(status=STATUS_NAMES[item.status]))
+        lines.append(tr("Status: {status}").format(status=STATUS_NAMES[item.shown_status]))
         epic = self.items.get(item.parent_key or "")
         if epic:
             lines.append(tr("Nadrzędne: {item}").format(item=fmt.label(epic, 80)))
@@ -499,7 +545,7 @@ class Actions:
             lines.append(tr("Etykiety: {labels}").format(labels=", ".join(escape(x) for x in item.labels)))
 
         def refs(keys: list[str]) -> str:
-            return ", ".join(f"{fmt.ref(self.items[k])} ({STATUS_NAMES[self.items[k].status]})" for k in keys if k in self.items)
+            return ", ".join(f"{fmt.ref(self.items[k])} ({STATUS_NAMES[self.items[k].shown_status]})" for k in keys if k in self.items)
 
         if item.blocked_by:
             lines.append(tr("Zależy od: {refs}").format(refs=refs(item.blocked_by)))
@@ -510,7 +556,7 @@ class Actions:
         subtasks = sorted((s for s in self.items.values() if s.parent_key == item.key and s.kind == "subtask"), key=lambda s: s.ref)
         if subtasks:
             lines.append(tr("Podzadania:"))
-            lines += [f"• {fmt.label(s, 60)} – {STATUS_NAMES[s.status]}" for s in subtasks]
+            lines += [f"• {fmt.label(s, 60)} – {STATUS_NAMES[s.shown_status]}" for s in subtasks]
         if item.description:
             if is_forbidden(item.description):
                 lines.append(tr("Opis: (zobacz w Jirze)"))
@@ -538,7 +584,7 @@ class Actions:
         def fold(value: str) -> str:
             return value.lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz"))
 
-        done = [i for i in self.items.values() if i.kind == "decision" and i.done]
+        done = [i for i in self.items.values() if i.kind == "decision" and i.done and not i.obsolete]
         if query and query.strip():
             wanted = fold(query.strip())
             done = [i for i in done if wanted in fold(f"{i.summary}\n{i.description}")]
@@ -577,6 +623,7 @@ class Actions:
             N_("/moje [tydzien|miesiac|wszystko] – moje zadania i decyzje"),
             N_("/zadanie <ID> – szczegóły"),
             N_("/wtoku, /zrobione <ID> [komentarz], /blokada <ID> <opis>, /odblokuj <ID>"),
+            N_("/nieaktualne <ID> <powód> – straciło sens: zamknięte, ale nie liczone jako zrobione"),
             N_("/przesun <ID> <MM/RRRR> <powód> – prośba o inny termin"),
             N_("/pomysl <tekst> – pomysł do Jiry · /dodaj <tytuł> [epik] [opis] [termin] – nowe zadanie"),
             N_("/akceptuj <klucz> <osoba> [MM/RRRR–MM/RRRR] – akceptacja nowego zadania (każdy z zespołu)"),

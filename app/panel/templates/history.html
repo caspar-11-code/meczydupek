@@ -47,7 +47,7 @@
       <td>{% if e.details %}
         {% if e.details.diff %}<details><summary>{{ note_label(e.details.note, t) }}</summary><pre class="diff">{{ e.details.diff }}</pre></details>
         {% elif e.action in ('docs_upload', 'docs_delete') %}{% for key, names in [('up_saved', e.details.saved), ('up_replaced', e.details.replaced), ('up_refused', e.details.refused | default([], true) | map(attribute='name') | list), ('up_deleted', e.details.deleted)] if names %}{{ '' if loop.first else ' · ' }}{{ t(key) }}: {{ names | join(', ') }}{% endfor %}
-        {% elif e.details.kind == 'task' %}{% set a = (e.details.args or {}) %}{{ t('rk_task') }} #{{ e.details.id }} · {{ t({'accept': 'accept_btn', 'done': 'act_done', 'in_progress': 'act_in_progress', 'blocked': 'act_blocked', 'unblock': 'act_unblock', 'move': 'act_move', 'reject': 'reject_btn'}.get(a.action, 'err_action')) }} · {{ a.ref }}
+        {% elif e.details.kind == 'task' %}{% set a = (e.details.args or {}) %}{{ t('rk_task') }} #{{ e.details.id }} · {{ t({'accept': 'accept_btn', 'done': 'act_done', 'in_progress': 'act_in_progress', 'blocked': 'act_blocked', 'unblock': 'act_unblock', 'obsolete': 'act_obsolete', 'move': 'act_move', 'reject': 'reject_btn'}.get(a.action, 'err_action')) }} · {{ a.ref }}
         {% elif e.details.kind %}{{ t('rk_' ~ e.details.kind) }} #{{ e.details.id }}
         {% elif e.details.via %}{{ t('via_console') if e.details.via == 'konsola' else e.details.via }}{% if e.details.attempts %} · {{ e.details.attempts }}{% endif %}
         {% else %}<span class="muted">{{ e.details | tojson }}</span>{% endif %}

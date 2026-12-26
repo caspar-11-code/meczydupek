@@ -10,6 +10,7 @@ EN: dict[str, str] = {
     "W toku": "In progress",
     "Zablokowane": "Blocked",
     "Gotowe": "Done",
+    "Nieaktualne": "Obsolete",
     "Epik": "Epic",
     "Zadanie": "Task",
     "Podzadanie": "Subtask",
@@ -96,6 +97,7 @@ EN: dict[str, str] = {
     "• {ref}: osoba {old} → {new}": "• {ref}: person {old} → {new}",
     "• {ref}: wsparcie {old} → {new}": "• {ref}: support {old} → {new}",
     "• Zamknięte: {item}": "• Closed: {item}",
+    "• Nieaktualne: {item}": "• Obsolete: {item}",
     "• Wznowione: {item} ({status})": "• Reopened: {item} ({status})",
     "• Zablokowane: {item}": "• Blocked: {item}",
     "• {ref}: status {old} → {new}": "• {ref}: status {old} → {new}",
@@ -136,6 +138,7 @@ EN: dict[str, str] = {
     "Podsumowanie tygodnia {start}–{end}.": "Weekly summary {start}–{end}.",
     "**Zrobione:**": "**Done:**",
     "**Zrobione:** –": "**Done:** –",
+    "**Nieaktualne (zamknięte, nie zrobione):**": "**Obsolete (closed, not done):**",
     "**Zablokowane:** {count}": "**Blocked:** {count}",
     "**Nowe pomysły:**": "**New ideas:**",
     "**Nowe zadania do akceptacji:**": "**New tasks waiting for acceptance:**",
@@ -190,6 +193,12 @@ EN: dict[str, str] = {
     "{ref} nie jest zablokowane (status: {status}).": "{ref} isn't blocked (status: {status}).",
     "Odblokowane – status: W toku": "Unblocked – status: In progress",
     "{item} – znowu W toku.": "{item} – In progress again.",
+    "Napisz krótko, dlaczego: /nieaktualne <ID> <powód>.": "Say briefly why: /obsolete <ID> <reason>.",
+    "{ref} już jest oznaczone jako nieaktualne.": "{ref} is already marked as obsolete.",
+    "Nieaktualne: {reason}": "Obsolete: {reason}",
+    "Info: {item} – nieaktualne (zgłasza {name}). Powód: „{reason}”": "Info: {item} – obsolete (reported by {name}). Reason: “{reason}”",
+    "Zapisane: {item} – nieaktualne. Zamknięte, ale nie liczy się jako zrobione. Powrót do zadania: /wtoku {ref}":
+        "Saved: {item} – obsolete. Closed, but not counted as done. To go back to it: /in-progress {ref}",
     "Podaj powód: /przesun <ID> <MM/RRRR> <powód>.": "Give a reason: /reschedule <ID> <MM/YYYY> <reason>.",
     "Prośba o przesunięcie na {month}: {reason}": "Request to move the deadline to {month}: {reason}",
     "Prośba o przesunięcie: {item} – na {month} (prosi {name}): „{reason}”. Termin w Jirze bez zmian: {date}.":
@@ -276,6 +285,8 @@ EN: dict[str, str] = {
     "/zadanie <ID> – szczegóły": "/task <ID> – details",
     "/wtoku, /zrobione <ID> [komentarz], /blokada <ID> <opis>, /odblokuj <ID>":
         "/in-progress, /done <ID> [comment], /blocked <ID> <description>, /unblock <ID>",
+    "/nieaktualne <ID> <powód> – straciło sens: zamknięte, ale nie liczone jako zrobione":
+        "/obsolete <ID> <reason> – no longer makes sense: closed, but not counted as done",
     "/przesun <ID> <MM/RRRR> <powód> – prośba o inny termin": "/reschedule <ID> <MM/YYYY> <reason> – ask for a different deadline",
     "/pomysl <tekst> – pomysł do Jiry · /dodaj <tytuł> [epik] [opis] [termin] – nowe zadanie":
         "/idea <text> – an idea for Jira · /add <title> [epic] [description] [deadline] – new task",
@@ -298,6 +309,7 @@ EN: dict[str, str] = {
     "Ustaw status Gotowe": "Set status to Done",
     "Zgłoś blokadę": "Report a blocker",
     "Z Zablokowane do W toku": "From Blocked back to In progress",
+    "Zamknij coś, co straciło sens (nie liczy się jako zrobione)": "Close something that no longer makes sense (not counted as done)",
     "Poproś o inny termin (decyduje lider albo koordynacja)": "Ask for a different deadline (the area lead or the coordinator decides)",
     "Zapisz pomysł w Jirze": "Save an idea in Jira",
     "Nowe zadanie (do akceptacji przez kogoś z zespołu)": "New task (to be accepted by someone on the team)",

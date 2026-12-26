@@ -12,7 +12,7 @@ Windows <konto-bota>), krok po kroku: `START_STOP_GUIDE--pl.txt`.
 |---|---|
 | Autostart | Harmonogram zadań → „Meczydupek - autostart”: konto <konto-bota> bez zapisanego hasła; przy starcie systemu i co 5 min uruchamia dystrybucję „meczydupek” i trzyma ją włączoną |
 | System bota | dystrybucja WSL „meczydupek” (konta <konto-bota>), dysk `C:\meczydupek_EXE\wsl\ext4.vhdx`; systemd uruchamia Dockera, Docker – kontenery (`restart: unless-stopped`) |
-| Bot | kontener `meczydupek` (obraz `meczydupek-bot:0.7.1` budowany z tego katalogu; numer w `docker-compose.yml`) |
+| Bot | kontener `meczydupek` (obraz `meczydupek-bot:0.8.0` budowany z tego katalogu; numer w `docker-compose.yml`) |
 | Panel administratora | kontener `meczydupek-panel` (ten sam obraz, profil `panel`), tylko `127.0.0.1:8780`, a z wybranych komputerów także przez ZeroTier; działa dopiero po założeniu konta i starcie, rozdział „Panel administratora” |
 | AI | kontener `meczydupek-ollama` (`ollama/ollama:0.40.19`), karta GPU 0, tylko `127.0.0.1:11435` |
 | Ustawienia | `config\config.yaml`; tokeny: `.env` (dostęp: <konto-bota>, administratorzy, SYSTEM) |
@@ -104,11 +104,12 @@ Cofnięcie: ta sama komenda z samym `-Usun`, potem `docker compose --profile pan
   z przywróceniem dowolnej wcześniejszej wersji `config.yaml`.
 - Przyciski, które wymagają bota (odczyt Jiry, podgląd, baza wiedzy, tryb, sprawdzenie osób, test Jiry, awatar na
   Discordzie z ekranu „Wygląd”, akcje na ekranie „Zadania”: akceptacja, odrzucenie propozycji, Gotowe, W toku,
-  blokada, odblokowanie, prośba o przesunięcie), trafiają do kolejki w bazie bota; bot wykonuje je w ciągu kilku sekund. Gdy bot nie działa,
+  blokada, odblokowanie, nieaktualne, prośba o przesunięcie), trafiają do kolejki w bazie bota; bot wykonuje je w ciągu kilku sekund. Gdy bot nie działa,
   panel to pokazuje, a prośby czekają.
   Akcje na zadaniach bot robi w imieniu koordynacji, z loginem panelu w komentarzu w Jirze; nic się nie usuwa
   (odrzucona propozycja zostaje w Jirze jako Gotowe z etykietą `odrzucone`; powrót: zdjąć `odrzucone`, dodać
-  `do-akceptacji` i przenieść zadanie do Do zrobienia).
+  `do-akceptacji` i przenieść zadanie do Do zrobienia). „Nieaktualne” (od 0.8.0) to też Gotowe, z etykietą
+  `nieaktualne`; powrót: „Wróć do zadania” w panelu albo `/wtoku <ID>`.
 - Pliki na ekranie „Baza wiedzy” panel zapisuje i usuwa wprost w `C:\meczydupek_EXE\dokumenty`, bez kosza, więc oryginał warto mieć u siebie.
   Jeśli panel ma ten katalog tylko czytać: w `docker-compose.override.yml`, w usłudze `panel`, dopisz w `volumes` wiersz `- ./dokumenty:/docs:ro`
   i uruchom `docker compose --profile panel up -d panel`.

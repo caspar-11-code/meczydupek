@@ -107,7 +107,7 @@ Optional web panel (version 0.4.0+; 0.5.0 adds the Tasks screen and light/dark t
 - The panel never sees the tokens: its container gets no `.env`. Everything it changes is in History and log, with
   a one-click restore of any earlier `config.yaml`.
 - Buttons that need the bot (read Jira, preview, rebuild the knowledge base, switch mode, check people, test Jira, change the Discord avatar and,
-  since 0.5.0, the actions on the Tasks screen: accept, reject a proposal (0.7.0), done, in progress, block, unblock, ask to reschedule) are queued
+  since 0.5.0, the actions on the Tasks screen: accept, reject a proposal (0.7.0), done, in progress, block, unblock, mark as obsolete (0.8.0), ask to reschedule) are queued
   in the bot's database; the bot handles them within a few seconds. If the bot is down, the panel says so and the requests
   wait.
 - Files on the Knowledge base screen are written to and deleted from the documents folder directly, there is no trash. To let the panel only read it, add

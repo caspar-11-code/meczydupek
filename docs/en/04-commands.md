@@ -37,8 +37,14 @@ Allowed for: the responsible person, support, the area lead, the coordinator.
 | `/done <id> [comment]` | `/zrobione` | status Done + comment | area lead |
 | `/blocked <id> <description>` | `/blokada` | status Blocked + comment with the reason | area lead, coordinator |
 | `/unblock <id>` | `/odblokuj` | Blocked → In progress | – |
+| `/obsolete <id> <reason>` (since 0.8.0) | `/nieaktualne` | label `nieaktualne`, status Done, comment with the reason | the responsible person and the area lead, only when it closes something open |
 
 Works for tasks, subtasks and decisions. Ideas are closed by a lead in Jira, not by `/done`.
+
+**Obsolete is not done.** Use `/obsolete` for a task or a decision that no longer makes sense and nobody will do. In Jira it
+sits in Done with the label `nieaktualne`; the bot shows its status as "Obsolete" and leaves it out of "done" in the brief,
+the weekly summary, `/agreed` and subtask progress. It also works on something already closed: only the label and the comment
+are added. To go back: `/in-progress <id>` (it removes the label).
 
 ## Dates
 
@@ -55,8 +61,8 @@ Works for tasks, subtasks and decisions. Ideas are closed by a lead in Jira, not
 | `/accept <key> <person> [window]` | `/akceptuj` | Sets the assignee and the window, removes `do-akceptacji`. `window`: `MM/YYYY–MM/YYYY`; empty = from today to the deadline given in `/add`. Anyone in the team may accept. | the new assignee |
 | (admin panel only, since 0.7.0) reject a proposal | – | Sets Done, removes `do-akceptacji`, adds `odrzucone`, comments with the panel login and the optional reason. The bot then leaves the task out of its data, reminders and reports (change report: "Rejected"); ideas labelled `odrzucone` stay visible. No Discord command. | the person who proposed it, if in the config with a Discord ID |
 
-Jira labels the bot uses (`do-akceptacji`, `prosba-o-przesuniecie`, `przypomnij-raz`, `zespol`) keep their names in
-both languages – they are identifiers, not text for people.
+Jira labels the bot uses (`do-akceptacji`, `prosba-o-przesuniecie`, `przypomnij-raz`, `zespol`, `nieaktualne`) keep
+their names in both languages – they are identifiers, not text for people.
 
 ## Time away
 

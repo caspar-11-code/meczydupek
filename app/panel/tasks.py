@@ -1,7 +1,7 @@
 """Ekran Zadania: przegląd zadań i decyzji z danych Jiry, które bot już ma, kolejka „do akceptacji” i szybkie akcje.
 
 Panel niczego w Jirze nie zmienia sam: akcje idą prośbą `task` do bota (te same funkcje co /zrobione, /wtoku,
-/blokada, /odblokuj, /przesun, /akceptuj), w imieniu koordynacji, z loginem w komentarzu Jiry i wpisem w dzienniku.
+/blokada, /odblokuj, /nieaktualne, /przesun, /akceptuj), w imieniu koordynacji, z loginem w komentarzu Jiry i wpisem w dzienniku.
 Propozycję z /dodaj można też odrzucić (osobna strona potwierdzenia): bot zamyka ją z etykietą „odrzucone” i przestaje
 ją pokazywać. Nic się nie usuwa. Bez godzin, estymacji i budżetu – tylko kto, co i w jakim oknie.
 """
@@ -28,7 +28,7 @@ router = APIRouter()
 
 KINDS = ("task", "subtask", "decision")
 SHIFT_LABEL = "prosba-o-przesuniecie"
-STATUS_ORDER = ("todo", "in_progress", "blocked", "done")
+STATUS_ORDER = ("todo", "in_progress", "blocked", "done", "obsolete")  # „obsolete”: Gotowe z etykietą „nieaktualne”
 MAX_TEXT = 500
 
 
@@ -124,7 +124,7 @@ class Filters:
         item = row.item
         if self.status == "" and item.done:
             return False
-        if self.status not in ("", "all") and item.status != self.status:
+        if self.status not in ("", "all") and item.shown_status != self.status:
             return False
         if self.person and self.person not in row.people:
             return False
@@ -276,14 +276,17 @@ def validate(action: str, form, row: Row, team: list[str], t) -> tuple[dict, lis
     item = row.item
     if action not in TASK_ACTIONS:
         return args, [t("err_action")]
-    if item.done and action != "accept":
+    if item.obsolete:
+        if action != "in_progress":  # z nieaktualnego można tylko wrócić do pracy
+            errors.append(t("task_is_obsolete"))
+    elif item.done and action not in ("accept", "obsolete"):
         errors.append(t("err_task_done"))
     if action == "done":
         args["comment"] = text("comment")
     elif action == "in_progress":
         if item.status == "in_progress":
             errors.append(t("err_already", status=t("ts_in_progress")))
-    elif action == "blocked":
+    elif action in ("blocked", "obsolete"):
         args["reason"] = text("reason")
         if not args["reason"]:
             errors.append(t("err_reason"))

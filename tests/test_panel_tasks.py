@@ -163,6 +163,69 @@ def test_accept_and_actions_go_through_bot_queue(tmp_path, items):
     assert "prośba do bota" in history and f"zadanie #{queued['accept']['id']} · Akceptuj · {ACCEPT_KEY}" in history
 
 
+def test_obsolete_from_panel(tmp_path, items):
+    """„Nieaktualne”: karta przy otwartym i przy Gotowym, osobny status w filtrze, z powrotem tylko „Wróć do zadania”."""
+    client, _, settings = logged_in(tmp_path)
+    data = bot_items(items)
+    r101, r102 = (next(k for k, i in data.items() if i.plan_id == ref) for ref in ("R1-01", "R1-02"))
+    done = next(k for k, i in data.items() if i.kind == "decision" and i.done)
+    data[r102] = replace(data[r102], status="done", labels=[*data[r102].labels, "nieaktualne"])
+    store = Store(settings.bot_db)
+    store.save_items("last", data)
+    store.close()
+
+    for key in (r101, done):  # otwarte i już zamknięte
+        page = client.get(f"/zadania/{key}").text
+        assert "Oznacz jako nieaktualne" in page and 'name="action" value="obsolete"' in page
+    page = client.get(f"/zadania/{r102}").text
+    assert "To zadanie jest nieaktualne: zamknięte, ale nie liczy się jako zrobione." in page and "ts-obsolete" in page
+    assert "Wróć do zadania" in page and 'value="obsolete"' not in page and 'value="done"' not in page
+
+    listed = client.get("/zadania?status=obsolete").text
+    assert '<option value="obsolete" selected>Nieaktualne</option>' in listed
+    assert f'href="/zadania/{r102}"' in listed and f'href="/zadania/{done}"' not in listed
+    listed = client.get("/zadania?status=done").text
+    assert f'href="/zadania/{r102}"' not in listed and f'href="/zadania/{done}"' in listed
+    assert f'href="/zadania/{r102}"' not in client.get("/zadania").text  # domyślnie tylko otwarte
+
+    csrf = page_csrf(client, f"/zadania/{r101}")
+    base = {"csrf": csrf, "action": "obsolete"}
+    no_reason = client.post("/zadania/akcja", data=base | {"key": r101, "reason": "  "})
+    assert no_reason.status_code == 400 and "Podaj powód." in no_reason.text
+    forbidden = client.post("/zadania/akcja", data=base | {"key": r101, "reason": "Stawka 100 zł"})
+    assert forbidden.status_code == 400 and "Tym się nie zajmuję" in forbidden.text
+    again = client.post("/zadania/akcja", data=base | {"key": r102, "reason": "drugi raz"})
+    assert again.status_code == 400
+    assert client.post("/zadania/akcja", data={"csrf": csrf, "action": "done", "key": r102}).status_code == 400
+    assert client.post("/zadania/akcja", data={"csrf": csrf, "action": "in_progress", "key": done}).status_code == 400
+    assert requests(settings) == []
+
+    assert client.post("/zadania/akcja", data=base | {"key": r101, "reason": " zakres  odpadł "}).status_code == 303
+    assert client.post("/zadania/akcja", data=base | {"key": done, "reason": "odpada"}).status_code == 303
+    assert client.post("/zadania/akcja", data={"csrf": csrf, "action": "in_progress", "key": r102}).status_code == 303
+    assert [r["args"] for r in sorted(requests(settings), key=lambda r: r["id"])] == [
+        {"action": "obsolete", "ref": r101, "reason": "zakres odpadł"},
+        {"action": "obsolete", "ref": done, "reason": "odpada"},
+        {"action": "in_progress", "ref": r102},
+    ]
+    assert f"· Oznacz jako nieaktualne · {r101}" in client.get("/historia").text
+    client.get("/jezyk/en")
+    assert "This task is obsolete: closed, but not counted as done." in client.get(f"/zadania/{r102}").text
+
+
+def test_proposal_can_be_closed_as_done(tmp_path, items):
+    """Propozycja zrobiona od ręki: obok „Akceptuj” i „Odrzuć” jest „Oznacz jako Gotowe”."""
+    client, _, settings = logged_in(tmp_path)
+    with_items(settings, items)
+    page = client.get(f"/zadania/{ACCEPT_KEY}").text
+    assert 'value="accept"' in page and "/odrzuc" in page and 'name="action" value="done"' in page
+    assert 'value="blocked"' not in page and 'value="obsolete"' not in page
+    sent = client.post("/zadania/akcja", data={"csrf": page_csrf(client, f"/zadania/{ACCEPT_KEY}"), "key": ACCEPT_KEY,
+                                               "action": "done", "comment": "zrobione od ręki"})
+    assert sent.status_code == 303
+    assert requests(settings)[0]["args"] == {"action": "done", "ref": ACCEPT_KEY, "comment": "zrobione od ręki"}
+
+
 def test_rows_show_each_person_once(cfg, plan, items):
     """Decyzja z przypisaną osobą i „Wsparciem”: osoba ze wsparcia nie powtarza się w „Odpowiada”."""
     from app.panel.tasks import build_rows

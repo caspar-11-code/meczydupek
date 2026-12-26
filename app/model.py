@@ -54,6 +54,8 @@ def title_without_id(summary: str) -> str:
 ACCEPT_LABEL = "do-akceptacji"  # propozycja z /dodaj, czeka na /akceptuj
 # „Gotowe + odrzucone”: pomysł zamknięty bez zadania (zwyczaj zespołu, docs/pl/02) albo propozycja z /dodaj odrzucona w panelu.
 REJECTED_LABEL = "odrzucone"
+# „Gotowe + nieaktualne”: zadanie albo decyzja, która w toku projektu straciła sens. Zamknięta, ale nie zrobiona.
+OBSOLETE_LABEL = "nieaktualne"
 
 # Dopisek /dodaj w opisie zadania, w obu językach bota i w starszym brzmieniu sprzed 0.2.2
 # („Dodane 17/12/2026 przez Discord: Bartek. Czeka na akceptację …”). Imię pochodzi z ID konta Discorda (config.people),
@@ -102,6 +104,18 @@ class Item:
     @property
     def done(self) -> bool:
         return self.status == "done"
+
+    @property
+    def obsolete(self) -> bool:
+        """Zamknięte, bo straciło sens (/nieaktualne) – raporty nie liczą go jako zrobionego.
+
+        Sama etykieta na otwartym zadaniu nic nie znaczy: ktoś mógł je w Jirze otworzyć na nowo."""
+        return self.done and OBSOLETE_LABEL in self.labels
+
+    @property
+    def shown_status(self) -> str:
+        """Klucz statusu do pokazania (STATUS_NAMES): „obsolete” zamiast „done”, gdy zadanie jest nieaktualne."""
+        return "obsolete" if self.obsolete else self.status
 
     @property
     def ref(self) -> str:

@@ -109,6 +109,7 @@ ICONS: dict[str, str] = {
     "arrow-left": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "external": '<path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     "inbox": '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+    "archive": '<path d="M3 4h18v4H3z"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/>',
     "pause": '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
     "play": '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
     "move": '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M10 15h6M13 12l3 3-3 3"/>',

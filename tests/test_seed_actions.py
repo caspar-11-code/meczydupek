@@ -325,6 +325,129 @@ def test_add_with_due_date_accepted_by_anyone(actions):
     assert task.due == date(2027, 1, 15)
 
 
+# --- zadania, które straciły sens (/nieaktualne) ---------------------------------------------------
+
+
+def writes(jira, start: int) -> list[str]:
+    return [c[0] for c in jira.calls[start:] if c[0] in ("transition", "edit_issue", "add_comment")]
+
+
+def test_obsolete_closes_with_label_and_reason(actions):
+    act, jira = actions
+    with pytest.raises(ActionError):  # bez powodu nie
+        act.nieaktualne(Actor("Bartek"), "R1-02", "   ")
+    with pytest.raises(ActionError):  # zasady treści także w powodzie
+        act.nieaktualne(Actor("Bartek"), "R1-02", "Stawka 100 zł za godzinę")
+    with pytest.raises(ActionError):  # ani odpowiedzialny, ani wsparcie, ani lider
+        act.nieaktualne(Actor("Franek"), "R1-02", "niepotrzebne")
+    start = len(jira.calls)
+    result = act.nieaktualne(Actor("Damian"), "R1-02", "  instalatora PROJ   nie będzie ")
+    item = act.find("R1-02")
+    assert item.done and item.obsolete and item.shown_status == "obsolete" and "nieaktualne" in item.labels
+    assert writes(jira, start)[:2] == ["edit_issue", "transition"]  # gdy status się nie zmieni, zadanie zostaje otwarte
+    comment = str(jira.last_comment(item.key)["body"])
+    assert "Nieaktualne: instalatora PROJ nie będzie" in comment and "przez Discord: Damian" in comment
+    assert "Zamknięte, ale nie liczy się jako zrobione" in result.reply and "/wtoku R1-02" in result.reply
+    assert [o.to for o in result.notify] == ["Bartek"]  # odpowiedzialny i lider to ta sama osoba: jedna wiadomość
+    assert "nieaktualne (zgłasza Damian). Powód: „instalatora PROJ nie będzie”" in result.notify[0].text
+    assert "Status: Nieaktualne" in act.zadanie("R1-02").reply
+    start = len(jira.calls)
+    again = act.nieaktualne(Actor("Bartek"), "R1-02", "jeszcze raz")
+    assert "już jest oznaczone jako nieaktualne" in again.reply and writes(jira, start) == [] and again.notify == []
+
+
+def test_obsolete_can_come_back_or_turn_out_done(actions):
+    act, jira = actions
+    bartek = Actor("Bartek")
+    act.nieaktualne(bartek, "R1-02", "pomyłka")
+    act.wtoku(bartek, "R1-02")
+    item = act.find("R1-02")
+    assert item.status == "in_progress" and "nieaktualne" not in item.labels
+    act.zrobione(bartek, "R1-02")
+    assert act.find("R1-02").shown_status == "done"  # po powrocie i skończeniu liczy się jak każde inne
+
+    # już zamknięte: dochodzi sama etykieta, a Bartek (odpowiedzialny i lider) nie dostaje wiadomości
+    assert act.nieaktualne(Actor("Damian"), "R1-02", "jednak nie").notify == []
+    assert act.find("R1-02").obsolete
+    start = len(jira.calls)
+    reply = act.zrobione(bartek, "R1-02", "jednak zrobione w repozytorium").reply
+    assert reply.startswith("Brawo") and act.find("R1-02").shown_status == "done"
+    assert "transition" not in writes(jira, start)
+    # ktoś otworzył zadanie wprost w Jirze i zostawił etykietę: bot traktuje je jak otwarte
+    jira.edit_issue(item.key, update={"labels": [{"add": "nieaktualne"}]})
+    jira.transition_to(item.key, act.service.schema.statuses["todo"])
+    act.service.sync()
+    assert not act.find("R1-02").obsolete and act.service.rules.open_task(act.find("R1-02"))
+
+
+def test_obsolete_on_closed_decision_is_quiet_and_leaves_agreed_list(actions):
+    act, jira = actions
+    closed = next(d["id"] for d in act.service.plan.data["decyzje"] if d["rodzaj"] == "Z" and d["status"] == "Gotowe")
+    before = dict(act.items)
+    assert f"[{closed}]" in act.ustalone(closed).reply
+    start = len(jira.calls)
+    result = act.nieaktualne(Actor("Damian"), closed, "ten element odpada z projektu")
+    assert result.notify == [] and "transition" not in writes(jira, start)
+    assert "Nie znalazłem" in act.ustalone(closed).reply or f"[{closed}]" not in act.ustalone(closed).reply
+    lines = act.service.reports.changes(before, act.items)
+    assert [x for x in lines if closed in x] == [f"• Nieaktualne: {act.service.fmt.label(act.find(closed), 60)}"]
+    # zdjęcie etykiety w Jirze: raport mówi, że decyzja znowu jest zwykłym ustaleniem
+    marked = dict(act.items)
+    jira.edit_issue(act.find(closed).key, update={"labels": [{"remove": "nieaktualne"}]})
+    act.service.sync()
+    assert any("status Nieaktualne → Gotowe" in x for x in act.service.reports.changes(marked, act.items))
+
+
+def test_obsolete_is_not_counted_as_done(actions, tmp_path):
+    from datetime import datetime, time
+
+    from openpyxl import load_workbook
+
+    act, jira = actions
+    service = act.service
+    tz = service.tz
+    act.zrobione(Actor("Bartek"), "R1-01")
+    act.nieaktualne(Actor("Bartek"), "R1-02", "zakres odpadł")
+    for ref in ("R1-01", "R1-02"):
+        act.find(ref).status_changed = datetime(2026, 12, 7, 9, 0, tzinfo=tz)
+    today = date(2026, 12, 7)
+    public, private = service.reports.weekly_summary(today, service.items, service.baseline_done())
+    done, obsolete = public.split("**Nieaktualne (zamknięte, nie zrobione):**")
+    assert "[R1-01]" in done and "[R1-02]" not in done
+    assert "[R1-02]" in obsolete.split("**Po terminie:**")[0] and "[R1-01]" not in obsolete
+    assert "**Nieaktualne (zamknięte, nie zrobione):**" in private
+    brief = service.reports.meeting_brief(today, time(14, 0), service.items, service.baseline_done())
+    assert "zrobione od ostatniego spotkania 1," in brief
+    lines = service.reports.changes({}, {}) + service.reports.changes(
+        {k: i for k, i in service.store.load_items("report").items()}, service.items
+    )
+    assert any(x.startswith("• Zamknięte: ") and "R1-01" in x for x in lines)
+    assert any(x.startswith("• Nieaktualne: ") and "R1-02" in x for x in lines)
+    book = load_workbook(service.reports.export_xlsx(tmp_path / "plan.xlsx", service.items))
+    status = {row[0]: row[8] for row in book.worksheets[0].iter_rows(min_row=2, values_only=True)}
+    assert status["R1-01"] == "Gotowe" and status["R1-02"] == "Nieaktualne"
+
+
+def test_obsolete_subtask_leaves_progress(actions):
+    act, _ = actions
+    subtasks = [i for i in act.items.values() if i.kind == "subtask" and (i.plan_id or "").startswith("P8-01/")]
+    act.nieaktualne(Actor("Franek"), subtasks[0].key, "tego etapu nie będzie")
+    act.zrobione(Actor("Franek"), subtasks[1].key)
+    mine = act.moje(Actor("Franek"), "wszystko").reply
+    assert "podzadania: 1/18 gotowe" in mine  # z 19 jedno odpadło, jedno zrobione
+
+
+def test_obsolete_or_done_proposal_stops_waiting_for_acceptance(actions):
+    act, jira = actions
+    for finish in (lambda key: act.nieaktualne(Actor("Damian"), key, "już niepotrzebne"),
+                   lambda key: act.zrobione(Actor("Damian"), key, "zrobione od ręki")):
+        act.dodaj(Actor("Bartek"), "Szkielet API zadań detekcji", None, None, "02/2027")
+        task = max(act.items.values(), key=lambda i: int(i.key.split("-")[1]))
+        assert "do-akceptacji" in task.labels
+        finish(task.key)
+        assert act.items[task.key].done and "do-akceptacji" not in jira.issues[task.key]["fields"]["labels"]
+
+
 def test_reads(actions):
     act, _ = actions
     mine = act.moje(Actor("Franek")).reply

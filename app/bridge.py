@@ -32,10 +32,10 @@ log = logging.getLogger(__name__)
 STATUS_KEY = "panel_status"
 REQUEST_KINDS = ("sync", "preview", "reindex", "forget", "mode", "check_people", "jira_test", "task", "avatar")
 AVATARS = Path(__file__).parent / "panel" / "static"  # awatar-<wariant>.png, wszystkie w obrazie bota
-# Zmiany zadań z panelu – te same funkcje co komendy Discorda (/zrobione, /wtoku, /blokada, /odblokuj, /przesun,
-# /akceptuj) oraz odrzucenie propozycji (tylko w panelu: zamknięcie z etykietą „odrzucone”). Z panelu nic się w Jirze
+# Zmiany zadań z panelu – te same funkcje co komendy Discorda (/zrobione, /wtoku, /blokada, /odblokuj, /nieaktualne,
+# /przesun, /akceptuj) oraz odrzucenie propozycji (tylko w panelu: zamknięcie z etykietą „odrzucone”). Z panelu nic się w Jirze
 # nie usuwa.
-TASK_ACTIONS = ("done", "in_progress", "blocked", "unblock", "move", "accept", "reject")
+TASK_ACTIONS = ("done", "in_progress", "blocked", "unblock", "obsolete", "move", "accept", "reject")
 
 # Te ustawienia działają dopiero po restarcie bota (połączenia i wykrywanie schematu Jiry robione przy starcie).
 RESTART_KEYS: tuple[tuple[str, ...], ...] = (
@@ -348,6 +348,7 @@ class PanelBridge:
             "in_progress": lambda: acts.wtoku(actor, ref),
             "blocked": lambda: acts.blokada(actor, ref, text("reason")),
             "unblock": lambda: acts.odblokuj(actor, ref),
+            "obsolete": lambda: acts.nieaktualne(actor, ref, text("reason")),
             "move": lambda: acts.przesun(actor, ref, text("month"), text("reason")),
             "accept": lambda: acts.akceptuj(actor, ref, text("person"), text("window") or None),
             "reject": lambda: acts.odrzuc(actor, ref, text("reason") or None),

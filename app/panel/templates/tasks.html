@@ -59,7 +59,7 @@
     <div><label for="f-status">{{ t('f_status') }}</label>
       <select id="f-status" name="status">
         <option value="" {{ 'selected' if not filters.status }}>{{ t('f_open') }}</option>
-        {% for s in ['todo', 'in_progress', 'blocked', 'done'] %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ t('ts_' ~ s) }}</option>{% endfor %}
+        {% for s in ['todo', 'in_progress', 'blocked', 'done', 'obsolete'] %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ t('ts_' ~ s) }}</option>{% endfor %}
         <option value="all" {{ 'selected' if filters.status == 'all' }}>{{ t('all_things') }}</option>
       </select></div>
     <div><label for="f-person">{{ t('person') }}</label>
@@ -104,7 +104,7 @@
           {% if r.to_accept %}<span class="flag accept">{{ t('f_accept_one') }}</span>{% endif %}
           {% if r.shift_requested %}<span class="flag shift">{{ t('f_shift_one') }}</span>{% endif %}
         </div></td>
-      <td data-label="{{ t('f_status') }}"><span class="ts ts-{{ r.item.status }}">{{ t('ts_' ~ r.item.status) }}</span></td>
+      <td data-label="{{ t('f_status') }}"><span class="ts ts-{{ r.item.shown_status }}">{{ t('ts_' ~ r.item.shown_status) }}</span></td>
       <td data-label="{{ t('col_owner') }}">{{ r.owners | join(', ') or '–' }}{% if r.support %}<div class="dim">{{ t('support') }}: {{ r.support | join(', ') }}</div>{% endif %}</td>
       <td data-label="{{ t('col_window') }}" class="nowrap">{% if r.item.start or r.item.due %}{{ r.item.start | d if r.item.start else '…' }} – {{ r.item.due | d if r.item.due else '…' }}{% else %}–{% endif %}</td>
     </tr>

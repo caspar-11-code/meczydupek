@@ -126,6 +126,15 @@ def assistant(service, tmp_path, llm):
     return helper
 
 
+def test_obsolete_status_reaches_the_index(service, tmp_path):
+    """AI ma wiedzieć, że sprawa jest nieaktualna, a nie „Gotowe”."""
+    item = next(i for i in service.items.values() if i.plan_id == "R1-02")
+    item.status, item.labels = "done", [*item.labels, "nieaktualne"]
+    helper = Assistant(service, Index(tmp_path / "i4.db"), FakeLLM(), tmp_path / "puste", min_score=0.5)
+    text = next(f.text for f in helper.jira_fragments() if f.ref == item.ref)
+    assert "Status: Nieaktualne." in text
+
+
 def test_assistant_answers_with_sources(service, tmp_path):
     llm = FakeLLM()
     helper = assistant(service, tmp_path, llm)

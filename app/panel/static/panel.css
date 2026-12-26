@@ -221,6 +221,7 @@ td.clip { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
 .ts-in_progress { background: var(--info-soft); color: var(--info); border-color: var(--info-line); }
 .ts-blocked { background: var(--err-soft); color: var(--err); border-color: var(--err-line); }
 .ts-done { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-line); }
+.ts-obsolete { border-style: dashed; } .ts-obsolete::before { background: transparent; border: 1.5px solid currentColor; }
 .flag { display: inline-flex; align-items: center; gap: .25rem; font-size: .76rem; font-weight: 700; padding: .02rem .45rem; border-radius: 6px; white-space: nowrap; }
 .flag.overdue { background: var(--err-soft); color: var(--err); }
 .flag.accept { background: var(--accent-soft); color: var(--accent-text); }

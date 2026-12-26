@@ -1,6 +1,6 @@
 # Męczydupek (MTB) – instrukcja dla zespołu
 
-Bot zadań i terminów zespołu PROJ · wersja 0.7.1 · stan na 26/12/2026
+Bot zadań i terminów zespołu PROJ · wersja 0.8.0 · stan na 26/12/2026
 
 ## W skrócie
 
@@ -51,6 +51,10 @@ Zmienić może: osoba odpowiedzialna, wsparcie, lider rezultatu albo koordynacja
   Przykład: `/zrobione id:R1-01 komentarz:tabela kart w DOKUMENTACJA ROBOCZA`
 - **`/blokada <id> <opis>`** – status *Zablokowane*, opis w komentarzu; lider i koordynacja dostają informację.
 - **`/odblokuj <id>`** – z *Zablokowane* z powrotem na *W toku*.
+- **`/nieaktualne <id> <powód>`** – gdy zadanie albo decyzja straciła sens i nie będzie robiona: zamyka ją z etykietą
+  `nieaktualne`, a powód zapisuje w komentarzu. Nie liczy się jako zrobiona; w podsumowaniu tygodnia jest osobno.
+  Pomyłka albo sprawa wraca? `/wtoku <id>`.
+  Przykład: `/nieaktualne id:PROJ-170 powod:zastąpione innym zadaniem`
 
 ### Termin
 

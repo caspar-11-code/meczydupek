@@ -90,6 +90,7 @@ Każdy zapis w Jirze idzie z konta usługowego z komentarzem „przez Discord: <
 | `/zrobione <ID> [komentarz]` | status Gotowe + komentarz; info dla lidera | jw. |
 | `/blokada <ID> <opis>` | status Zablokowane + komentarz; info dla lidera i koordynacji | jw. |
 | `/odblokuj <ID>` | z Zablokowane do W toku | jw. |
+| `/nieaktualne <ID> <powód>` (od 0.8.0) | zadanie albo decyzja straciła sens: etykieta `nieaktualne`, status Gotowe, komentarz z powodem (propozycja traci `do-akceptacji`). Nie liczy się jako zrobione w briefie, podsumowaniu, `/ustalone` i postępie podzadań; status pokazywany wszędzie to „Nieaktualne”. Przy już zamkniętym dochodzi sama etykieta i komentarz. Info dla odpowiedzialnego i lidera tylko wtedy, gdy zamyka coś otwartego. Powrót: `/wtoku` (zdejmuje etykietę); `/zrobione` na nieaktualnym zostawia Gotowe, już bez etykiety | jw. |
 | `/przesun <ID> <MM/RRRR> <powód>` | komentarz + etykieta `prosba-o-przesuniecie`; info dla lidera i koordynacji; terminu nie zmienia | jw. |
 | `/pomysl <tekst>` | nowy Pomysł w Jirze (status Pomysły) z autorem i datą; w etapie AI – propozycja epiku | każdy |
 | `/dodaj <tytuł> [epik] [opis] [termin]` | nowe Zadanie z etykietą `do-akceptacji`, bez osoby; termin (DD/MM/RRRR albo MM/RRRR) opcjonalny; info dla lidera epiku i koordynacji | każdy |
@@ -130,7 +131,7 @@ Wewnętrzne nazwy komend (logi, baza) zostają polskie. Etykiety Jiry bota (`do-
 | `/pomysl` | `/idea` | `/podpowiedz` | `/suggest` |
 | `/dodaj` | `/add` | `/mdk-status`, `/mdk-sync` | `/admin-status`, `/admin-sync` |
 | `/akceptuj` | `/accept` | `/mdk-podglad`, `/mdk-oglos` | `/admin-preview`, `/admin-announce` |
-| | | `/mdk-tryb`, `/mdk-reindeks` | `/admin-mode`, `/admin-reindex` |
+| `/nieaktualne` | `/obsolete` | `/mdk-tryb`, `/mdk-reindeks` | `/admin-mode`, `/admin-reindex` |
 
 Pola: id, zakres→range (tydzien/miesiac/wszystko → week/month/all), komentarz→comment, opis→description,
 miesiac→month, powod→reason, tekst→text, tytul→title, epik→epic, termin→deadline, klucz→key, osoba→person,
@@ -140,11 +141,11 @@ angielskie (Decision, Idea, Ideas, Blocked, Support). Święta: `schedule.holida
 Podgląd po angielsku: `python scripts/preview.py --jezyk en`. `/mdk-status` pokazuje w pierwszej linii język.
 
 ## 5. Podsumowania i raporty
-- **Piątkowe (kanał):** zrobione w tym tygodniu (przejścia do Gotowe), po terminie – liczby per epik,
+- **Piątkowe (kanał):** zrobione w tym tygodniu (przejścia do Gotowe), osobno nieaktualne (od 0.8.0, tylko gdy są), po terminie – liczby per epik,
   zablokowane – liczba, nowe pomysły, nowe zadania do akceptacji, decyzje z terminem w przyszłym tygodniu.
 - **Raport dla Damiana (prywatnie, piątek):** jak wyżej, plus szczegóły spóźnień i blokad.
 - **Raport zmian w planie (prywatnie dla Damiana, codziennie 08:00, tylko jeśli były zmiany):** zmienione
-  daty startu i terminy, osoby przypisane i „Wsparcie”, nowe i zamknięte elementy, odrzucone propozycje (od 0.7.0),
+  daty startu i terminy, osoby przypisane i „Wsparcie”, nowe i zamknięte elementy, nieaktualne (od 0.8.0), odrzucone propozycje (od 0.7.0),
   zmiany statusów decyzji.
   `/mdk-oglos` publikuje skrót na kanale.
 - **Kopia planu do raportów (Z35):** co piątek `data/exports/plan_RRRR-MM-DD.xlsx` – ID, klucz, tytuł,

@@ -9,6 +9,17 @@
   {{ caller() }}
 </form>
 {%- endmacro %}
+{% macro obsolete_card() -%}
+  <section class="card" aria-labelledby="a-obsolete">
+    <h3 id="a-obsolete">{{ icon('archive') }}{{ t('act_obsolete') }}</h3>
+    <p class="dim">{{ t('act_obsolete_help') }}</p>
+    {% call action_form('obsolete', t('confirm_obsolete', ref=item.ref), danger=True) %}
+      <label for="reason-obsolete">{{ t('reason') }}</label>
+      <textarea id="reason-obsolete" name="reason" maxlength="500" rows="2" required data-error="{{ t('err_reason') }}"></textarea>
+      <button type="submit" class="danger">{{ icon('archive', '', 16) }}{{ t('act_obsolete') }}</button>
+    {% endcall %}
+  </section>
+{%- endmacro %}
 {% block content %}
 <a class="back" href="/zadania">{{ icon('arrow-left', '', 16) }}{{ t('back_to_tasks') }}</a>
 <div class="page-head">
@@ -16,7 +27,7 @@
     <p class="dim"><span class="ref">{{ item.ref }}</span>{% if item.ref != item.key %} · {{ item.key }}{% endif %} · {{ t('k_decision') if item.kind == 'decision' else (t('k_subtask') if item.kind == 'subtask' else t('k_task')) }}</p>
     <h1>{{ item.title or item.summary }}</h1>
     <div class="task-meta">
-      <span class="ts ts-{{ item.status }}">{{ t('ts_' ~ item.status) }}</span>
+      <span class="ts ts-{{ item.shown_status }}">{{ t('ts_' ~ item.shown_status) }}</span>
       {% if row.overdue %}<span class="flag overdue">{{ icon('clock', '', 12) }}{{ t('f_overdue_one') }}</span>{% endif %}
       {% if row.to_accept %}<span class="flag accept">{{ t('f_accept_one') }}</span>{% endif %}
       {% if row.shift_requested %}<span class="flag shift">{{ t('f_shift_one') }}</span>{% endif %}
@@ -35,7 +46,7 @@
     <dt>{{ t('col_window') }}</dt><dd>{{ item.start | d if item.start else '…' }} – {{ item.due | d if item.due else '…' }}</dd>
     {% if row.proposer %}<dt>{{ t('proposed_by_title') }}</dt><dd>{{ row.proposer }}</dd>{% endif %}
     {% if parent %}<dt>{{ t('parent') }}</dt><dd>{% if parent.kind in ('task', 'subtask', 'decision') %}<a href="/zadania/{{ parent.key }}">{{ parent.ref }} {{ parent.title }}</a>{% else %}{{ parent.summary }}{% endif %}</dd>{% endif %}
-    {% if links.blocked_by %}<dt>{{ t('blocked_by') }}</dt><dd>{% for b in links.blocked_by %}<a href="/zadania/{{ b.key }}">{{ b.ref }}</a> <span class="ts ts-{{ b.status }}">{{ t('ts_' ~ b.status) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+    {% if links.blocked_by %}<dt>{{ t('blocked_by') }}</dt><dd>{% for b in links.blocked_by %}<a href="/zadania/{{ b.key }}">{{ b.ref }}</a> <span class="ts ts-{{ b.shown_status }}">{{ t('ts_' ~ b.shown_status) }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
     {% if links.blocks %}<dt>{{ t('blocks') }}</dt><dd>{% for b in links.blocks %}<a href="/zadania/{{ b.key }}">{{ b.ref }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
     {% if item.labels %}<dt>{{ t('labels') }}</dt><dd class="tags">{% for l in item.labels %}<span>{{ l }}</span>{% endfor %}</dd>{% endif %}
     {% if item.status_changed %}<dt>{{ t('status_since') }}</dt><dd>{{ item.status_changed | dt }}</dd>{% endif %}
@@ -45,8 +56,22 @@
 
 <h2>{{ t('quick_actions') }}</h2>
 <p class="muted">{{ t('quick_intro') }}</p>
-{% if item.done and not row.to_accept %}
-<div class="banner ok" role="status">{{ icon('check-circle') }}<div>{{ t('task_is_done') }}</div></div>
+{% if item.obsolete %}
+<div class="banner info" role="status" data-task-closed>{{ icon('archive') }}<div>{{ t('task_is_obsolete') }}</div></div>
+<div class="task-actions">
+  <section class="card" aria-labelledby="a-resume">
+    <h3 id="a-resume">{{ icon('play') }}{{ t('act_resume') }}</h3>
+    <p class="dim">{{ t('act_resume_help') }}</p>
+    {% call action_form('in_progress', t('confirm_resume', ref=item.ref)) %}
+      <button type="submit">{{ icon('play', '', 16) }}{{ t('act_resume') }}</button>
+    {% endcall %}
+  </section>
+</div>
+{% elif item.done %}
+<div class="banner ok" role="status" data-task-closed>{{ icon('check-circle') }}<div>{{ t('task_is_done') }}</div></div>
+<div class="task-actions">
+  {{ obsolete_card() }}
+</div>
 {% else %}
 <div class="task-actions">
   {% if row.to_accept %}
@@ -72,7 +97,6 @@
   </section>
   {% endif %}
 
-  {% if not row.to_accept %}
   <section class="card" aria-labelledby="a-done">
     <h3 id="a-done">{{ icon('check-circle') }}{{ t('act_done') }}</h3>
     <p class="dim">{{ t('act_done_help') }}</p>
@@ -83,6 +107,7 @@
     {% endcall %}
   </section>
 
+  {% if not row.to_accept %}
   {% if item.status == 'blocked' %}
   <section class="card" aria-labelledby="a-unblock">
     <h3 id="a-unblock">{{ icon('play') }}{{ t('act_unblock') }}</h3>
@@ -124,6 +149,8 @@
       <button type="submit">{{ icon('send', '', 16) }}{{ t('act_move') }}</button>
     {% endcall %}
   </section>
+
+  {{ obsolete_card() }}
   {% endif %}
 </div>
 {% endif %}

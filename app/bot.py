@@ -402,6 +402,11 @@ def register_commands(bot: MeczydupekBot) -> None:
     async def odblokuj(interaction: discord.Interaction, ref: str):
         await bot.execute(interaction, "odblokuj", lambda a: actions.odblokuj(a, ref), write=True)
 
+    @command("nieaktualne", N_("Zamknij coś, co straciło sens (nie liczy się jako zrobione)"))
+    @with_ref
+    async def nieaktualne(interaction: discord.Interaction, ref: str, powod: str):
+        await bot.execute(interaction, "nieaktualne", lambda a: actions.nieaktualne(a, ref, powod), write=True)
+
     @command("przesun", N_("Poproś o inny termin (decyduje lider albo koordynacja)"))
     @with_ref
     async def przesun(interaction: discord.Interaction, ref: str, miesiac: str, powod: str):

@@ -93,12 +93,12 @@ coordinator on the first working day of the month before the due month.
 
 ## Weekly summary and reports
 
-- **Channel, Friday:** done this week (transitions to Done), overdue – counts per area, blocked – count, new ideas,
+- **Channel, Friday:** done this week (transitions to Done), obsolete items separately (since 0.8.0, only when there are any), overdue – counts per area, blocked – count, new ideas,
   new tasks waiting for acceptance, decisions due next week. Details of overdue items are never posted on the channel
   (`public_overdue_details: false`).
 - **Coordinator, Friday:** the same plus details of overdue and blocked items.
 - **Coordinator, daily, only when something changed:** changed start and due dates, assignees and Support, new and
-  closed items, rejected proposals (since 0.7.0), decision status changes. `/admin-announce` posts a short version on the channel.
+  closed items, obsolete items (since 0.8.0), rejected proposals (since 0.7.0), decision status changes. `/admin-announce` posts a short version on the channel.
 - **XLSX, Friday:** `data/exports/plan_YYYY-MM-DD.xlsx` (ID, key, title, epic, responsible, support, start, due,
   status; decisions on a second sheet). No hours, ever.
 

@@ -41,7 +41,7 @@ Only if you configure it to. In our team the bot writes on its own twice a week 
 meeting and the Friday summary) and privately only when something concerns you. Daily digests are optional.
 
 **Can people mark tasks done from Discord?**
-Yes: `/done`, `/in-progress`, `/blocked`, `/unblock`. They can also add ideas and new tasks, and ask for a new date.
+Yes: `/done`, `/in-progress`, `/blocked`, `/unblock`, and `/obsolete` for things that no longer make sense. They can also add ideas and new tasks, and ask for a new date.
 Dates and assignees stay with leads and the coordinator.
 
 **What happens when Jira is down or the token expires?**

@@ -1,6 +1,6 @@
 # Męczydupek (MTB) – instrukcja administracyjna
 
-Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.7.1 · stan na 26/12/2026.
+Dla administratora bota (koordynacja) · serwer zespołu · wersja 0.8.0 · stan na 26/12/2026.
 Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 
 ## Gdzie i jak działa
@@ -43,7 +43,7 @@ Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
 | Ekran | Do czego |
 |---|---|
 | Przegląd | czy bot działa, ostatni odczyt Jiry, najbliższe wysyłki, ostatnie błędy |
-| Zadania | przegląd zadań z filtrami, akceptacja albo odrzucenie propozycji z `/dodaj` (widać, kto ją zgłosił), szybkie zmiany statusu |
+| Zadania | przegląd zadań z filtrami, akceptacja albo odrzucenie propozycji z `/dodaj` (widać, kto ją zgłosił), szybkie zmiany statusu, w tym „nieaktualne” z powodem |
 | Podgląd | co bot wyśle w najbliższych 1–31 dniach |
 | Tryb | próbny albo live, język bota |
 | Harmonogram, Przypomnienia | pory wiadomości, dni przed terminem, progi eskalacji |

@@ -30,7 +30,7 @@ jest jego publiczną wersją: imiona, nazwy i plan w `data/plan_seed.json` są f
   Częstotliwość i pory ustawia się w `config/config.yaml` – każdą wiadomość można przesunąć albo wyłączyć.
 - **Rytm zespołu** – brief na kanale przed spotkaniem zespołu, podsumowanie tygodnia, raport zmian w planie dla
   koordynacji, cotygodniowa kopia planu w XLSX.
-- **Komendy na Discordzie** – `/moje`, `/zadanie`, `/wtoku`, `/zrobione`, `/blokada`, `/odblokuj`, `/przesun`,
+- **Komendy na Discordzie** – `/moje`, `/zadanie`, `/wtoku`, `/zrobione`, `/blokada`, `/odblokuj`, `/nieaktualne`, `/przesun`,
   `/pomysl`, `/dodaj`, `/akceptuj`, `/ustalenia`, `/ustalone`, `/podsumowanie`, `/urlop`, `/plan`, `/pomoc` oraz
   administracyjne `/mdk-status`, `/mdk-sync`, `/mdk-podglad`, `/mdk-oglos`, `/mdk-tryb`, `/mdk-reindeks`. Zmiany
   z komend trafiają od razu do Jiry (REST API v3, konto usługowe Atlassian).
