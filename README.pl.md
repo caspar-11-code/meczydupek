@@ -1,6 +1,7 @@
 # Męczydupek (AssPainer): bot terminów i baza wiedzy zespołu (Jira Cloud + Discord)
 
 [![Licencja: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licencja-PolyForm%20Noncommercial%201.0.0-8b7dff.svg)](LICENSE)
+[![Testy](https://github.com/caspar-11-code/meczydupek/actions/workflows/tests.yml/badge.svg)](https://github.com/caspar-11-code/meczydupek/actions/workflows/tests.yml)
 
 [![Demo Męczydupka na żywo: panel administratora na komputerze i telefonie. Kliknij, żeby otworzyć.](docs/img/demo-pl.jpg)](https://gamestheory.org/meczydupek/demo/)
 
@@ -126,6 +127,7 @@ import planu i dopasowanie przypomnień do rytmu zespołu. Napisz przez
 ```
 pip install -r requirements-dev.txt
 python -m pytest
+python -m ruff check
 python scripts/preview.py --od 01/12/2026 --dni 14
 ```
 
@@ -134,7 +136,7 @@ Testy i podgląd działają na przykładowym planie z `data/plan_seed.json` – 
 ## Stos
 
 Python 3.12 · discord.py · httpx · pydantic · APScheduler · SQLite · holidays · openpyxl · Docker Compose ·
-Ollama (opcjonalnie, profil `ai`) · numpy, pypdf, python-docx (AI) · pytest.
+Ollama (opcjonalnie, profil `ai`) · numpy, pypdf, python-docx (AI) · pytest, ruff.
 
 ## Licencja
 

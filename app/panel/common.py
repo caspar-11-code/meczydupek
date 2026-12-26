@@ -139,7 +139,7 @@ def panel(request: Request) -> PanelState:
 
 def safe_next(value: str | None) -> str:
     """Tylko ścieżki w panelu – bez przekierowań na inne strony."""
-    if value and value.startswith("/") and not value.startswith("//") and "\\" not in value:
+    if value and value.startswith("/") and not value.startswith("//") and "\\" not in value and value.isprintable():
         return value
     return "/"
 

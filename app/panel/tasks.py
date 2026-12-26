@@ -324,11 +324,11 @@ async def task_action(request: Request, user: dict = Depends(require_user)):
     people, rows = context(request, cfg)
     key = str(form.get("key", ""))
     action = str(form.get("action", ""))
-    # po odrzuceniu karty zadania już nie ma (bot przestaje je pokazywać), więc wynik widać na liście
-    back = "/zadania" if form.get("back") == "list" or action == "reject" else f"/zadania/{key}"
     row = next((r for r in rows if r.key == key), None)
     if row is None or people is None:
         return RedirectResponse("/zadania", status_code=303)
+    # po odrzuceniu karty zadania już nie ma (bot przestaje je pokazywać), więc wynik widać na liście
+    back = "/zadania" if form.get("back") == "list" or action == "reject" else f"/zadania/{row.key}"
     if action == "reject" and form.get("confirmed") != "1":  # bez potwierdzenia: najpierw strona potwierdzenia
         return reject_page(request, key)
     args, errors = validate(action, form, row, people.team(), t)

@@ -238,7 +238,6 @@ def test_english_errors_and_refusal(en_service):
 
 def test_excluded_file_names_follow_language():
     """Pomijane nazwy plików: po angielsku angielska lista, po polsku polska i angielska; lista z config wygrywa."""
-    from app.ai.documents import list_documents
     from app.config import EXCLUDE_NAMES_EN, EXCLUDE_NAMES_PL, Config
     from app.i18n import set_language
     from tests.conftest import config_dict

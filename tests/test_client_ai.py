@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import httpx
@@ -262,3 +263,17 @@ def test_ollama_stream_and_loaded_models():
     assert "".join(llm.chat_stream("bielik", "s", "u")) == "Dzień dobry"
     assert b'"keep_alive":"20m"' in bodies[0].replace(b" ", b"") and b'"stream":true' in bodies[0].replace(b" ", b"")
     assert llm.is_loaded("bge-m3:latest") and not llm.is_loaded("bielik")
+
+
+def test_missing_vectors_are_an_error_not_a_shorter_index():
+    """Model oddał mniej wektorów niż tekstów: przebudowa się nie udaje i zostaje poprzedni indeks, zamiast po cichu gubić dokumenty."""
+    from app.ai.ollama import OllamaClient, OllamaError
+
+    def handler(request):
+        texts = json.loads(request.read())["input"]
+        return httpx.Response(200, json={"embeddings": [[1.0]] * (len(texts) - (len(texts) < 32))})
+
+    llm = OllamaClient("http://ollama", transport=httpx.MockTransport(handler))
+    assert len(llm.embed("bge-m3", ["tekst"] * 64)) == 64
+    with pytest.raises(OllamaError):
+        llm.embed("bge-m3", ["tekst"] * 40)  # druga porcja (8 tekstów) wraca niepełna

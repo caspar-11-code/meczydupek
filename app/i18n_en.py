@@ -326,7 +326,6 @@ EN: dict[str, str] = {
     "Tę komendę ma tylko koordynacja.": "Only the coordinator can use this command.",
     "Uzupełnij discord.guild_id w config.yaml": "Fill in discord.guild_id in config.yaml",
     "Jira: odrzucony token": "Jira: token rejected",
-    "Jira odrzuciła połączenie (token). Koordynacja dostała informację.": "Jira rejected the connection (token). The coordinator has been told.",
     "Jira nie przyjęła zmiany. Spróbuj za chwilę albo zrób to w Jirze.": "Jira didn't accept the change. Try again in a moment or do it in Jira.",
     "Bot jeszcze łączy się z Jirą – spróbuj za chwilę.": "The bot is still connecting to Jira – try again in a moment.",
     "Coś poszło nie tak – koordynacja zajrzy do logów.": "Something went wrong – the coordinator will check the logs.",
@@ -404,6 +403,7 @@ EN: dict[str, str] = {
     "nazwa zawiera „{match}”": "name contains “{match}”",
     "Ollama niedostępna ({error})": "Ollama unavailable ({error})",
     "Ollama: błąd generowania": "Ollama: generation error",
+    "Ollama: niepełna odpowiedź": "Ollama: incomplete answer",
     # --- start i konfiguracja (dla administratora) ------------------------------------
     "brak JIRA_TOKEN w .env": "no JIRA_TOKEN in .env",
     "brak DISCORD_TOKEN w .env": "no DISCORD_TOKEN in .env",

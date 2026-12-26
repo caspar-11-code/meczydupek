@@ -26,7 +26,6 @@ ALLOWED = {
     "data rozpoczęcia",  # discovery.START_NAMES
     "budżet",  # ai.exclude_name_patterns
     "Do zrobienia", "W toku", "Gotowe",  # discovery – etykiety tłumaczone przez tr(label)
-    "Pomysły",  # seed_items – nazwy statusów planu
     "#kanał",  # service.CHANNEL – wewnętrzny adresat
     "Brak połączenia z Jirą",  # wyjątek wewnętrzny (komenda pokazuje własny komunikat)
     "po akceptacji listy przez koordynację",  # pomoc wiersza poleceń (przed wczytaniem configu)

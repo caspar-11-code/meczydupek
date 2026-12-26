@@ -15,8 +15,10 @@ RUN --mount=type=secret,id=ca,required=false \
     if [ -s /run/secrets/ca ]; then \
         cat /etc/ssl/certs/ca-certificates.crt /run/secrets/ca > /tmp/ca.pem && export PIP_CERT=/tmp/ca.pem; \
     fi; \
-    pip install -r requirements.txt -r requirements-ai.txt -r requirements-panel.txt; \
+    pip install -r requirements.txt -r requirements-ai.txt -r requirements-panel.txt \
+        && pip uninstall --yes --root-user-action=ignore pip; \
     status=$?; rm -f /tmp/ca.pem; exit $status
+# (pip jest potrzebny tylko tutaj; w działającym bocie nie ma czym doinstalować obcego kodu)
 
 COPY app ./app
 COPY tools ./tools

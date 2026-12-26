@@ -1,6 +1,7 @@
 # AssPainer (Męczydupek): the deadline bot and project knowledge base for teams on Jira + Discord
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-8b7dff.svg)](LICENSE)
+[![Tests](https://github.com/caspar-11-code/meczydupek/actions/workflows/tests.yml/badge.svg)](https://github.com/caspar-11-code/meczydupek/actions/workflows/tests.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab.svg)
 ![Docker Compose](https://img.shields.io/badge/deploy-Docker%20Compose-2496ed.svg)
 ![Local AI](https://img.shields.io/badge/AI-local%20(Ollama)-f5a524.svg)
@@ -176,7 +177,7 @@ Discord bot, the server, importing your plan and tuning the reminders to how you
 ## Tech stack
 
 Python 3.12 · discord.py · httpx · pydantic · APScheduler · SQLite · holidays · openpyxl · Docker Compose ·
-Ollama (optional, Compose profile `ai`) · numpy, pypdf, python-docx (AI) · pytest (the suite runs without Jira or Discord).
+Ollama (optional, Compose profile `ai`) · numpy, pypdf, python-docx (AI) · pytest (the suite runs without Jira or Discord), ruff.
 
 ## Repository layout
 

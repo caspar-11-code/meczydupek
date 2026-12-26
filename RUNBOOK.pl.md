@@ -12,7 +12,7 @@ Windows <konto-bota>), krok po kroku: `START_STOP_GUIDE--pl.txt`.
 |---|---|
 | Autostart | Harmonogram zadań → „Meczydupek - autostart”: konto <konto-bota> bez zapisanego hasła; przy starcie systemu i co 5 min uruchamia dystrybucję „meczydupek” i trzyma ją włączoną |
 | System bota | dystrybucja WSL „meczydupek” (konta <konto-bota>), dysk `C:\meczydupek_EXE\wsl\ext4.vhdx`; systemd uruchamia Dockera, Docker – kontenery (`restart: unless-stopped`) |
-| Bot | kontener `meczydupek` (obraz `meczydupek-bot:0.7.0` budowany z tego katalogu; numer w `docker-compose.yml`) |
+| Bot | kontener `meczydupek` (obraz `meczydupek-bot:0.7.1` budowany z tego katalogu; numer w `docker-compose.yml`) |
 | Panel administratora | kontener `meczydupek-panel` (ten sam obraz, profil `panel`), tylko `127.0.0.1:8780`, a z wybranych komputerów także przez ZeroTier; działa dopiero po założeniu konta i starcie, rozdział „Panel administratora” |
 | AI | kontener `meczydupek-ollama` (`ollama/ollama:0.40.19`), karta GPU 0, tylko `127.0.0.1:11435` |
 | Ustawienia | `config\config.yaml`; tokeny: `.env` (dostęp: <konto-bota>, administratorzy, SYSTEM) |

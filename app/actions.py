@@ -41,7 +41,7 @@ class Result:
 
 
 def parse_month(value: str) -> date:
-    match = re.fullmatch(r"\s*(0?[1-9]|1[0-2])/(20\d\d)\s*", value or "")
+    match = re.fullmatch(r"(0?[1-9]|1[0-2])/(20\d\d)", (value or "").strip())
     if not match:
         raise ActionError(tr("Podaj miesiąc w formacie MM/RRRR, np. 03/2027."))
     return date(int(match.group(2)), int(match.group(1)), 1)
@@ -52,7 +52,7 @@ def month_end(day: date) -> date:
 
 
 def parse_window(value: str) -> tuple[date, date]:
-    parts = [p for p in re.split(r"\s*[–—-]\s*", (value or "").strip()) if p]
+    parts = [p.strip() for p in re.split(r"[–—-]", value or "") if p.strip()]
     if len(parts) == 1:
         parts = parts * 2
     if len(parts) != 2:

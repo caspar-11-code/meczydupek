@@ -148,7 +148,7 @@ class Store:
     def _request(row: tuple | None) -> dict | None:
         if row is None:
             return None
-        request = dict(zip(PANEL_REQUEST_COLUMNS, row))
+        request = dict(zip(PANEL_REQUEST_COLUMNS, row, strict=True))
         request["args"] = json.loads(request["args"] or "{}")
         request["result"] = json.loads(request["result"]) if request["result"] else None
         return request

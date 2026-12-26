@@ -4,6 +4,7 @@ i odnośnik ma nazwę dla czytnika ekranu, a obca treść wpisana w dowolne pole
 import re
 
 from html.parser import HTMLParser
+from itertools import pairwise
 
 import pytest
 
@@ -123,7 +124,7 @@ def test_every_field_link_and_button_has_a_name(tmp_path):
             page = Page(client.get(path).text)
             assert page.unnamed == [], (code, path)
             assert page.headings.count(1) == 1, path
-            assert all(b <= a + 1 for a, b in zip(page.headings, page.headings[1:])), (path, page.headings)
+            assert all(b <= a + 1 for a, b in pairwise(page.headings)), (path, page.headings)
 
 
 HOSTILE = "\"'><x-obcy></x-obcy><script>1</script>{{7*7}}\x07"

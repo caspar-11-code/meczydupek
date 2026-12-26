@@ -26,7 +26,7 @@ def rgb(value: str, under: tuple[int, int, int] | None = None) -> tuple[int, int
         digits = value[1:] if len(value) == 7 else "".join(c * 2 for c in value[1:])
         return tuple(int(digits[i:i + 2], 16) for i in (0, 2, 4))
     r, g, b, a = map(float, re.match(r"rgba\(([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\)", value).groups())
-    return tuple(round(a * c + (1 - a) * u) for c, u in zip((r, g, b), under))
+    return tuple(round(a * c + (1 - a) * u) for c, u in zip((r, g, b), under, strict=True))
 
 
 def luminance(color) -> float:

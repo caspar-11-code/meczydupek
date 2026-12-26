@@ -36,7 +36,7 @@ def saved_config(client):
 def test_schedule_saved_like_bot_reads_it(tmp_path):
     client, _, settings = logged_in(tmp_path)
     page = client.get("/harmonogram").text
-    assert "Okno wysyłki" in page and "Najbliżej" not in page or True
+    assert "Okno wysyłki" in page
     response = post(client, "/harmonogram", SCHEDULE)
     assert response.status_code == 303 and response.headers["location"] == "/harmonogram?ok=saved"
     text = settings.config_file.read_text(encoding="utf-8")

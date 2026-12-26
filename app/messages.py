@@ -63,7 +63,7 @@ def in_days(due: date, today: date) -> str:
 def escape(text: str) -> str:
     """Tytuły z Jiry nie mogą psuć formatowania ani pingować."""
     text = re.sub(r"([\\*_~`|\[\]])", r"\\\1", text)
-    return text.replace("@", "@​")
+    return text.replace("@", "@\u200b")
 
 
 def shorten(text: str, limit: int) -> str:

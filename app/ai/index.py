@@ -30,7 +30,7 @@ class Index:
         return array / norm if norm else array
 
     def replace(self, fragments: list[Fragment], vectors: list[list[float]]) -> None:
-        rows = [(f.ref, f.text, self._normalize(v).tobytes()) for f, v in zip(fragments, vectors)]
+        rows = [(f.ref, f.text, self._normalize(v).tobytes()) for f, v in zip(fragments, vectors, strict=True)]
         with self._lock, self._db:
             self._db.execute("DELETE FROM chunks")
             self._db.executemany("INSERT INTO chunks VALUES (?, ?, ?)", rows)

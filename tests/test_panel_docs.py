@@ -28,7 +28,6 @@ from app.panel.i18n import translator
 from app.panel.knowledge import MAX_REQUEST
 from app.scheduler import Jobs, build_scheduler
 from app.service import Service
-from app.store import Store
 
 from conftest import fixed
 from panel_helpers import TZ, logged_in, make_client, page_csrf

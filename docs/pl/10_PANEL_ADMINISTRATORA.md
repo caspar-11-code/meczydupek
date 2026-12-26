@@ -1,6 +1,6 @@
 # Panel administratora
 
-Stan: wersja 0.7.0 (25/12/2026; 0.4.0 – pierwsza wersja panelu). Panel jest dodatkiem: bot działa tak samo bez niego, a `config/config.yaml`
+Stan: wersja 0.7.1 (26/12/2026; 0.4.0 – pierwsza wersja panelu). Panel jest dodatkiem: bot działa tak samo bez niego, a `config/config.yaml`
 i komendy `/mdk-*` na Discordzie dalej działają. Wersja angielska (w publicznej
 kopii): `docs/en/11-admin-panel.md`. Obsługa na serwerze: `RUNBOOK.pl.md`, rozdział „Panel administratora”.
 
@@ -70,7 +70,7 @@ błędny, bot odrzucił config (i pracuje na poprzednim), zmiany czekają na res
 
 ## Jak to działa
 - **Osobna usługa** `panel` w tym samym projekcie Compose, za profilem `panel` – bez `--profile panel` w ogóle się nie
-  uruchamia. Ten sam obraz co bot (`meczydupek-bot:0.7.0`), polecenie `python -m app.panel` (FastAPI + Jinja2, uvicorn).
+  uruchamia. Ten sam obraz co bot (`meczydupek-bot:0.7.1`), polecenie `python -m app.panel` (FastAPI + Jinja2, uvicorn).
   Zabezpieczenia jak bot: bez roota, system plików tylko do odczytu, bez uprawnień (capabilities). Montuje do zapisu
   `config/`, `data/` i katalog dokumentów; bot ma `config/` i dokumenty tylko do odczytu. Bez gniazda Dockera i bez `.env`.
 - **Przeładowanie config w bocie:** bot co 30 s sprawdza, czy `config.yaml` się zmienił. Poprawny plik – nowe

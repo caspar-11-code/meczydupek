@@ -9,7 +9,10 @@ python3.12 -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 python -m pytest                # the whole suite, no network, no Jira, no Discord
+python -m ruff check            # common mistakes, not style (rules in ruff.toml)
 ```
+
+GitHub runs both after every change, checks the translations and builds the Docker image (`.github/workflows/tests.yml`).
 
 The tests run on fake Jira and Discord objects and on the sample plan in `data/plan_seed.json`.
 
@@ -67,7 +70,7 @@ tested without a network.
 ## Contributing
 
 Issues and pull requests are welcome. Please keep the scope rules above, add tests for behaviour changes and run
-`python -m pytest` before opening a pull request.
+`python -m pytest` and `python -m ruff check` before opening a pull request.
 
 The project is published under [PolyForm Noncommercial 1.0.0](../../LICENSE), and companies get a commercial license from
 us. By opening a pull request you agree that your contribution may be distributed under both.

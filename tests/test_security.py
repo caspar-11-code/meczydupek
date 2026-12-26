@@ -1,12 +1,14 @@
 """Zabezpieczenia sprawdzone w audycie z 24/12/2026: dane od ludzi (tytuły, nazwy) i żądania do panelu są tylko danymi."""
 
 import re
+import time
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 
+import pytest
 from openpyxl import load_workbook
 
-from app.actions import Result
+from app.actions import ActionError, Result, parse_month, parse_window
 from app.panel.web import MAX_BODY
 from app.store import Store
 
@@ -118,3 +120,15 @@ def test_static_files_only(tmp_path):
     client, _, _ = make_client(tmp_path)
     for path in ("/static/../web.py", "/static/..%2fweb.py", "/static/%2e%2e/%2e%2e/config.py", "/static//etc/passwd"):
         assert client.get(path).status_code == 404
+
+
+def test_month_window_reads_spaces_and_does_not_choke_on_them():
+    window = (date(2027, 2, 1), date(2027, 3, 31))
+    for text in ("02/2027–03/2027", " 02/2027 - 03/2027 ", "02/2027\t—\n03/2027", "2/2027 – 3/2027"):
+        assert parse_window(text) == window, text
+    assert parse_window(" 02/2027 ") == (date(2027, 2, 1), date(2027, 2, 28)) and parse_month(" 02/2027 ") == date(2027, 2, 1)
+    start = time.perf_counter()
+    for text in ("x" + " " * 200_000 + "x", " " * 200_000, "-" * 200_000):
+        with pytest.raises(ActionError):
+            parse_window(text)
+    assert time.perf_counter() - start < 2  # dawniej czas rósł z kwadratem długości: minuty

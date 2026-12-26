@@ -77,6 +77,9 @@ class OllamaClient:
     def embed(self, model: str, texts: list[str]) -> list[list[float]]:
         vectors: list[list[float]] = []
         for start in range(0, len(texts), 32):
-            body = {"model": model, "input": texts[start : start + 32], "keep_alive": self.keep_alive}
-            vectors += self._post("/api/embed", body)["embeddings"]
+            batch = texts[start : start + 32]
+            found = self._post("/api/embed", {"model": model, "input": batch, "keep_alive": self.keep_alive}).get("embeddings") or []
+            if len(found) != len(batch):  # inaczej reszta dokumentów wypadłaby z indeksu bez śladu
+                raise OllamaError(tr("Ollama: niepełna odpowiedź"))
+            vectors += found
         return vectors

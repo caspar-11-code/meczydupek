@@ -8,6 +8,7 @@ from app.bridge import STATUS_KEY
 from app.content_filter import is_forbidden
 from app.panel import auth, konto
 from app.panel.common import NAV_LINKS as NAV
+from app.panel.common import safe_next
 from app.panel.i18n import EN, PL
 
 from panel_helpers import PASSWORD, csrf_of, login, logged_in, make_client, page_csrf
@@ -168,6 +169,15 @@ def test_language_switch(tmp_path):
     assert switch.headers["location"] == "/harmonogram"
     assert "Overview" in client.get("/").text and "Sign out" in client.get("/").text
     assert client.get("/jezyk/pl?next=//zla.strona").headers["location"] == "/"
+
+
+def test_redirects_stay_in_the_panel():
+    for own in ("/", "/zadania?osoba=Michał&status=w toku#lista", "/podglad?dni=7"):
+        assert safe_next(own) == own
+    # przeglądarka pomija tabulatory i końce wierszy w adresie, a „\\” czyta jak „/”
+    for foreign in (None, "", "zla.strona", "https://zla.strona", "//zla.strona", "///zla.strona", "/\\zla.strona", "\\\\zla.strona",
+                    "/\t/zla.strona", "/\n/zla.strona", "/\r/zla.strona", "javascript:alert(1)", " //zla.strona"):
+        assert safe_next(foreign) == "/", foreign
 
 
 def test_every_screen_renders_in_both_languages(tmp_path):
