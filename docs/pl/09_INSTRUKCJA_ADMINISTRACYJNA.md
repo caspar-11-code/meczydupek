@@ -11,6 +11,8 @@ Szczegóły techniczne i polecenia awaryjne: `RUNBOOK.pl.md` w katalogu bota.
   administratora, też tylko lokalnie). Inne dystrybucje i programy na serwerze są od niego niezależne.
 - Autostart: zadanie Harmonogramu **„Meczydupek - autostart”** (konto Windows <konto-bota>). Po restarcie
   serwera bot wstaje sam, po ok. minucie. Kopia bazy co noc (03:15, 14 dni).
+- Drugi dysk serwera, folder **`D:\Meczydupek_kopia`**: mały zestaw do odtworzenia bota (program i ustawienia, bez tokenów i bazy),
+  odświeżany co noc, z opisem w `JAK_ODTWORZYC.txt`.
 - Konta bota: Jira – konto usługowe „Męczydupek” (token ważny do 28/11/2027), Discord – bot
   „Męczydupek (MTB)”. Tokeny są tylko w `C:\meczydupek_EXE\.env`. Na serwerze nie ma prywatnych kont.
 

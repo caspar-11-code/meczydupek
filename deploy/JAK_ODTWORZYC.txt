@@ -1,0 +1,29 @@
+MĘCZYDUPEK: JAK ODTWORZYĆ BOTA Z TEGO FOLDERU
+Stan z {DATA}, wersja {WERSJA}.
+Pliki robi skrypt deploy\kopia_na_dysk.ps1 z katalogu bota. Nie poprawiaj ich tutaj.
+
+CO TU JEST
+  Meczydupek_odtworzenie.zip: program i ustawienia (config.yaml, plan, przypisania do Jiry, ustawienia kontenerów)
+  Meczydupek_odtworzenie_poprzednie.zip: stan sprzed ostatniej zmiany, gdyby to ona była błędem
+
+CZEGO TU CELOWO NIE MA
+  tokeny Jiry i Discorda: wpisuje je administrator w pliku .env
+  baza bota: wysłane przypomnienia, urlopy i pytania do AI; same zadania są w Jirze
+  dokumenty bazy wiedzy: trzeba je wgrać jeszcze raz, lista jest na końcu
+  modele AI: pobierają się z internetu, ok. 14 GB
+
+ZEPSUŁY SIĘ TYLKO USTAWIENIA ALBO JEDEN PLIK
+  1. Rozpakuj ZIP w innym miejscu, np. na pulpicie.
+  2. Skopiuj potrzebny plik na jego miejsce w C:\meczydupek_EXE, np. config\config.yaml. Ustawienia bot przyjmie sam w 30 sekund.
+  3. Po podmianie czegoś z folderu app, w systemie bota: docker compose build bot, a potem plik START.
+
+BOT OD ZERA (nowy dysk albo nowy serwer)
+  1. Rozpakuj ZIP do C:\meczydupek_EXE.
+  2. Skopiuj plik .env.example pod nazwą .env i wpisz w nim oba tokeny.
+  3. Nie masz kopii bazy? Zanim uruchomisz bota, ustaw w config\config.yaml: mode: live
+     Inaczej bot uzna, że startuje pierwszy raz, i jeszcze raz wyśle wszystkim listy startowe.
+  4. Otwórz RUNBOOK.pl.md i zrób po kolei rozdział „Instalacja od zera”.
+  5. Wgraj dokumenty w panelu, na ekranie Baza wiedzy.
+
+DOKUMENTY, KTÓRE BYŁY W BAZIE WIEDZY ({ILE})
+{DOKUMENTY}

@@ -166,6 +166,12 @@ wsl -d meczydupek -u root --cd C:\meczydupek_EXE -- docker compose start bot
 ```
 Dane zadań są w Jirze; baza bota to tylko wysłane przypomnienia, urlopy, tryb pracy i pytania do AI.
 
+**Mały zestaw do odtworzenia bota na drugim dysku** (od 26/12/2026): `D:\Meczydupek_kopia`, dysk USB przy serwerze. Jeden ZIP z programem i ustawieniami
+(ok. 0,7 MB), obok poprzednia wersja i `JAK_ODTWORZYC.txt` z krokami. Celowo bez tokenów, bazy, dokumentów i modeli AI.
+- Odświeża go codziennie o 04:00 zadanie „Meczydupek - kopia na drugi dysk”, tylko gdy coś się zmieniło. Uszkodzony `config.yaml` nie nadpisze dobrej kopii.
+- Od razu, w PowerShellu na koncie <konto-bota>: `powershell -ExecutionPolicy Bypass -File C:\meczydupek_EXE\deploy\kopia_na_dysk.ps1 -Cel D:\Meczydupek_kopia`.
+- Codzienną kopię włącza ta sama komenda z `-Codziennie`, a wyłącza samo `-Usun` (PowerShell administratora).
+
 ## AI (lokalnie na tym serwerze)
 - Model językowy Bielik 11B v3.1 (`SpeakLeash/bielik-11b-v3.1-instruct:Q8_0`) i model wyszukiwania
   `bge-m3`, w kontenerze `meczydupek-ollama` na karcie GPU 0. Dane nie wychodzą poza serwer.
@@ -220,6 +226,9 @@ Objaw: `CERTIFICATE_VERIFY_FAILED` przy budowie albo w logach. Weryfikacji certy
    `SSL_CERT_FILE=/app/config/ca.pem`, potem `docker compose up -d --force-recreate bot`.
 
 ## Instalacja od zera (np. inny serwer z Windows i kartą NVIDIA)
+Masz zestaw z drugiego dysku (`Meczydupek_odtworzenie.zip`)? Rozpakuj go do `C:\meczydupek_EXE`: są w nim program i ustawienia. Bez kopii bazy wpisz przed startem
+`mode: live` w `config\config.yaml`. Inaczej bot uzna, że startuje pierwszy raz, i jeszcze raz wyśle wszystkim listy startowe.
+
 PowerShell na koncie, na którym ma działać bot:
 1. `wsl --install Ubuntu-24.04 --name meczydupek --location C:\meczydupek_EXE\wsl --no-launch`
 2. `wsl -d meczydupek -u root -- bash /mnt/c/meczydupek_EXE/deploy/wsl_przygotuj.sh system`,
@@ -232,6 +241,8 @@ PowerShell na koncie, na którym ma działać bot:
    `docker compose exec ollama ollama pull bge-m3`.
 6. `START_BOT--pl.bat`, potem w systemie bota
    `docker compose exec bot python -m app.ai.assistant --indeksuj` (albo `/mdk-reindeks nowe:zatwierdz`).
+7. Panel: konto i start z rozdziału „Panel administratora”, dokumenty na ekranie „Baza wiedzy”, wejście z innego komputera przez `deploy\panel_zerotier.ps1`.
+8. Prawa do katalogu bota (rozdział niżej) i codzienna kopia zestawu („Kopie zapasowe i odtwarzanie”).
 
 (`deploy/instaluj.sh` służy do instalacji na serwerze z samym Linuksem – tutaj nie jest potrzebny.)
 
@@ -249,5 +260,7 @@ PowerShell na koncie, na którym ma działać bot:
 - Uprawnienia katalogu `C:\meczydupek_EXE` (26/12/2026): tylko <konto-bota>, SYSTEM i Administratorzy, bez dziedziczenia z dysku C, więc inne konto
   wejdzie tu tylko jako administrator. Ustawienie: `icacls C:\meczydupek_EXE /inheritance:r /grant:r "<konto-bota>:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"`,
   cofnięcie: `icacls C:\meczydupek_EXE /reset`. Plik `.env` i dysk `wsl\ext4.vhdx` mają własne, osobno zamknięte prawa.
+- Folder `D:\Meczydupek_kopia` (dostęp jak do katalogu bota) i zadanie Harmonogramu zadań „Meczydupek - kopia na drugi dysk” (konto <konto-bota>, bez najwyższych
+  uprawnień). Zadanie usuwa `deploy\kopia_na_dysk.ps1 -Usun`.
 - Bez zmian: `.wslconfig`, inne dystrybucje WSL i ich zadania, Docker Desktop, sterowniki NVIDIA i CUDA,
   usługi Windows, pozostałe reguły zapory i porty.

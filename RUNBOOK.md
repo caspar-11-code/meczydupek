@@ -83,6 +83,12 @@ chown 10001:10001 data/meczydupek.db      # MDK_UID:MDK_GID
 docker compose start bot
 ```
 
+**A small recovery set on a second disk** (Windows server): `powershell -ExecutionPolicy Bypass -File deploy\kopia_na_dysk.ps1 -Cel D:\AssPainer_copy`
+writes one ZIP with the program and the settings (under 1 MB) and a note on how to use it, in Polish. It never contains `.env`, the bot database, the documents
+or the AI models. With `-Codziennie` (administrator PowerShell) it runs every day at 04:00 and writes only when something has changed; `-Usun` turns that off.
+When you rebuild the bot without a copy of the database, set `mode: live` in `config/config.yaml` before the first start. Otherwise the bot takes it for its first
+run and sends everyone the one-off start list again.
+
 ## Admin panel
 
 Optional web panel (version 0.4.0+; 0.5.0 adds the Tasks screen and light/dark themes, 0.6.0 the choice of the bot's icon, 0.7.0 uploading documents and rejecting proposals), same image as the bot, listening on `127.0.0.1:8780` only. What it does:
